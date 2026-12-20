@@ -10,7 +10,7 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 
 - Landing page: `/`
 - Public workspace: `/workspace`
-- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, and settings
+- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, Quality & ISO, and settings
 - Respondent preview: `/survey/demo`
 - Staff sign-in preview: `/login`
 - Public service directory: `/services`
@@ -91,6 +91,8 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - Research Office is the provisional operational owner of CSM. Its official hierarchy and staff membership must still be confirmed by FCU.
 - Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
 - Respondents do not need staff accounts; survey response identity remains separate from answers by default.
+- Public demo includes a Quality & ISO module: standards-edition register, illustrative clause-family crosswalk, interested-party register, process/provider oversight, measurable objectives, risks/opportunities, complaints and appeals, internal audits, nonconformity/CAPA, management review, and controlled-document examples.
+- The ISO module is not a compliance declaration. Certificate scopes, validity, certification-body details, official requirements, and transition decisions must be verified and approved by FCU.
 
 ## Health endpoints
 

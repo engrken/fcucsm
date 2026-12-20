@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import QualityAssuranceDemo from "./quality-assurance-demo";
 import { useMemo, useState, type FormEvent } from "react";
 
-type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "settings";
-type WorkspaceHref = "/workspace" | "/workspace/services" | "/workspace/questionnaires" | "/workspace/campaigns" | "/workspace/responses" | "/workspace/reports" | "/workspace/improvements" | "/workspace/settings";
+type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "quality" | "settings";
+type WorkspaceHref = "/workspace" | "/workspace/services" | "/workspace/questionnaires" | "/workspace/campaigns" | "/workspace/responses" | "/workspace/reports" | "/workspace/improvements" | "/workspace/quality" | "/workspace/settings";
 type DemoStatus = "Draft" | "Active" | "Paused" | "Closed" | "In progress" | "Completed";
 
 const navigation: { key: SectionKey; label: string; short: string; href: WorkspaceHref }[] = [
@@ -15,6 +16,7 @@ const navigation: { key: SectionKey; label: string; short: string; href: Workspa
   { key: "responses", label: "Feedback responses", short: "FB", href: "/workspace/responses" },
   { key: "reports", label: "Reports & analytics", short: "RA", href: "/workspace/reports" },
   { key: "improvements", label: "Improvement actions", short: "IA", href: "/workspace/improvements" },
+  { key: "quality", label: "Quality & ISO", short: "QI", href: "/workspace/quality" },
   { key: "settings", label: "System settings", short: "SE", href: "/workspace/settings" },
 ];
 
@@ -142,6 +144,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
     responses: { eyebrow: "CLIENT FEEDBACK", title: "Feedback responses", description: "Review synthetic, anonymous feedback records. No real client response is displayed or stored." },
     reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Explore sample indicators and a reporting layout. Values on this page are illustrative only." },
     improvements: { eyebrow: "CONTINUOUS IMPROVEMENT", title: "Improvement actions", description: "Track sample corrective and improvement actions from findings to completion." },
+    quality: { eyebrow: "INTEGRATED QUALITY MANAGEMENT", title: "Quality & ISO", description: "Explore how satisfaction evidence links to educational quality, QMS objectives, audits, corrective action, and management review." },
     settings: { eyebrow: "PLATFORM CONFIGURATION", title: "System settings preview", description: "Review example privacy and platform defaults. Changes on this page are temporary and do not change institution settings." },
   };
 
@@ -271,6 +274,8 @@ export default function DemoWorkspace({ section }: { section: string }) {
               <p className="demo-note">No actual unit or employee is assigned in this demonstration. In production, assignment and follow-up will be protected by approved staff roles.</p>
             </article>
           ) : null}
+
+          {activeSection === "quality" ? <QualityAssuranceDemo /> : null}
 
           {activeSection === "settings" ? (
             <div className="demo-content-grid"><article className="demo-panel demo-panel-wide"><div className="demo-panel-heading"><div><h2>Privacy and reporting defaults</h2><p>Temporary UI settings for this session</p></div><StatusPill status="Draft" /></div>

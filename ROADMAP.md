@@ -17,6 +17,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add a public read-only service catalogue endpoint and page that expose only approved, active, publicly listed services.
 - [x] Add an informational staff-role page; protected staff operations remain disabled until authentication is enabled.
 - [x] Add a public demonstration workspace and inactive staff sign-in interface; demo records are synthetic and edits are not persisted.
+- [x] Add an ISO-aligned quality-management demonstration module covering standards editions, stakeholder needs, processes, objectives, risks, complaints/appeals, audits, corrective action, management review, and document control.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -45,6 +46,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Implement production campaign lifecycle and distribution methods.
 - [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
+- [ ] Validate the standards crosswalk against FCU-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
 
 ## Phase 3 — Analysis and action
 
@@ -63,6 +65,14 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Complete developer QA during implementation.
 - [ ] Schedule formal institutional acceptance testing after the planned implementation is complete.
 - [ ] Release to production only after checks and approvals.
+
+## Integrated ISO and quality-management support
+
+- FCUCSM includes an illustrative public Quality & ISO workspace. It is a management-system support tool, not a conformity assessment, accreditation, certification, or declaration of compliance.
+- ISO 21001:2025 is the educational-organization management-system reference identified for FCU. The module focuses on learner, other beneficiary, and staff satisfaction; educational/service processes; accessibility; and EOMS performance and improvement.
+- The institution also identified ISO 9001:2015 as an existing reference. ISO lists that edition as withdrawn and superseded by ISO 9001:2026. Preserve existing 2015 certification and audit history; confirm transition steps and certificate validity with the issuing certification body. ISO/TC 176/SC 2 guidance describes 30 September 2029 as the transition completion date for organizations certified to ISO 9001:2015.
+- Do not populate certificate numbers, validity dates, scopes, certification bodies, approved service lists, quality objectives, or audit findings without institution-approved evidence.
+- The crosswalk is an indicative clause-family planning aid. Users must consult licensed, current standards and the institution quality office before treating any control as applicable or complete.
 
 ## Public demonstration safety boundary
 

@@ -36,11 +36,12 @@ Platform
 ## Public demonstration boundary
 
 - `/workspace` and `/survey/demo` are public preview routes.
-- Sample services, questions, campaigns, responses, metrics, and improvement actions are hard-coded illustrative records, not records read from Neon.
+- Sample services, questions, campaigns, responses, metrics, improvement actions, and quality-management registers are hard-coded illustrative records, not records read from Neon.
 - Additions and status changes stay in local React component state and reset on page refresh.
 - Demo routes do not call mutation APIs and do not write to the database.
 - The sign-in page at `/login` is UI-only, has disabled credential fields and no form submission/session handler.
 - No production API should accept anonymous writes. Do not reuse demo state for actual university records.
+- The Quality & ISO demo is a workflow prototype. Its edition register, clause-family crosswalk, KPIs, stakeholders, risks, complaints, audits, CAPA, management reviews, and documents are not official FCU records or proof of certification conformity.
 
 ## Application conventions
 
