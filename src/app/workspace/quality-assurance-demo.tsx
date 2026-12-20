@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import QualityEvidenceDemo from "./quality-evidence-demo";
 
 type QualityTab =
   | "overview"
@@ -13,7 +14,8 @@ type QualityTab =
   | "audits"
   | "capa"
   | "reviews"
-  | "documents";
+  | "documents"
+  | "evidence";
 
 type ItemStatus = "On track" | "Needs attention" | "In progress" | "Open" | "Under review" | "Closed" | "Draft" | "Approved" | "Overdue";
 
@@ -29,6 +31,7 @@ const tabs: { id: QualityTab; label: string; short: string }[] = [
   { id: "capa", label: "Nonconformity & CAPA", short: "NC" },
   { id: "reviews", label: "Management review", short: "MR" },
   { id: "documents", label: "Controlled documents", short: "DC" },
+  { id: "evidence", label: "Evidence traceability", short: "EV" },
 ];
 
 const initialParties = [
@@ -389,6 +392,8 @@ export default function QualityAssuranceDemo() {
           <p className="qa-footnote">No actual FCU quality document has been uploaded. These are example document references and workflow fields only.</p>
         </>
       ) : null}
+
+      {activeTab === "evidence" ? <QualityEvidenceDemo /> : null}
 
       <div className="qa-footer-note">FCUCSM quality module · Demonstration only · Sample records are not approved institutional evidence.</div>
     </section>

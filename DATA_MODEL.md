@@ -95,3 +95,33 @@ Confidential or identified follow-up is a separate, explicitly approved survey m
 ## Reporting model
 
 Preserve raw answer values. Calculate scores using a versioned formula. Reports must show instrument version, period, population/response counts, missing-answer handling, denominator, weighting, and suppression rules. Do not compare unlike questionnaire versions without a documented comparability method.
+
+## Quality-management and evidence traceability (planned)
+
+The public Quality & ISO and Evidence traceability screens are demonstrations only. They do not correspond to persisted quality records. Production quality records remain deferred until FCU approves the management-system scope, process owners, roles, records schedule, and evidence access rules.
+
+| Planned entity | Purpose | Design notes |
+|---|---|---|
+| quality_standard_edition | Standards edition register | Edition, publication/withdrawal state, external source, institutional applicability decision |
+| quality_requirement_mapping | Requirement-to-process/control crosswalk | Edition-aware; record applicability rationale and source clause reference without reproducing licensed standard text |
+| interested_party | Interested-party register | Institution-scoped group, needs/expectations, review date, responsible owner |
+| quality_process | Process/provider register | Owner, inputs/outputs, interfaces, provider controls, approved KPI references |
+| quality_objective | Measurable quality objective | Target, measure definition, owner, period, approval, status history |
+| quality_observation | KPI/satisfaction observation | Formula/version, population, denominator, period, suppression and comparability metadata |
+| quality_risk | Risk/opportunity and treatment | Assessment, controls, owner, review and status history |
+| quality_case | Complaint/appeal case metadata | Restricted case access; identity/contact details must be held separately from anonymous survey answers |
+| quality_audit / audit_finding | Audit programme, audit and findings | Criteria, impartiality, evidence references, findings, follow-up and closure |
+| corrective_action | Correction, cause analysis, action, effectiveness verification | Link to finding/case/process; preserve action and verification history |
+| management_review / review_action | Review inputs, decisions and assigned actions | Approved minutes, ownership, due dates, and follow-up evidence |
+| controlled_document / document_version | Controlled information and version history | Approval, current version, access, retention, and disposition |
+| evidence_record / evidence_relationship | Evidence metadata and multi-record traceability | Classification, private storage key (never public URL), checksum, version, retention schedule, and typed relationship to supported records |
+
+### Evidence relationship rules
+
+- One evidence record may support multiple records; one quality/CSM record may reference multiple evidence records.
+- Links must identify a defined relationship (for example: supports, demonstrates, arose-from, verifies, or reviewed-at) and preserve the actor, timestamp, and prior state in an append-oriented history.
+- Every linked record and evidence record must belong to the same institution. The server must validate existence, institution scope, and actor permissions for both ends of every relationship.
+- Use typed database junction tables (or another design with enforceable foreign keys) for critical relationship types; do not rely on unchecked polymorphic IDs where referential integrity is required.
+- Store document bytes only in institution-approved private object storage. The database stores opaque storage keys and integrity metadata, not public sharing links. Download access must be authorized per request.
+- Do not attach respondent identity, invitation tokens, student/employee numbers, email addresses, or raw anonymous answers to quality evidence links. Prefer released aggregates or separately authorized restricted case references.
+- Apply institution-approved classification, retention, legal hold, access logging, correction, and authorized disposal rules before live use.

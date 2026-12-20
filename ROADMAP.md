@@ -18,6 +18,8 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add an informational staff-role page; protected staff operations remain disabled until authentication is enabled.
 - [x] Add a public demonstration workspace and inactive staff sign-in interface; demo records are synthetic and edits are not persisted.
 - [x] Add an ISO-aligned quality-management demonstration module covering standards editions, stakeholder needs, processes, objectives, risks, complaints/appeals, audits, corrective action, management review, and document control.
+
+- [x] Add an interactive evidence-traceability demonstration linking synthetic evidence references across service/process, satisfaction, stakeholder, risk, complaint, audit, CAPA, and management-review records.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -46,6 +48,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Implement production campaign lifecycle and distribution methods.
 - [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
+- [ ] Design and implement an institution-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
 - [ ] Validate the standards crosswalk against FCU-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
 
 ## Phase 3 — Analysis and action
@@ -85,3 +88,9 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 ## Release rule
 
 Use `main` as the production branch. Bundle verified changes into one production deployment after checks. Do not create routine Preview deployments or additional infrastructure branches unless explicitly approved for FCUCSM.
+
+## Evidence traceability prototype
+
+- The public Quality & ISO workspace includes a browser-only evidence-traceability prototype. It demonstrates one evidence reference linked to multiple typed CSM and quality records.
+- The prototype stores only synthetic metadata in React state. It has no file upload, API mutation, Neon write, or actual FCU evidence.
+- The production design must enforce tenant and role scope, preserve relationship history, avoid direct identifiers on survey evidence, and use approved private object storage only after institutional privacy, retention, and records-management decisions.
