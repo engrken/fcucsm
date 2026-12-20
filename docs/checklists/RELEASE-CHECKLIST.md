@@ -23,7 +23,8 @@
 
 ## After deployment
 
-- [ ] Health endpoint responds successfully.
+- [ ] `GET /api/health` responds successfully.
+- [ ] `GET /api/health/ready` reports database readiness without exposing infrastructure details.
 - [ ] Critical staff and respondent journeys are smoke-tested.
 - [ ] Error logs contain no respondent answer content or secrets.
 - [ ] Production URL and commit are recorded.

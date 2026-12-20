@@ -4,7 +4,7 @@
 
 FCUCSM is a privacy-first platform foundation for configuring university services, publishing versioned satisfaction questionnaires, collecting client feedback, and turning results into documented service-improvement actions.
 
-> **Foundation status:** repository-ready starter. Authentication, database persistence, production survey workflows, and institutional policy configuration are deliberately not enabled yet. Do not collect real respondent data in this foundation build.
+> **Foundation status:** the Next.js application and Neon PostgreSQL connection foundation are in place. Staff authentication, institution-approved questionnaires, live survey campaigns, response storage, and institutional policy configuration are not yet enabled. Do not collect real respondent data in this foundation build.
 
 ## Initial product boundaries
 
@@ -21,32 +21,31 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 |---|---|
 | Web framework | Next.js 16.5.3 App Router |
 | UI | React 19.3.1, TypeScript |
-| Runtime | Node.js 26.x LTS |
+| Runtime | Node.js 26.x |
 | Hosting | Vercel |
 | Source control | GitHub, `main` as the production branch |
-| Database | PostgreSQL recommended; provider selection is pending |
-| Authentication | Provider and sign-in method pending institutional decision |
-
-The dependency manifest intentionally starts without a lockfile. Generate and commit `package-lock.json` after the project is placed in the intended GitHub repository and dependencies are installed using Node.js 26.x.
+| Database | Neon PostgreSQL 18 through the Vercel Marketplace integration, AWS Singapore region |
+| Database driver | `@neondatabase/serverless` over HTTP using the pooled `DATABASE_URL` |
+| Authentication | Disabled until FCU's staff identity provider and access model are approved |
 
 ## Local setup
 
-1. Install Node.js 26.x LTS and npm.
+1. Install Node.js 26.x and npm.
 2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-3. Run the development server:
+3. Copy `.env.example` to `.env.local` and provide `DATABASE_URL` through a secure local environment. Do not commit `.env.local`.
+4. Run the development server:
 
    ```bash
    npm run dev
    ```
 
-4. Open `http://localhost:3000`.
-
-5. Run checks before proposing a release:
+5. Open `http://localhost:3000`.
+6. Run checks before proposing a release:
 
    ```bash
    npm run typecheck
@@ -54,18 +53,24 @@ The dependency manifest intentionally starts without a lockfile. Generate and co
    npm run build
    ```
 
-## Health endpoint
+A committed npm lockfile remains a foundation release task. Until it is added, CI and Vercel install from the exact versions and ranges in `package.json`.
 
-`GET /api/health` returns a minimal liveness response. It does not reveal configuration, secrets, database details, or personal information.
+## Health endpoints
+
+- `GET /api/health` is a liveness endpoint. It does not require the database.
+- `GET /api/health/ready` performs a minimal read-only Postgres query and returns only an overall readiness result. It never returns a connection string, host, or provider error.
 
 ## Repository and deployment setup
 
 - The designated source repository is [`engrken/fcucsm`](https://github.com/engrken/fcucsm), using `main` as the production branch.
-- The repository was empty when the foundation was prepared. This initial commit establishes the baseline.
-- GitHub currently reports the repository visibility as **public**. Confirm that this is intentional; switch it to private if the source is not intended to be public. Regardless of visibility, never commit secrets, environment files, respondent records, survey exports, or production data.
-- Vercel has intentionally not been created or connected yet. Create the project only after confirming the correct FCUCSM Vercel team/owner. Do not deploy under a personal team as an assumed substitute for the intended institutional ownership.
-- Add branch protection and required checks after the baseline is present.
-- Keep secrets in the Vercel environment configuration; never commit `.env*` files other than safe examples.
+- GitHub currently reports the repository visibility as **public**. Confirm that this is intentional; switch it to private if the source is not intended to be public.
+- The Vercel project is `fcucsm`, connected to `engrken/fcucsm`, with production domain [`https://fcucsm.vercel.app`](https://fcucsm.vercel.app).
+- Routine Preview deployments are disabled. Verified changes are bundled on `main` for production.
+- Neon project `fcucsm-db` is provisioned in `aws-ap-southeast-1` (Singapore), PostgreSQL 18. The default production branch is `main`; its database is named `neondb`.
+- The Vercel Neon integration supplies the database environment variables. Application code uses only the pooled `DATABASE_URL`; direct connection variables are reserved for controlled migration or administration tasks.
+- Neon Auth was provisioned by an integration default but has been disabled. Its empty schema is retained; no sign-in method or public registration flow is active. The Data API and Realtime are also disabled.
+- No FCUCSM business tables or respondent records have been created yet. Database migrations must wait for the approved questionnaire, organizational structure, privacy model, identity plan, and retention schedule.
+- Never commit secrets, environment files, respondent records, survey exports, or production data.
 
 ## Documentation map
 
@@ -81,4 +86,4 @@ The dependency manifest intentionally starts without a lockfile. Generate and co
 
 ## Ownership and approval gates
 
-The designated repository currently belongs to the GitHub user account `engrken`, not a confirmed institution-owned GitHub organization. Its current visibility is public. The intended Vercel team has not yet been confirmed and no Vercel project has been created. Infrastructure ownership, database provider, identity provider, questionnaire, retention schedule, and public URL must be confirmed before production data is introduced.
+The designated repository currently belongs to the GitHub user account `engrken`, not a confirmed institution-owned GitHub organization. Its current visibility is public. Infrastructure ownership, institutional approval, questionnaire, retention schedule, and staff identity provider must be confirmed before production data is introduced.

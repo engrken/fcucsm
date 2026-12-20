@@ -5,12 +5,17 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 ## Phase 0 — Project foundation
 
 - [x] Select user-designated repository `engrken/fcucsm` with production branch `main`.
-- [x] Commit initial project README.
-- [x] Commit application starter and project governance documentation.
-- [ ] Confirm whether public repository visibility is intentional; confirm institutional source-code ownership.
-- [ ] Create/confirm the correct FCUCSM Vercel team and project (deferred until requested).
-- [ ] Generate and commit npm lockfile using Node.js 26.x.
-- [ ] Establish main-branch protection and CI checks.
+- [x] Commit initial project README, application starter, and project governance documentation.
+- [x] Create Vercel project `fcucsm` connected to GitHub repository `engrken/fcucsm`.
+- [x] Disable routine Vercel Preview deployments; keep `main` as the production branch.
+- [x] Provision Vercel-managed Neon PostgreSQL 18 in AWS Singapore; default branch `main`, database `neondb`.
+- [x] Add a server-only Neon HTTP client and database readiness endpoint.
+- [x] Disable Neon Auth until the institutional identity provider and role model are approved.
+- [x] Add a GitHub Actions verification workflow for pushes to `main`.
+- [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
+- [ ] Generate and commit `package-lock.json` using Node.js 26.x.
+- [ ] Establish main-branch protection and required checks.
+- [ ] Confirm production backup/restore configuration and cost monitoring.
 
 ## Phase 1 — Product and governance discovery
 
@@ -19,12 +24,13 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Approve anonymous/confidential/identified modes.
 - [ ] Approve role matrix and reporting visibility.
 - [ ] Complete privacy impact and data-retention review with FCU DPO.
-- [ ] Select PostgreSQL provider and deployment region.
+- [x] Select the engineering Postgres provider and deployment region.
+- [ ] Complete institutional data-residency and processor review for the selected provider.
 - [ ] Select staff authentication/SSO approach.
 
 ## Phase 2 — Core platform
 
-- [ ] Implement database schema and migrations.
+- [ ] Implement database schema and migrations after Phase 1 approvals.
 - [ ] Implement staff authentication and scoped authorization.
 - [ ] Implement institution, unit, and service catalogue.
 - [ ] Implement questionnaire builder, versioning, and approval.
@@ -52,4 +58,4 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 ## Release rule
 
-Use `main` as the production branch. Bundle verified changes into one production deployment after local checks. Do not create routine preview deployments or additional infrastructure branches unless explicitly approved for FCUCSM.
+Use `main` as the production branch. Bundle verified changes into one production deployment after checks. Do not create routine Preview deployments or additional infrastructure branches unless explicitly approved for FCUCSM.

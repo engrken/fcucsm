@@ -23,7 +23,7 @@ Application layer
   └─ Identity, authorization & audit
 
 Data layer
-  ├─ PostgreSQL (provider pending)
+  ├─ Neon PostgreSQL
   ├─ Append-oriented audit events
   └─ Private object storage (only if approved exports/attachments require it)
 
@@ -40,9 +40,18 @@ Platform
 - Validate all inbound data at the boundary with a schema validator before invoking domain logic.
 - Enforce authorization on the server for every protected read and write. Hiding a button is not authorization.
 - Keep database access server-only. Never expose database credentials or privileged service keys to browser code.
+- Use the pooled `DATABASE_URL` with the Neon HTTP driver for ordinary request/response queries. Use direct connections only for controlled migrations or administration.
 - Use explicit transaction boundaries for invitation consumption, response creation, campaign state changes, and audit events.
 - Use UTC timestamps in storage and display them in the institution's configured timezone.
 - Keep published questionnaire versions immutable.
+
+## Current database connectivity
+
+- `src/lib/db.ts` creates a server-only Neon HTTP client from `DATABASE_URL`.
+- `GET /api/health/ready` is a read-only readiness check and intentionally returns no infrastructure detail.
+- The project has a Neon PostgreSQL 18 database in AWS Singapore (`aws-ap-southeast-1`), using the default `main` branch and `neondb` database.
+- The Data API and Realtime are not enabled. Neon Auth is disabled pending the institutional identity decision.
+- No application schema or respondent data has been written. Do not add business migrations until the open governance decisions are approved.
 
 ## Proposed source layout
 
@@ -63,9 +72,10 @@ src/
     improvement-plans/
     access-control/
     audit/
+  lib/
+    db.ts
   server/
     auth/
-    db/
     security/
   shared/
     schemas/
@@ -77,15 +87,12 @@ The folders are a target structure, not a claim that the modules are already imp
 
 ## Platform topology
 
-- One Vercel project: `fcucsm` (to be created after the correct owner/team is confirmed).
+- One Vercel project: `fcucsm`, connected to [`engrken/fcucsm`](https://github.com/engrken/fcucsm).
+- Production URL: [`https://fcucsm.vercel.app`](https://fcucsm.vercel.app).
 - Source repository: `engrken/fcucsm`.
-- One production branch: `main`.
-- No database or authentication integration is provisioned in this foundation.
-- Add preview environments only when explicitly approved.
-
-## Database direction
-
-PostgreSQL is the preferred relational store. A Vercel-connected Neon database is a candidate, but provider, project, branch, and database remain unselected. Confirm ownership, region/data residency, backup/restore, pricing, connection pooling, and access-control requirements first.
+- One production branch: `main`; routine Preview deployments are disabled.
+- Neon project: `fcucsm-db`, AWS Singapore, PostgreSQL 18, default branch `main`.
+- Staff authentication, schema migrations, and real data collection remain gated by institutional approval.
 
 ## Observability
 
@@ -97,6 +104,6 @@ PostgreSQL is the preferred relational store. A Vercel-connected Neon database i
 ## Scaling principles
 
 1. Start with indexed PostgreSQL queries and server-side pagination.
-2. Precompute expensive aggregate reports only when query measurements justify it.
+2. Precompute expensive aggregate reports only when query measurements justify them.
 3. Add background jobs only when execution time and reliability require them.
 4. Do not add Redis, message queues, microservices, or a separate analytics warehouse at foundation stage.
