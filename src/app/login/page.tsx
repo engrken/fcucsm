@@ -13,7 +13,7 @@ export default function LoginPage() {
           <span className="brand-mark">F</span>
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
         </Link>
-        <Link className="text-link" href="/workspace">Explore demo</Link>
+        <Link className="text-link" href="/workspace/overview">Explore demo</Link>
       </header>
 
       <div className="auth-layout">
@@ -44,7 +44,7 @@ export default function LoginPage() {
             <button className="primary-action auth-submit" type="button" disabled>Sign in — not yet available</button>
           </form>
           <p className="auth-footnote">Do not enter or send credentials on this demonstration page. No credentials are collected or stored.</p>
-          <Link className="auth-demo-link" href="/workspace">Continue exploring the public demo <span aria-hidden="true">→</span></Link>
+          <Link className="auth-demo-link" href="/workspace/overview">Continue exploring the public demo <span aria-hidden="true">→</span></Link>
         </section>
       </div>
       <footer className="footer"><span>FCUCSM · Filamer Christian University</span><span>Authentication pending approval.</span></footer>
