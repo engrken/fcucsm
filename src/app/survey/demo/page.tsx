@@ -32,13 +32,11 @@ export default function DemoSurveyPage() {
   const [service, setService] = useState(serviceOptions[0]);
   const [clientType, setClientType] = useState("");
   const [transactionDate, setTransactionDate] = useState("");
-  const [sex, setSex] = useState("");
-  const [age, setAge] = useState("");
-  const [region, setRegion] = useState("");
   const [contextAnswers, setContextAnswers] = useState<Record<string, string>>({});
   const [answers, setAnswers] = useState<Partial<Record<CsmSqdId, CsmAnswer>>>({});
   const [comment, setComment] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [demoAcknowledged, setDemoAcknowledged] = useState(false);
   const [summary, setSummary] = useState<CsmScoreSummary | null>(null);
 
   function resetProfile(nextProfile: CsmProfile) {
@@ -85,7 +83,7 @@ export default function DemoSurveyPage() {
       <div className="survey-demo-container">
         <div className="survey-demo-banner">
           <strong>CSM FORM PREVIEW</strong>
-          <span>Demonstration only. Responses are not transmitted or stored.</span>
+          <span>Demonstration only. Responses stay in this browser session and are not sent to the CSM server.</span>
         </div>
 
         {submitted ? (
@@ -154,20 +152,7 @@ export default function DemoSurveyPage() {
                     {clientTypes[profile].map((option) => <option key={option}>{option}</option>)}
                   </select>
                 </label>
-                <div className="csm-demographic-grid">
-                  <label className="csm-survey-field"><span>Sex <small>(optional)</small></span>
-                    <select value={sex} onChange={(event) => setSex(event.target.value)}>
-                      <option value="">Prefer not to say</option><option>Female</option><option>Male</option>
-                    </select>
-                  </label>
-                  <label className="csm-survey-field"><span>Age <small>(optional)</small></span>
-                    <input type="number" min="1" max="120" value={age} onChange={(event) => setAge(event.target.value)} placeholder="Age in years" />
-                  </label>
-                  <label className="csm-survey-field"><span>Region of residence <small>(optional)</small></span>
-                    <input value={region} onChange={(event) => setRegion(event.target.value)} maxLength={80} placeholder="e.g. Western Visayas" />
-                  </label>
-                </div>
-                <p className="csm-privacy-note">This public preview does not ask for your name, student number, employee number, or contact details. Leave demographic fields blank if preferred.</p>
+                <p className="csm-privacy-note">To minimize collection, this preview asks only for an optional broad client category. It does not request sex, age, location, names, student numbers, employee numbers, or contact details.</p>
               </section>
 
               <section className="csm-respondent-section">
@@ -243,9 +228,16 @@ export default function DemoSurveyPage() {
                   <span>Optional</span>
                 </div>
                 <label className="survey-comment-label" htmlFor="csm-comment">Suggestions or comments <span>(optional)</span></label>
-                <textarea id="csm-comment" value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} rows={4} placeholder="Share a suggestion about the service you received…" />
+                <textarea id="csm-comment" value={comment} onChange={(event) => setComment(event.target.value)} maxLength={500} rows={4} placeholder="Suggest a service-process improvement. Do not include identifying or sensitive details…" />
+                <small className="csm-comment-warning">Do not include names, contact details, student or employee numbers, health information, disciplinary details, or details that could identify another person.</small>
               </section>
 
+              <div className="csm-demo-privacy-alert" role="note">
+                <strong>Privacy notice — public demonstration</strong>
+                <p>Your selections and answers are processed only in this browser session. The form does not send feedback to a server or save it to the CSM database. Refreshing or closing this page clears the demo state. Do not enter real personal data, student or employee identifiers, health details, or confidential information.</p>
+                <Link href="/privacy">Read the full privacy notice</Link>
+              </div>
+              <label className="csm-demo-ack"><input type="checkbox" checked={demoAcknowledged} onChange={(event) => setDemoAcknowledged(event.target.checked)} required /> <span>I understand this is a public demonstration and will use fictional sample details only. This acknowledgement is not consent for live data processing.</span></label>
               <button className="primary-action survey-submit" type="submit">Submit sample CSM response <span aria-hidden="true">→</span></button>
               <p className="survey-privacy-note">Interactive demonstration only. Your answers are not sent to an institution or stored on a server.</p>
             </form>
@@ -253,7 +245,7 @@ export default function DemoSurveyPage() {
         )}
       </div>
 
-      <footer className="survey-footer"><span>CSM Portal · Client Satisfaction Measurement</span><span>Demonstration only · No data is persisted</span></footer>
+      <footer className="survey-footer"><span>CSM Portal · Client Satisfaction Measurement</span><span><Link href="/privacy">Privacy notice</Link> · <Link href="/terms">Terms of use</Link> · Demonstration only</span></footer>
     </main>
   );
 }

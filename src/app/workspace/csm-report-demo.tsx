@@ -7,6 +7,7 @@ import {
   getCsmInstrument,
   type CsmSqdId,
 } from "@/lib/csm-model";
+import { shouldSuppressCsmReport, CSM_MINIMUM_REPORT_GROUP_SIZE } from "@/lib/csm-privacy";
 import {
   ALL_CSM_DEMO_FILTER,
   csmDemoCoverageRows,
@@ -29,6 +30,7 @@ export default function CsmReportDemo() {
   const [filters, setFilters] = useState<CsmDemoFilters>(() => ({ ...DEFAULT_CSM_DEMO_FILTERS }));
   const coverage = useMemo(() => filterCsmDemoCoverage(filters), [filters]);
   const responses = useMemo(() => filterCsmDemoResponses(filters), [filters]);
+  const suppressed = shouldSuppressCsmReport(responses.length);
   const scores = useMemo(() => calculateCsmScores(responses.map((response) => response.answers)), [responses]);
   const totals = useMemo(() => coverage.reduce((sum, row) => ({
     transactions: sum.transactions + row.transactions,
@@ -58,11 +60,18 @@ export default function CsmReportDemo() {
           <label><span>Client population</span><select value={filters.population} onChange={(event) => updateFilter("population", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All populations</option><option value="External">External</option><option value="Internal">Internal</option></select></label>
           <label><span>Collection channel</span><select value={filters.channel} onChange={(event) => updateFilter("channel", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All channels</option><option value="on_site">On-site / face-to-face</option><option value="online">Online / digital</option></select></label>
         </div>
-        <p className="csm-report-scope-note">Current scope: {responses.length} response records across {coverage.length} matching service/channel coverage rows.</p>
+        <p className="csm-report-scope-note">{suppressed ? `Results hidden: the selected group is below the ${CSM_MINIMUM_REPORT_GROUP_SIZE}-response privacy threshold.` : responses.length ? `Current scope: ${responses.length} response records across ${coverage.length} matching service/channel coverage rows.` : "No response records match the selected scope."}</p>
       </article>
 
-      {responseMismatch ? <p className="csm-report-mismatch" role="alert">The coverage register reports {totals.reportedResponses} responses, but {responses.length} matching response records are available. The response rate below uses the actual filtered response records; reconcile the source totals before operational reporting.</p> : null}
+      {responseMismatch && !suppressed ? <p className="csm-report-mismatch" role="alert">The coverage register reports {totals.reportedResponses} responses, but {responses.length} matching response records are available. The response rate below uses the actual filtered response records; reconcile the source totals before operational reporting.</p> : null}
 
+      {suppressed ? (
+        <article className="demo-panel csm-report-privacy-suppression" role="status">
+          <strong>Aggregate results withheld to protect respondent privacy</strong>
+          <p>This filter produces fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} response records. Satisfaction scores, response counts, and service-level breakdowns are hidden for this small group. Broaden the reporting scope or use an institution-approved threshold before operational reporting.</p>
+        </article>
+      ) : (
+      <>
       <div className="csm-report-kpis">
         <article><span>Completed transactions</span><strong>{totals.transactions.toLocaleString()}</strong><small>Filtered service-coverage denominator</small></article>
         <article><span>CSM responses</span><strong>{responses.length.toLocaleString()}</strong><small>{totals.reportedResponses.toLocaleString()} reported in coverage register</small></article>
@@ -134,9 +143,12 @@ export default function CsmReportDemo() {
           <li>The combined overall result pools SQD1–SQD8 positive responses and valid answers; it is not the average of the eight dimension percentages.</li>
           <li>N/A is excluded. Multiple marks are invalid. Unanswered items are reported separately.</li>
           <li>Response rates use the matching channel-level completed-transaction denominator and actual response records.</li>
+          <li>Results for groups below {CSM_MINIMUM_REPORT_GROUP_SIZE} responses are suppressed by this demonstration privacy safeguard. The threshold is configurable and requires institutional approval before live use.</li>
           <li>ARTA MC 2023-05 reference bands: Poor below 60%; Fair 60–79.9%; Satisfactory 80–94.9%; Outstanding 95–100%.</li>
         </ul>
       </article>
+      </>
+      )}
     </section>
   );
 }

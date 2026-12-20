@@ -43,11 +43,12 @@ export default function LoginPage() {
             <input id="staff-password" type="password" placeholder="Sign-in is not active" disabled autoComplete="off" />
             <button className="primary-action auth-submit" type="button" disabled>Sign in — not yet available</button>
           </form>
-          <p className="auth-footnote">Do not enter or send credentials on this demonstration page. No credentials are collected or stored.</p>
+          <p className="auth-footnote">Do not enter or send credentials or personal information on this demonstration page. No credentials are collected or stored.</p>
+          <p className="auth-footnote"><Link href="/privacy">Privacy notice</Link> · <Link href="/terms">Terms of use</Link></p>
           <Link className="auth-demo-link" href="/workspace">Continue exploring the public demo <span aria-hidden="true">→</span></Link>
         </section>
       </div>
-      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span>Authentication pending approval.</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span><Link href="/privacy">Privacy notice</Link> · <Link href="/terms">Terms of use</Link> · Authentication pending approval.</span></footer>
     </main>
   );
 }

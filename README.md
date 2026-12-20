@@ -113,3 +113,13 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - GitHub currently reports the repository visibility as **public**. Confirm that this is intentional; switch it to private if the source is not intended to be public.
 - The Vercel project is `fcucsm`, connected to `engrken/fcucsm`, with production domain [`https://schoolcsm.vercel.app`](https://schoolcsm.vercel.app).
 - Routine Preview deployments are disabled. Verified changes are bundled on `main` for production.
+
+
+## Data privacy and protection
+
+- The public /privacy page is a product-level draft explaining the current browser-only demonstration and approvals required before live respondent collection. /terms contains evaluation-only public demo terms.
+- The CSM public form displays a just-in-time privacy notice and a demo-only acknowledgement. This is not consent for live processing. It does not ask for sex, age, residence region, names, student numbers, employee numbers, or contact details.
+- Do not enter real or confidential data in the public demo. Survey answers remain in browser memory only; the form does not write answers to Neon or submit them to a CSM API.
+- Reporting suppresses scores and breakdowns for small non-empty groups below a default of five response records. This is a privacy-by-design product default, not a legal threshold. Each organization must approve the threshold and anti-inference controls before live use.
+- See docs/DATA-PRIVACY-AND-PROTECTION.md for the processing inventory, lawful-basis and transparency gates, respondent rights, security controls, breach response, retention, and launch checklist.
+- Live collection must remain disabled until the adopting organization publishes its verified controller and DPO details, approves purposes and lawful basis, assesses vendors and cross-border processing, and approves the privacy notice, retention schedule, access model, suppression rules, and incident response.

@@ -197,7 +197,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
 
           {activeSection === "settings" ? <OrganizationSetupDemo /> : null}
 
-          <footer className="demo-main-footer"><span>CSM Portal · Public demonstration</span><span>Demonstration only · No data is persisted</span></footer>
+          <footer className="demo-main-footer"><span>CSM Portal · Public demonstration</span><span><Link href="/privacy">Privacy notice</Link> · <Link href="/terms">Terms of use</Link> · No demo data is persisted</span></footer>
         </section>
       </div>
     </main>

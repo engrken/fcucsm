@@ -40,6 +40,8 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Establish provisional staff role defaults with CSM Administration as a generic placeholder owner.
 - [ ] Approve final role matrix, named staff assignments, and reporting visibility.
 - [ ] Complete privacy impact and data-retention review with designated Data Protection Officer or privacy lead.
+- [x] Publish a product-level draft Privacy Notice and demo Terms of Use; add respondent just-in-time privacy disclosure and a five-response small-group suppression default for demonstration analytics.
+- [ ] Replace draft controller/DPO details with verified adopting-organization information and obtain DPO/legal approval of purposes, lawful basis, privacy notice, group-suppression threshold, and retention schedule before live collection.
 - [x] Select the engineering Postgres provider and deployment region.
 - [ ] Complete institutional data-residency and processor review for the selected provider.
 - [ ] Select staff authentication/SSO approach.
@@ -99,7 +101,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - Demo form interactions do not call mutation APIs or write to Neon.
 - `/login` is a static inactive sign-in preview. It has no credential submission handler, identity provider, or session creation.
 - Do not use the demonstration mode for real organizational business, staff accounts, live survey invitations, actual respondent feedback, or confidential information.
-- Live operations require administrator approval, an approved identity provider and role matrix, protected server-side handlers, privacy notices, and release review.
+- Live operations require administrator approval, an approved identity provider and role matrix, protected server-side handlers, a completed privacy impact and processor review, an institution-approved privacy notice and retention schedule, appropriate lawful-basis determination, and release review.
 
 ## Release rule
 

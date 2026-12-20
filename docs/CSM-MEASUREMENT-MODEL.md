@@ -101,6 +101,10 @@ The public demonstration uses one shared synthetic fixture for the feedback-resp
 
 The response-rate preview is calculated from the filtered response records divided by the filtered completed-transaction denominator. A visible reconciliation warning is shown when response records and the coverage register disagree. Synthetic response records use demonstration IDs only and contain no respondent identity, contact details, or free-text comments. These controls demonstrate the intended reporting relationship; they do not enable live collection or persistence.
 
+## Data privacy implementation
+
+See docs/DATA-PRIVACY-AND-PROTECTION.md for the public-demo data flow, respondent notice, controller/processor governance, lawful-basis gates, retention, security, small-group suppression, data-subject rights, and breach-response requirements. The product-level /privacy page is a draft and must be completed with the adopting organization's verified PIC/DPO information before live collection.
+
 ## Production gates
 
 Current questionnaire, period administration, respondent, and report pages are public demonstration components with synthetic/browser-local state. They do not save to Neon or create a real staff approval, invitation, QR token, or feedback record.

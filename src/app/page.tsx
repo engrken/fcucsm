@@ -67,7 +67,7 @@ export default function Home() {
         <div><p className="eyebrow">RESPONDENT EXPERIENCE</p><h2>Preview the CSM feedback form</h2><p>Try a post-transaction CSM form without sending a real response.</p></div>
         <Link className="primary-action" href="/survey/demo">Open survey preview <span aria-hidden="true">→</span></Link>
       </section>
-      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span>Public demonstration · v0.3.0-demo</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span><Link href="/privacy">Privacy notice</Link> · <Link href="/terms">Terms of use</Link> · Public demonstration · v0.3.0-demo</span></footer>
     </main>
   );
 }
