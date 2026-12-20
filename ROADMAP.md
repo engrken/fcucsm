@@ -51,7 +51,10 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
 - [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
 - [x] Require explicit server-created tenant scope for public service-catalogue reads; keep the current scope provider single-tenant and configuration-bound.
-- [ ] Implement organization-domain records, verified request-host middleware, tenant lifecycle transitions, unique code/domain reservations, and controlled provisioning after security and privacy approvals; do not expose public self-registration.
+- [x] Add the versioned migration source for organization-domain reservations, globally unique non-revoked hostnames, tenant-safe organization linkage, and hashed DNS TXT proof state; keep the migration unapplied pending approved isolated validation.
+- [ ] Validate and apply the organization-domain migration in an approved isolated database environment, then reconcile the production rollout plan.
+- [ ] Connect trusted request-host middleware to exact active/verified domain lookup and the parent-organization lifecycle guard; never fall back to the demo tenant.
+- [ ] Implement operator-controlled domain reservation, verification, activation, suspension, and revocation handlers after identity, privacy, and operations approvals; do not expose public self-registration.
 - [ ] Implement approved protected organization profile, unit, and service create/update/archive operations after authentication and tenant-onboarding approvals are enabled.
 - [ ] Implement production questionnaire builder, versioning, and approval after content and governance requirements are approved.
 - [ ] Implement production campaign lifecycle and distribution methods.

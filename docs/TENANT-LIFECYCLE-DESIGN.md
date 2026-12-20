@@ -121,3 +121,14 @@ Do not log DNS challenge values, access tokens, passwords, raw respondent feedba
 ## 10. Release gates
 
 Do not wire the helper into request middleware or add provisioning API routes until the identity provider, tenant administrator bootstrap, privacy impact assessment, contract/consent process, retention schedule, domain verification operations, support/recovery process, backup/restore procedure, and private object-storage design are approved. Continue to use synthetic browser-local demos until then.
+
+### Migration 0004 reservation invariants
+
+- Hostnames are stored in canonical lower-case ASCII form; internationalized names are normalized to punycode by the server helper.
+- URL schemes, paths, credentials, wildcard names, ports, and IP literals are not valid reservation values.
+- One hostname can have only one non-revoked reservation across all organizations. Pending and suspended reservations continue to hold the name.
+- A revoked row releases the hostname for a new reservation, but the old row remains available for audit history.
+- Only a SHA-256 hash of the random DNS TXT challenge is stored. The clear challenge is returned once to the authorized operator and must not be logged.
+- State-dependent CHECK constraints require the matching challenge and lifecycle timestamps. A verified domain is still not an active route; an authorized activation step and active parent organization are required.
+
+The new challenge utility is a server-side primitive only. No API route, public onboarding flow, DNS polling worker, tenant middleware, or automatic domain activation is connected. Migration 0004 has not been applied, and no current or customer hostname has been inserted.

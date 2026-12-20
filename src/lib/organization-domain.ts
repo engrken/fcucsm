@@ -12,9 +12,14 @@ export interface OrganizationDomainMapping {
   verifiedAt: string | Date | null;
 }
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function isValidDomainName(hostname: string): boolean {
   if (!hostname || hostname.length > 253 || !hostname.includes(".")) return false;
   const labels = hostname.split(".");
+  if (labels[labels.length - 1]?.match(/^\d+$/)) return false;
+
   return labels.every((label) =>
     label.length > 0 &&
     label.length <= 63 &&
@@ -22,21 +27,40 @@ function isValidDomainName(hostname: string): boolean {
   );
 }
 
+function isIpv4Literal(hostname: string): boolean {
+  const labels = hostname.split(".");
+  return labels.length === 4 &&
+    labels.every((label) => /^\d{1,3}$/.test(label) && Number(label) <= 255);
+}
+
 /**
  * Normalizes a trusted request Host value to an exact DNS hostname.
- * This helper does not establish that the request header itself is trusted.
+ * Ports are discarded; URL schemes, paths, user-info, IP literals, wildcards,
+ * and malformed DNS labels are rejected. This helper does not establish that
+ * the request header itself is trusted.
  */
 export function normalizeOrganizationHostname(value: string): string | null {
+  if (typeof value !== "string") return null;
+
   const raw = value.trim();
-  if (!raw || /[\/\\?#@\s]/.test(raw) || raw.includes("://")) return null;
+  if (!raw || /[\\/\\?#@\\s]/.test(raw) || raw.includes("://")) return null;
 
   try {
     const parsed = new URL("http://" + raw);
-    if (parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    if (
+      parsed.username ||
+      parsed.password ||
+      parsed.pathname !== "/" ||
+      parsed.search ||
+      parsed.hash
+    ) {
       return null;
     }
+
     const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
-    return isValidDomainName(hostname) ? hostname : null;
+    return isValidDomainName(hostname) && !isIpv4Literal(hostname)
+      ? hostname
+      : null;
   } catch {
     return null;
   }
@@ -44,25 +68,33 @@ export function normalizeOrganizationHostname(value: string): string | null {
 
 /**
  * Resolves only one exact, active, verified domain mapping.
- * Ambiguous, unverified, suspended, and revoked mappings fail closed.
+ * Ambiguous, unverified, suspended, revoked, malformed, or non-tenant mappings
+ * fail closed. The caller must separately verify the parent organization is
+ * active before binding request context.
  */
 export function resolveOrganizationForHostname(
   requestHostname: string,
   mappings: readonly OrganizationDomainMapping[],
 ): string | null {
   const hostname = normalizeOrganizationHostname(requestHostname);
-  if (!hostname) return null;
+  if (!hostname || !Array.isArray(mappings)) return null;
 
   const matches = mappings.filter((mapping) => {
+    if (!mapping || typeof mapping !== "object") return false;
     if (mapping.status !== "active" || !mapping.verifiedAt) return false;
+
     const verifiedAt = mapping.verifiedAt instanceof Date
       ? mapping.verifiedAt.getTime()
-      : Date.parse(mapping.verifiedAt);
+      : typeof mapping.verifiedAt === "string"
+        ? Date.parse(mapping.verifiedAt)
+        : Number.NaN;
+
     if (!Number.isFinite(verifiedAt)) return false;
     return normalizeOrganizationHostname(mapping.hostname) === hostname;
   });
 
   if (matches.length !== 1) return null;
-  const organizationId = matches[0].organizationId.trim();
-  return organizationId ? organizationId : null;
+
+  const organizationId = matches[0].organizationId?.trim() ?? "";
+  return UUID_PATTERN.test(organizationId) ? organizationId : null;
 }

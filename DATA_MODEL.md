@@ -148,3 +148,21 @@ Implementation contracts:
 - Apply classification, access logging, retention schedules, legal holds, and authorized disposal to every evidence version.
 
 No migration for these quality records may be applied until the identity provider, role matrix, DPO/privacy review, records-retention rules, and approved private-file storage design are signed off.
+
+## Organization-domain reservations (migration 0004 source; not yet applied)
+
+The next schema migration introduces organization_domain, linked to the existing institution tenant root. The legacy table name remains for compatibility; the product language is organization-based.
+
+| Field group | Design |
+|---|---|
+| Identity | UUID primary key; tenant FK with ON DELETE RESTRICT; composite UNIQUE (institution_id, id) for future tenant-safe references |
+| Hostname | Lower-case ASCII DNS hostname (IDN converted to punycode); no URL, path, port, wildcard, or IP literal |
+| Kind | platform_subdomain or custom_domain |
+| Lifecycle | pending_verification, verified, active, suspended, or revoked |
+| Proof | DNS TXT only for the initial implementation; random 256-bit value, SHA-256 hash stored, and bounded challenge expiry |
+| Evidence timestamps | Verification, activation, suspension, and revocation timestamps constrained by the current lifecycle state |
+| Reservation uniqueness | A global partial unique index reserves a hostname for every non-revoked row, including pending and suspended reservations. Revocation releases it for a new separately verified reservation while preserving the old record. |
+
+The challenge utility is implemented in src/server/tenant/domain-verification.ts. It generates a one-time TXT value, returns the hash for storage, enforces a five-minute to 72-hour expiry window, and compares submitted values in constant time. It does not write to the database, verify DNS itself, activate a domain, or enable request routing.
+
+Migration 0004 is currently source-controlled only. It has not been applied to Neon, and no row is inserted for schoolcsm.vercel.app or any customer domain. The active single-tenant provider and current production hostname therefore remain unchanged. The migration must be validated in an approved isolated database environment before application.
