@@ -145,12 +145,15 @@ export function getDashboardAnalytics(
     };
   });
 
-  const serviceBreakdown = [...serviceTotals.entries()].map(([id, value]) => ({
-    id,
-    name: value.name,
-    ...value,
-    ...deriveRates(value),
-  }));
+  const serviceBreakdown = [...serviceTotals.entries()].map(([id, value]) => {
+    const { name, ...serviceTotalsOnly } = value;
+    return {
+      id,
+      name,
+      ...serviceTotalsOnly,
+      ...deriveRates(serviceTotalsOnly),
+    };
+  });
 
   const rates = deriveRates(totals);
   const ratingDistribution = totals.ratingDistribution.map((count, index) => ({
