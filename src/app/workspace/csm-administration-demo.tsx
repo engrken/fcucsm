@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { calculateCsmResponseRate } from "@/lib/csm-model";
+import { csmDemoCoverageRows } from "@/lib/csm-demo-data";
 
 type ServiceCoverage = {
   id: number;
@@ -12,12 +13,23 @@ type ServiceCoverage = {
   responses: number;
 };
 
-const initialCoverage: ServiceCoverage[] = [
-  { id: 1, office: "Registrar’s Office", service: "Request for Academic Records", population: "External", transactions: 5, responses: 3 },
-  { id: 2, office: "Cashier’s Office", service: "Assessment and Payment", population: "External", transactions: 3, responses: 2 },
-  { id: 3, office: "Library", service: "Library Borrowing and Assistance", population: "External", transactions: 2, responses: 1 },
-  { id: 4, office: "Information Technology Office", service: "Internal IT Service Request", population: "Internal", transactions: 2, responses: 2 },
-];
+const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCoverage[]>((groups, row) => {
+  const existing = groups.find((item) => item.office === row.office && item.service === row.service);
+  if (existing) {
+    existing.transactions += row.transactions;
+    existing.responses += row.responses;
+    return groups;
+  }
+  groups.push({
+    id: groups.length + 1,
+    office: row.office,
+    service: row.service,
+    population: row.population,
+    transactions: row.transactions,
+    responses: row.responses,
+  });
+  return groups;
+}, []);
 
 export default function CsmAdministrationDemo() {
   const [rows, setRows] = useState(initialCoverage);

@@ -867,3 +867,16 @@ a { color: inherit; text-decoration: none; }
 .csm-improvement-form button{justify-self:start;min-height:38px}
 @media(max-width:950px){.csm-improvement-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.csm-improvement-heading{align-items:flex-start;flex-direction:column}.csm-improvement-grid,.csm-improvement-controls,.csm-improvement-form{grid-template-columns:1fr}.csm-improvement-form .csm-improvement-wide{grid-column:auto}.csm-improvement-form button{width:100%}}
+
+
+/* Filterable synthetic CSM report scope */
+.csm-report-filter-panel{display:grid;gap:12px}
+.csm-report-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.csm-report-filters label{min-width:0;display:grid;gap:6px;color:#75879a;font-size:9px;font-weight:700}
+.csm-report-filters select{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid #dfe5ec;border-radius:7px;background:#fff;color:#405b73;font-size:10px}
+.csm-report-scope-note{margin:0;color:#929eaa;font-size:8px;line-height:1.5}
+.csm-report-coverage-table td strong,.csm-report-coverage-table td small{display:block}
+.csm-report-coverage-table td small{margin-top:4px;color:#98a4af;font-size:8px;line-height:1.45}
+.csm-report-mismatch{margin:0;padding:10px 12px;border:1px solid #eadfc8;border-radius:7px;background:#fcf8ef;color:#826c3a;font-size:9px;line-height:1.55}
+@media(max-width:860px){.csm-report-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.csm-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.csm-report-filters label:first-child{grid-column:1/-1}}

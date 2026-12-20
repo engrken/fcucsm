@@ -49,6 +49,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
 - [x] Provide public, non-persistent interface demonstrations for service, CSM questionnaire, measurement-period administration, feedback, reporting, improvement, settings, and respondent flows.
+- [x] Consolidate the public CSM response register, measurement-coverage preview, and report analytics on one reconciled synthetic dataset, with period, office, service, client-population, and channel filters.
 - [x] Add ARTA Harmonized CSM and Institutional CSM — Education profiles, on-site/online wording, Citizen’s Charter or institutional service-information context items, SQD0–SQD8, simulated review/approval, and browser-local version snapshots.
 - [x] Add SQD0-separate and SQD1–SQD8 pooled positive-response scoring, with N/A exclusion and multiple-mark/unanswered tracking.
 - [x] Expand improvement tracking to connect SQD findings, root cause, planned actions, responsible owners, target dates, and evidence-gated effectiveness verification.

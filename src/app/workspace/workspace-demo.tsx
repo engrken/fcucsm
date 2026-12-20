@@ -7,6 +7,7 @@ import CsmQuestionnaireDemo from "./csm-questionnaire-demo";
 import CsmAdministrationDemo from "./csm-administration-demo";
 import CsmReportDemo from "./csm-report-demo";
 import CsmImprovementDemo from "./csm-improvement-demo";
+import { csmDemoResponses } from "@/lib/csm-demo-data";
 import { useMemo, useState, type FormEvent } from "react";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "administration" | "responses" | "reports" | "improvements" | "quality" | "settings";
@@ -32,13 +33,7 @@ const initialServices = [
   { id: 4, code: "DEMO-SVC-04", name: "Internal IT Service Request", unit: "Information Technology Office", category: "Internal support", status: "Active" as DemoStatus },
 ];
 
-const sampleResponses = [
-  { id: "DEMO-001", service: "Request for Academic Records", date: "Dec 18, 2026", rating: 5, comment: "Sample comment: the requirements were clear and helpful." },
-  { id: "DEMO-002", service: "Assessment and Payment", date: "Dec 18, 2026", rating: 4, comment: "Sample comment: staff were helpful; processing could be faster." },
-  { id: "DEMO-003", service: "Request for Academic Records", date: "Dec 17, 2026", rating: 5, comment: "Sample comment: instructions were easy to follow." },
-  { id: "DEMO-004", service: "Internal IT Service Request", date: "Dec 16, 2026", rating: 3, comment: "Sample comment: some steps needed additional clarification." },
-  { id: "DEMO-005", service: "Library Borrowing and Assistance", date: "Dec 15, 2026", rating: 4, comment: "Sample comment: overall experience was satisfactory." },
-];
+
 
 function StatusPill({ status }: { status: DemoStatus }) {
   return <span className={`status-pill status-${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
@@ -58,7 +53,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
   const [demoNotice, setDemoNotice] = useState("");
 
   const filteredResponses = useMemo(
-    () => responseFilter === "All" ? sampleResponses : sampleResponses.filter((response) => String(response.rating) === responseFilter),
+    () => responseFilter === "All" ? csmDemoResponses : csmDemoResponses.filter((response) => typeof response.answers.sqd0 === "number" && String(response.answers.sqd0) === responseFilter),
     [responseFilter],
   );
 
@@ -87,8 +82,8 @@ export default function DemoWorkspace({ section }: { section: string }) {
     services: { eyebrow: "ORGANIZATION DIRECTORY", title: "Service catalogue", description: "Explore a sample directory of organizational services and the units responsible for them." },
     questionnaires: { eyebrow: "INSTRUMENT GOVERNANCE", title: "CSM questionnaires", description: "Select the applicable harmonized reference or education-institution profile, review channel wording, and preview controlled version approval." },
     administration: { eyebrow: "POST-SERVICE MEASUREMENT", title: "CSM administration", description: "Monitor measurement periods, completed service transactions, responsible offices, and feedback response coverage." },
-    responses: { eyebrow: "CLIENT FEEDBACK", title: "Feedback responses", description: "Review synthetic, anonymous feedback records. No real client response is displayed or stored." },
-    reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Explore sample indicators and a reporting layout. Values on this page are illustrative only." },
+    responses: { eyebrow: "CLIENT FEEDBACK", title: "Feedback responses", description: "Review the same eight anonymous synthetic answer records used by reports and analytics. No real client response is displayed or stored." },
+    reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Filter reconciled synthetic CSM results by period, office, service, client population, and collection channel." },
     improvements: { eyebrow: "CONTINUOUS IMPROVEMENT", title: "CSM improvement actions", description: "Connect a measured service-quality finding to root cause, an accountable action, and verified evidence of effectiveness." },
     quality: { eyebrow: "INTEGRATED QUALITY MANAGEMENT", title: "Quality & ISO", description: "Explore how satisfaction evidence links to educational quality, QMS objectives, audits, corrective action, and management review." },
     settings: { eyebrow: "ORGANIZATION CONFIGURATION", title: "Organization setup", description: "Preview the profile, governance, structure, services, and standards decisions a new organization would configure before activation." },
@@ -178,9 +173,19 @@ export default function DemoWorkspace({ section }: { section: string }) {
 
           {activeSection === "responses" ? (
             <article className="demo-panel">
-              <div className="demo-panel-heading"><div><h2>Anonymous sample CSM responses</h2><p>Five fictional records showing the SQD0 overall-satisfaction item</p></div><label className="demo-filter-label">SQD0 <select className="demo-select" value={responseFilter} onChange={(event) => setResponseFilter(event.target.value)}><option>All</option><option value="5">5 · Strongly Agree</option><option value="4">4 · Agree</option><option value="3">3 · Neither</option></select></label></div>
-              <div className="demo-response-list">{filteredResponses.map((response) => <article className="demo-response-card" key={response.id}><div className="demo-response-meta"><code>{response.id}</code><span>{response.service}</span><time>{response.date}</time></div><div className="demo-rating" aria-label={`SQD0 response ${response.rating} out of 5`}>SQD0 <b>{response.rating}/5</b></div><p>{response.comment}</p></article>)}</div>
-              <p className="demo-note">Synthetic comments only. Real respondent names, identifiers, contact details, and raw response data are not used in this public preview.</p>
+              <div className="demo-panel-heading"><div><h2>Anonymous sample CSM responses</h2><p>Eight synthetic records; SQD0 matches the report calculations</p></div><label className="demo-filter-label">SQD0 <select className="demo-select" value={responseFilter} onChange={(event) => setResponseFilter(event.target.value)}><option>All</option><option value="5">5 · Strongly Agree</option><option value="4">4 · Agree</option><option value="3">3 · Neither</option></select></label></div>
+              <div className="demo-response-list">{filteredResponses.map((response) => {
+                const rating = typeof response.answers.sqd0 === "number" ? response.answers.sqd0 : null;
+                const transactionDate = new Date(response.transactionDate + "T00:00:00");
+                return (
+                  <article className="demo-response-card" key={response.id}>
+                    <div className="demo-response-meta"><code>{response.id}</code><span>{response.service}</span><time dateTime={response.transactionDate}>{transactionDate.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</time></div>
+                    <div className="demo-rating" aria-label={"SQD0 response " + (rating === null ? "not rated" : rating + " out of 5")}>SQD0 <b>{rating === null ? "Not rated" : rating + "/5"}</b></div>
+                    <p>{response.office} · {response.population} client · {response.channel === "online" ? "Online / digital" : "On-site / face-to-face"}</p>
+                  </article>
+                );
+              })}</div>
+              <p className="demo-note">Synthetic response details only. The register contains no respondent names, student or employee identifiers, contact details, or free-text comments.</p>
             </article>
           ) : null}
 

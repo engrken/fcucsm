@@ -95,6 +95,12 @@ Completed transaction totals should be reconciled with the responsible office or
 - Do not request ratings before service completion or make service completion conditional on submitting feedback.
 - Public demonstration pages must never be used for real respondent data.
 
+## Demonstration report integrity
+
+The public demonstration uses one shared synthetic fixture for the feedback-response register, CSM administration, and report preview. Its channel-level service coverage reconciles to eight synthetic answer records and twelve completed transactions. Reporting filters are applied to both answer records and their matching transaction denominators across measurement period, office, service, client population, and collection channel.
+
+The response-rate preview is calculated from the filtered response records divided by the filtered completed-transaction denominator. A visible reconciliation warning is shown when response records and the coverage register disagree. Synthetic response records use demonstration IDs only and contain no respondent identity, contact details, or free-text comments. These controls demonstrate the intended reporting relationship; they do not enable live collection or persistence.
+
 ## Production gates
 
 Current questionnaire, period administration, respondent, and report pages are public demonstration components with synthetic/browser-local state. They do not save to Neon or create a real staff approval, invitation, QR token, or feedback record.

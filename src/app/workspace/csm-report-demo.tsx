@@ -1,39 +1,72 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
+  calculateCsmResponseRate,
   calculateCsmScores,
   getCsmInstrument,
-  type CsmResponse,
   type CsmSqdId,
 } from "@/lib/csm-model";
+import {
+  ALL_CSM_DEMO_FILTER,
+  csmDemoCoverageRows,
+  DEFAULT_CSM_DEMO_FILTERS,
+  filterCsmDemoCoverage,
+  filterCsmDemoResponses,
+  type CsmDemoFilters,
+} from "@/lib/csm-demo-data";
 
-const responses: CsmResponse[] = [
-  { sqd0: 5, sqd1: 5, sqd2: 4, sqd3: 4, sqd4: 4, sqd5: 4, sqd6: 5, sqd7: 5, sqd8: 4 },
-  { sqd0: 4, sqd1: 4, sqd2: 4, sqd3: 3, sqd4: 4, sqd5: "NA", sqd6: 5, sqd7: 4, sqd8: 4 },
-  { sqd0: 4, sqd1: 3, sqd2: 4, sqd3: 4, sqd4: 4, sqd5: 3, sqd6: 4, sqd7: 4, sqd8: 5 },
-  { sqd0: 3, sqd1: 4, sqd2: 4, sqd3: 4, sqd4: 3, sqd5: 4, sqd6: 4, sqd7: 5, sqd8: 4 },
-  { sqd0: 5, sqd1: 5, sqd2: 5, sqd3: 4, sqd4: 4, sqd5: "NA", sqd6: 5, sqd7: 5, sqd8: 5 },
-  { sqd0: 4, sqd1: 4, sqd2: 3, sqd3: 3, sqd4: 4, sqd5: 3, sqd6: 4, sqd7: 4, sqd8: 3 },
-  { sqd0: 4, sqd1: 4, sqd2: 4, sqd3: 4, sqd4: 3, sqd5: 4, sqd6: 4, sqd7: 4, sqd8: 4 },
-  { sqd0: 5, sqd1: 5, sqd2: 4, sqd3: 5, sqd4: 5, sqd5: 4, sqd6: 5, sqd7: 5, sqd8: 5 },
-];
+const uniqueSorted = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
+const periods = uniqueSorted(csmDemoCoverageRows.map((row) => row.period));
+const offices = uniqueSorted(csmDemoCoverageRows.map((row) => row.office));
+const services = uniqueSorted(csmDemoCoverageRows.map((row) => row.service));
 
-const completedTransactions = 12;
-const scores = calculateCsmScores(responses);
-const dimensions = getCsmInstrument("institutional_education", "on_site").questions.filter((question) => question.id !== "sqd0");
+function channelLabel(channel: string) {
+  return channel === "online" ? "Online / digital" : "On-site / face-to-face";
+}
 
 export default function CsmReportDemo() {
+  const [filters, setFilters] = useState<CsmDemoFilters>(() => ({ ...DEFAULT_CSM_DEMO_FILTERS }));
+  const coverage = useMemo(() => filterCsmDemoCoverage(filters), [filters]);
+  const responses = useMemo(() => filterCsmDemoResponses(filters), [filters]);
+  const scores = useMemo(() => calculateCsmScores(responses.map((response) => response.answers)), [responses]);
+  const totals = useMemo(() => coverage.reduce((sum, row) => ({
+    transactions: sum.transactions + row.transactions,
+    reportedResponses: sum.reportedResponses + row.responses,
+  }), { transactions: 0, reportedResponses: 0 }), [coverage]);
+  const responseRate = calculateCsmResponseRate(totals.transactions, responses.length);
+  const responseMismatch = totals.reportedResponses !== responses.length;
+  const dimensions = getCsmInstrument("institutional_education", "on_site").questions;
+
+  function updateFilter(key: keyof CsmDemoFilters, value: string) {
+    setFilters((current) => ({ ...current, [key]: value }));
+  }
+
   return (
     <section className="csm-report">
       <div className="csm-demo-boundary">
         <strong>CSM REPORT PREVIEW</strong>
-        <span>Eight synthetic responses. SQD0 is separate; the combined result pools valid SQD1–SQD8 responses. No actual institutional results are shown.</span>
+        <span>Eight synthetic responses in the base dataset, linked to the service-coverage register. Filters update the answer set and its matching completed-transaction denominator together.</span>
       </div>
 
+      <article className="demo-panel csm-report-filter-panel">
+        <div className="demo-panel-heading"><div><h2>Report scope</h2><p>Filter the same synthetic records used by the feedback register and administration preview.</p></div><button className="demo-button" type="button" onClick={() => setFilters({ ...DEFAULT_CSM_DEMO_FILTERS })}>Reset filters</button></div>
+        <div className="csm-report-filters">
+          <label><span>Measurement period</span><select value={filters.period} onChange={(event) => updateFilter("period", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All periods</option>{periods.map((period) => <option key={period}>{period}</option>)}</select></label>
+          <label><span>Responsible office</span><select value={filters.office} onChange={(event) => updateFilter("office", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All offices</option>{offices.map((office) => <option key={office}>{office}</option>)}</select></label>
+          <label><span>Service</span><select value={filters.service} onChange={(event) => updateFilter("service", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All services</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
+          <label><span>Client population</span><select value={filters.population} onChange={(event) => updateFilter("population", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All populations</option><option value="External">External</option><option value="Internal">Internal</option></select></label>
+          <label><span>Collection channel</span><select value={filters.channel} onChange={(event) => updateFilter("channel", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All channels</option><option value="on_site">On-site / face-to-face</option><option value="online">Online / digital</option></select></label>
+        </div>
+        <p className="csm-report-scope-note">Current scope: {responses.length} response records across {coverage.length} matching service/channel coverage rows.</p>
+      </article>
+
+      {responseMismatch ? <p className="csm-report-mismatch" role="alert">The coverage register reports {totals.reportedResponses} responses, but {responses.length} matching response records are available. The response rate below uses the actual filtered response records; reconcile the source totals before operational reporting.</p> : null}
+
       <div className="csm-report-kpis">
-        <article><span>Completed transactions</span><strong>{completedTransactions}</strong><small>Sample measurement period</small></article>
-        <article><span>CSM responses</span><strong>{scores.responseCount}</strong><small>Synthetic records only</small></article>
-        <article><span>Response rate</span><strong>{(scores.responseCount / completedTransactions * 100).toFixed(1)}%</strong><small>Responses ÷ completed transactions</small></article>
+        <article><span>Completed transactions</span><strong>{totals.transactions.toLocaleString()}</strong><small>Filtered service-coverage denominator</small></article>
+        <article><span>CSM responses</span><strong>{responses.length.toLocaleString()}</strong><small>{totals.reportedResponses.toLocaleString()} reported in coverage register</small></article>
+        <article><span>Response rate</span><strong>{responseRate === null ? "—" : responseRate.toFixed(1) + "%"}</strong><small>Filtered responses ÷ completed transactions</small></article>
         <article><span>Combined SQD1–SQD8</span><strong>{scores.overallPercentage === null ? "—" : scores.overallPercentage.toFixed(1) + "%"}</strong><small>{scores.overallInterpretation ?? "No valid score"}</small></article>
       </div>
 
@@ -48,14 +81,37 @@ export default function CsmReportDemo() {
           <div className="demo-panel-heading"><div><h2>SQD1–SQD8 · Combined</h2><p>Pooled positive responses ÷ valid answers</p></div></div>
           <strong>{scores.overallPercentage === null ? "—" : scores.overallPercentage.toFixed(1) + "%"}</strong>
           <span>{scores.overallInterpretation ?? "No valid score"}</span>
-          <small>{scores.overallPositive} positive · {scores.overallValid} valid · {scores.overallNotApplicable} N/A · {scores.overallInvalid} invalid</small>
+          <small>{scores.overallPositive} positive · {scores.overallValid} valid · {scores.overallNotApplicable} N/A · {scores.overallInvalid} invalid · {scores.overallUnanswered} unanswered</small>
         </article>
       </div>
 
       <article className="demo-panel">
-        <div className="demo-panel-heading"><div><h2>Service Quality Dimension results</h2><p>Positive-response percentage by dimension</p></div><span className="demo-count">8 dimensions</span></div>
+        <div className="demo-panel-heading"><div><h2>Service coverage in current scope</h2><p>Completed transactions and actual sample responses by office, service, and channel</p></div><span className="demo-count">{coverage.length} rows</span></div>
+        {coverage.length ? (
+          <div className="demo-table-wrap">
+            <table className="demo-table csm-report-coverage-table">
+              <thead><tr><th>Office / service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
+              <tbody>{coverage.map((row) => {
+                const matchingResponses = responses.filter((response) => response.period === row.period && response.office === row.office && response.service === row.service && response.population === row.population && response.channel === row.channel).length;
+                const rate = calculateCsmResponseRate(row.transactions, matchingResponses);
+                return <tr key={row.id}>
+                  <td><strong>{row.office}</strong><small>{row.service}</small></td>
+                  <td>{row.population}</td>
+                  <td>{channelLabel(row.channel)}</td>
+                  <td>{row.transactions.toLocaleString()}</td>
+                  <td>{matchingResponses.toLocaleString()}</td>
+                  <td><strong>{rate === null ? "—" : rate.toFixed(1) + "%"}</strong></td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
+        ) : <p className="demo-note">No service coverage matches the selected filters.</p>}
+      </article>
+
+      <article className="demo-panel">
+        <div className="demo-panel-heading"><div><h2>Service Quality Dimension results</h2><p>Positive-response percentage by dimension for the filtered response set</p></div><span className="demo-count">8 dimensions</span></div>
         <div className="csm-dimension-list">
-          {dimensions.map((question) => {
+          {dimensions.filter((question) => question.id !== "sqd0").map((question) => {
             const result = scores.dimensions[question.id as Exclude<CsmSqdId, "sqd0">];
             return (
               <div className="csm-dimension-row" key={question.id}>
@@ -67,15 +123,17 @@ export default function CsmReportDemo() {
             );
           })}
         </div>
+        {!responses.length ? <p className="demo-note">No response records match this scope. Dimension scores are unavailable.</p> : null}
       </article>
 
       <article className="demo-panel csm-report-method">
-        <div className="demo-panel-heading"><div><h2>Method and interpretation</h2><p>Applied to this sample only</p></div></div>
+        <div className="demo-panel-heading"><div><h2>Method and interpretation</h2><p>Applied to the filtered synthetic sample only</p></div></div>
         <ul>
           <li>Agree and Strongly Agree count as positive responses.</li>
           <li>Each SQD percentage uses valid numeric responses for that item.</li>
           <li>The combined overall result pools SQD1–SQD8 positive responses and valid answers; it is not the average of the eight dimension percentages.</li>
           <li>N/A is excluded. Multiple marks are invalid. Unanswered items are reported separately.</li>
+          <li>Response rates use the matching channel-level completed-transaction denominator and actual response records.</li>
           <li>ARTA MC 2023-05 reference bands: Poor below 60%; Fair 60–79.9%; Satisfactory 80–94.9%; Outstanding 95–100%.</li>
         </ul>
       </article>
