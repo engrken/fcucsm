@@ -16,7 +16,7 @@ export interface PublicServiceCatalogueItem {
  * unit information are never returned from this repository function.
  */
 export async function listPublicServices(): Promise<PublicServiceCatalogueItem[]> {
-  const rows = await getDatabase()\`
+  const rows = await getDatabase()`
     SELECT
       s.code,
       s.name,
@@ -34,7 +34,7 @@ export async function listPublicServices(): Promise<PublicServiceCatalogueItem[]
       AND s.status = 'active'
       AND s.is_listed_publicly = true
     ORDER BY u.display_order, u.name, s.display_order, s.name
-  \`;
+  `;
 
   return rows as unknown as PublicServiceCatalogueItem[];
 }
