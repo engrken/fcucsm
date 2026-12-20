@@ -36,7 +36,8 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 ## Phase 2 — Core platform
 
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
-- [ ] Implement staff authentication and scoped authorization after the identity-provider decision.
+- [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
+- [ ] Implement staff authentication and activate scoped authorization after the identity-provider decision.
 - [x] Implement initial institution, unit, and service catalogue data foundation.
 - [ ] Implement protected unit and service create/update/archive operations after authentication is enabled.
 - [ ] Implement questionnaire builder, versioning, and approval.

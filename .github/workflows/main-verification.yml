@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck, lint, and production build
+    name: Typecheck, tests, lint, and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -31,6 +31,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
       - name: Lint
         run: npm run lint
