@@ -91,6 +91,9 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - CSM Administration is a generic placeholder unit. Each organization must configure its own organizational structure and staff membership.
 - Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
 - Respondents do not need staff accounts; survey response identity remains separate from answers by default.
+- The overview dashboard provides interactive reporting-period and service filters, six synthetic KPI measures, response-volume trends, rating distribution, service comparisons, action follow-up, and quality traceability. Its aggregates are reconciled to the demo campaign totals and must not be treated as real performance.
+- The Organization Setup wizard is a browser-local configuration preview; no organization provisioning, domain activation, staff invitation, or database mutation is performed.
+- Tenant lifecycle and exact-hostname resolution rules are documented in docs/TENANT-LIFECYCLE-DESIGN.md. A pure hostname normalizer and exact verified-domain resolver are unit-tested but intentionally not connected to request routing.
 - Public demo includes a Quality & ISO module: standards-edition register, illustrative clause-family crosswalk, interested-party register, process/provider oversight, measurable objectives, risks/opportunities, complaints and appeals, internal audits, nonconformity/CAPA, management review, and controlled-document examples.
 - The ISO module is not a compliance declaration. Certificate scopes, validity, certification-body details, official requirements, and transition decisions must be verified and approved by the organization.
 
@@ -103,5 +106,5 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 
 - The designated source repository is [`engrken/fcucsm`](https://github.com/engrken/fcucsm), using `main` as the production branch.
 - GitHub currently reports the repository visibility as **public**. Confirm that this is intentional; switch it to private if the source is not intended to be public.
-- The Vercel project is `fcucsm`, connected to `engrken/fcucsm`, with production domain [`https://fcucsm.vercel.app`](https://fcucsm.vercel.app).
+- The Vercel project is `fcucsm`, connected to `engrken/fcucsm`, with production domain [`https://schoolcsm.vercel.app`](https://schoolcsm.vercel.app).
 - Routine Preview deployments are disabled. Verified changes are bundled on `main` for production.

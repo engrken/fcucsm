@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeOrganizationCode, validateOrganizationSetup } from "../src/lib/organization-setup.ts";
+import { normalizeOrganizationHostname, resolveOrganizationForHostname } from "../src/lib/organization-domain.ts";
 
 const profile = {
   name: "Example Organization",
@@ -54,4 +55,53 @@ test("warns when governance roles or services are not configured", () => {
   const result = validateOrganizationSetup({ ...profile, operatingFunction: "", privacyContactRole: "" }, units, []);
   assert.equal(result.errors.length, 0);
   assert.equal(result.warnings.length >= 2, true);
+});
+
+
+const activeDomain = {
+  organizationId: "org-1",
+  hostname: "portal.example.org",
+  status: "active",
+  verifiedAt: "2026-12-01T00:00:00.000Z",
+};
+
+test("normalizes a DNS hostname and removes a trailing dot and port", () => {
+  assert.equal(normalizeOrganizationHostname("PORTAL.Example.ORG.:443"), "portal.example.org");
+});
+
+test("rejects URL strings, paths, user information, and invalid hosts", () => {
+  assert.equal(normalizeOrganizationHostname("https://portal.example.org"), null);
+  assert.equal(normalizeOrganizationHostname("portal.example.org/private"), null);
+  assert.equal(normalizeOrganizationHostname("user@portal.example.org"), null);
+  assert.equal(normalizeOrganizationHostname("not a host"), null);
+  assert.equal(normalizeOrganizationHostname("localhost"), null);
+});
+
+test("resolves an exact active verified organization domain", () => {
+  assert.equal(resolveOrganizationForHostname("PORTAL.EXAMPLE.ORG", [activeDomain]), "org-1");
+});
+
+test("does not resolve a parent, child, or lookalike domain", () => {
+  assert.equal(resolveOrganizationForHostname("example.org", [activeDomain]), null);
+  assert.equal(resolveOrganizationForHostname("sub.portal.example.org", [activeDomain]), null);
+  assert.equal(resolveOrganizationForHostname("portal-example.org", [activeDomain]), null);
+});
+
+test("fails closed for pending, verified-only, suspended, and revoked domains", () => {
+  for (const status of ["pending_verification", "verified", "suspended", "revoked"]) {
+    assert.equal(resolveOrganizationForHostname("portal.example.org", [{ ...activeDomain, status }]), null);
+  }
+  assert.equal(resolveOrganizationForHostname("portal.example.org", [{ ...activeDomain, verifiedAt: null }]), null);
+});
+
+test("fails closed when multiple active mappings claim the same host", () => {
+  assert.equal(resolveOrganizationForHostname("portal.example.org", [
+    activeDomain,
+    { ...activeDomain, organizationId: "org-2" },
+  ]), null);
+});
+
+test("fails closed for invalid verification dates and blank tenant identifiers", () => {
+  assert.equal(resolveOrganizationForHostname("portal.example.org", [{ ...activeDomain, verifiedAt: "invalid" }]), null);
+  assert.equal(resolveOrganizationForHostname("portal.example.org", [{ ...activeDomain, organizationId: " " }]), null);
 });
