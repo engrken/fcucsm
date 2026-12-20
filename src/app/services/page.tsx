@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { getConfiguredOrganizationScope } from "@/server/tenant/organization-context";
 import { listPublicServices } from "@/server/repositories/service-catalogue";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,8 @@ export default async function ServicesPage() {
   let unavailable = false;
 
   try {
-    services = await listPublicServices();
+    const organization = await getConfiguredOrganizationScope();
+    services = await listPublicServices(organization);
   } catch {
     unavailable = true;
   }
