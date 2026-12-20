@@ -20,13 +20,17 @@ test("enforces canonical DNS hostnames, supported domain kinds, and explicit lif
   assert.match(migration, /hostname = lower\(hostname\)/i);
   assert.match(migration, /organization_domain_hostname_format_check/i);
   assert.match(migration, /organization_domain_verification_method_check/i);
-  assert.ok(migration.includes('platform_controlled'));
+  assert.ok(migration.includes("platform_controlled"));
+  assert.ok(migration.includes("domain_kind = 'custom_domain' AND verification_method = 'dns_txt'"));
+  assert.ok(migration.includes("domain_kind = 'platform_subdomain' AND verification_method = 'platform_controlled'"));
+  assert.ok(migration.split("\n").some((line) => line.includes("hostname !~") && line.includes("[0-9]+$")));
   assert.match(migration, /platform_subdomain/);
   assert.match(migration, /custom_domain/);
   for (const status of ["pending_verification", "verified", "active", "suspended", "revoked"]) {
     assert.ok(migration.includes(status), "missing status " + status);
   }
   assert.match(migration, /organization_domain_status_evidence_check/i);
+  assert.ok(migration.includes("verification_method = 'platform_controlled'"));
 });
 
 test("stores only a SHA-256 challenge hash and retains pending/suspended hostname reservations", () => {
@@ -37,14 +41,6 @@ test("stores only a SHA-256 challenge hash and retains pending/suspended hostnam
     /CREATE UNIQUE INDEX IF NOT EXISTS organization_domain_hostname_reserved_unique_idx\s+ON organization_domain \(hostname\)\s+WHERE status <> 'revoked'/i,
   );
   assert.match(migration, /challenge_expires_at/i);
-  assert.ok(migration.includes(String.raw`hostname !~ '.[0-9]+
-});
-
-test("records the migration in the version ledger", () => {
-  assert.match(migration, /INSERT INTO app_schema_migrations/i);
-  assert.match(migration, /'0004'/);
-});
-`));
 });
 
 test("records the migration in the version ledger", () => {
