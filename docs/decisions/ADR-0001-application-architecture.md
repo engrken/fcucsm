@@ -5,7 +5,7 @@
 
 ## Context
 
-FCUCSM needs a maintainable first release for one institution, with public respondent access and authenticated internal administration. The initial hosting target is Vercel and source control is GitHub.
+CSM Portal needs a maintainable first release for an organization, with public respondent access and authenticated internal administration. The initial hosting target is Vercel and source control is GitHub.
 
 ## Decision
 

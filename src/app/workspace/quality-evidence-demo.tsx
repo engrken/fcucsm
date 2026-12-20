@@ -270,7 +270,7 @@ export default function QualityEvidenceDemo() {
           <b>→</b><span>NC / CAPA <strong>DEMO-NC-01</strong></span>
           <b>→</b><span>Review <strong>DEMO-MR-01</strong></span>
         </div>
-        <p className="qa-footnote">This is an illustrative relationship path, not a completed or approved FCU case history. No closure or effectiveness verification is claimed. The production workflow must retain who created or changed each link, when it changed, and the approval or verification history.</p>
+        <p className="qa-footnote">This is an illustrative relationship path, not a completed or approved organizational case history. No closure or effectiveness verification is claimed. The production workflow must retain who created or changed each link, when it changed, and the approval or verification history.</p>
       </article>
 
       <article className="qa-card qa-privacy-card">

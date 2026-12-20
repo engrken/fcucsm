@@ -1,10 +1,10 @@
-# FCUCSM
+# Client Satisfaction & Quality Management Portal
 
-**Filamer Christian University Client Satisfaction Measurement**
+**CSM Portal** is a configurable client satisfaction and quality management platform for organizations.
 
-FCUCSM is a privacy-first platform foundation for configuring university services, publishing versioned satisfaction questionnaires, collecting client feedback, and turning results into documented service-improvement actions.
+It supports configurable service catalogues, versioned satisfaction questionnaires, feedback campaigns, aggregate reporting, and documented improvement actions.
 
-> **Public demonstration status:** visitors can explore the sample workspace and respondent survey preview without signing in. Demonstration records are synthetic, browser-local, and not saved. The staff sign-in page is a prepared interface only; it does not accept credentials. Do not use the demo for real university operations or respondent data collection.
+> **Public demonstration status:** visitors can explore the sample workspace and respondent survey preview without signing in. Demonstration records are synthetic, browser-local, and not saved. The staff sign-in page is a prepared interface only; it does not accept credentials. Do not use the demo for real organizational operations or respondent data collection.
 
 ## Current public demonstration
 
@@ -33,12 +33,12 @@ The public demo is not an authorization boundary for live institutional workflow
 
 ## Initial product boundaries
 
-- Launch as a single-institution platform for Filamer Christian University.
+- Launch as a generic organization-scoped product that can be configured for an institution, agency, company, or service provider.
 - Keep institution and organizational-unit boundaries explicit in the domain model so expansion does not require a redesign.
 - Support configurable questionnaires, versions, survey campaigns, service-level reporting, and improvement tracking.
 - Keep survey respondent identity separate from survey answers by default.
 - Preserve raw responses and the questionnaire version used when a response was submitted.
-- Do not assume that FCU must use a government-specific CSM questionnaire. An ARTA-aligned template can be added only if the University confirms that it is applicable and approves the instrument.
+- Do not assume that any sector-specific or government questionnaire applies by default. Add a template only after the organization confirms applicability and approves the instrument.
 
 ## Technology baseline
 
@@ -52,7 +52,7 @@ The public demo is not an authorization boundary for live institutional workflow
 | Database | Neon PostgreSQL 18 through the Vercel Marketplace integration, AWS Singapore region |
 | Database driver | `@neondatabase/serverless` over HTTP using the pooled `DATABASE_URL` |
 | Authentication | Disabled pending administrator approval |
-| Access model | Provisional Research Office-led role registry with institution/unit/service scopes |
+| Access model | Configurable organization, unit, and service-scoped role registry |
 
 ## Local setup
 
@@ -84,15 +84,15 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 
 ## Institution and staff foundations
 
-- The initial FCU institution record and a provisional Research Office organizational-unit record are present in Neon.
+- The current demo tenant is named Demo Organization, with a provisional CSM Administration unit. These are setup placeholders, not a real customer account.
 - The service catalogue supports draft, active, and archived services. Only active services explicitly marked for public listing are returned by the public service API and the `/services` page.
 - The `/staff` page describes the provisional role model but does not expose protected staff data or management actions.
-- Default roles: Platform Owner, Institution Administrator, Research Office / CSM Administrator, Unit / Service Coordinator, Quality / Research Analyst, and Auditor / Read-only Reviewer.
-- Research Office is the provisional operational owner of CSM. Its official hierarchy and staff membership must still be confirmed by FCU.
+- Default roles: Platform Owner, Organization Administrator, CSM Administrator, Unit / Service Coordinator, Quality / Research Analyst, and Auditor / Read-only Reviewer.
+- CSM Administration is a generic placeholder unit. Each organization must configure its own organizational structure and staff membership.
 - Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
 - Respondents do not need staff accounts; survey response identity remains separate from answers by default.
 - Public demo includes a Quality & ISO module: standards-edition register, illustrative clause-family crosswalk, interested-party register, process/provider oversight, measurable objectives, risks/opportunities, complaints and appeals, internal audits, nonconformity/CAPA, management review, and controlled-document examples.
-- The ISO module is not a compliance declaration. Certificate scopes, validity, certification-body details, official requirements, and transition decisions must be verified and approved by FCU.
+- The ISO module is not a compliance declaration. Certificate scopes, validity, certification-body details, official requirements, and transition decisions must be verified and approved by the organization.
 
 ## Health endpoints
 

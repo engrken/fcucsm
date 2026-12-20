@@ -1,4 +1,4 @@
-# Architecture — FCUCSM
+# Architecture — CSM Portal
 
 ## Architecture style
 
@@ -40,8 +40,8 @@ Platform
 - Additions and status changes stay in local React component state and reset on page refresh.
 - Demo routes do not call mutation APIs and do not write to the database.
 - The sign-in page at `/login` is UI-only, has disabled credential fields and no form submission/session handler.
-- No production API should accept anonymous writes. Do not reuse demo state for actual university records.
-- The Quality & ISO demo is a workflow prototype. Its edition register, clause-family crosswalk, KPIs, stakeholders, risks, complaints, audits, CAPA, management reviews, documents, and evidence relationships are not official FCU records or proof of certification conformity.
+- No production API should accept anonymous writes. Do not reuse demo state for actual organization records.
+- The Quality & ISO demo is a workflow prototype. Its edition register, clause-family crosswalk, KPIs, stakeholders, risks, complaints, audits, CAPA, management reviews, documents, and evidence relationships are not official organization records or proof of certification conformity.
 - Evidence traceability interactions remain in local component state. They do not upload files, call mutation APIs, or write to Neon.
 
 ## Application conventions
@@ -64,8 +64,8 @@ Platform
 - Neon PostgreSQL 18 is hosted in AWS Singapore (`aws-ap-southeast-1`), default branch `main`, database `neondb`.
 - Neon Auth, the Data API, and Realtime remain disabled pending institutional identity and product decisions.
 - Numbered migrations 0001 and 0002 establish the institution, organizational units, services, role definitions, staff identity references, scoped role assignments, and audit events.
-- The initial FCU institution and provisional Research Office unit are seeded. No staff identity or role assignment is seeded.
-- The public service API returns only active records explicitly marked for public listing; the page remains empty until FCU's real service catalogue is approved and entered.
+- A generic demo organization and provisional CSM Administration unit are seeded. No staff identity or role assignment is seeded.
+- The public service API returns only active records explicitly marked for public listing; the page remains empty until the organization configures and publishes its service catalogue.
 - The `/staff` page is an informational role overview only. The `/login` page is a static inactive sign-in preview. Authentication and protected staff routes are not active.
 - Questionnaire, campaign, invitation, response, answer, and improvement tables remain deferred until the related institutional and privacy decisions are approved.
 

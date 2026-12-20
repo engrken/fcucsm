@@ -5,8 +5,8 @@ import { listPublicServices } from "@/server/repositories/service-catalogue";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "University Services | FCUCSM",
-  description: "Browse the published Filamer Christian University service catalogue.",
+  title: "Services | CSM Portal",
+  description: "Browse published services provided by this organization.",
 };
 
 export default async function ServicesPage() {
@@ -22,11 +22,11 @@ export default async function ServicesPage() {
   return (
     <main className="page-shell content-page">
       <header className="content-topbar">
-        <Link className="brand" href="/" aria-label="FCUCSM home">
-          <span className="brand-mark">F</span>
+        <Link className="brand" href="/" aria-label="CSM Portal home">
+          <span className="brand-mark">C</span>
           <span className="brand-copy">
-            <strong>FCUCSM</strong>
-            <small>FILAMER CHRISTIAN UNIVERSITY</small>
+            <strong>CSM Portal</strong>
+            <small>CLIENT SATISFACTION MANAGEMENT</small>
           </span>
         </Link>
         <Link className="text-link" href="/">Home</Link>
@@ -34,10 +34,10 @@ export default async function ServicesPage() {
 
       <section className="content-heading">
         <p className="eyebrow">SERVICE DIRECTORY</p>
-        <h1>University Services</h1>
+        <h1>Services</h1>
         <p>
-          Explore services that have been published by their responsible
-          university units for client satisfaction measurement.
+          Explore services published by responsible teams and service units for client
+          satisfaction measurement.
         </p>
       </section>
 
@@ -47,7 +47,7 @@ export default async function ServicesPage() {
           <p>Please try again later.</p>
         </div>
       ) : services && services.length > 0 ? (
-        <section className="service-grid" aria-label="Published university services">
+        <section className="service-grid" aria-label="Published organization services">
           {services.map((service) => (
             <article className="service-card" key={service.code}>
               <p className="eyebrow">{service.organizationalUnit}</p>
@@ -59,17 +59,17 @@ export default async function ServicesPage() {
         </section>
       ) : (
         <div className="empty-state">
-          <span className="empty-state-mark">FCU</span>
+          <span className="empty-state-mark">CSM</span>
           <h2>Service catalogue is being prepared</h2>
           <p>
-            The Research Office and responsible university units are organizing
+            The organization administrator and responsible service owners are preparing
             the service directory. Only approved, published services will appear here.
           </p>
         </div>
       )}
 
       <footer className="footer">
-        <span>FCUCSM · Filamer Christian University</span>
+        <span>CSM Portal · Client Satisfaction & Quality Management</span>
         <span>Only approved public service information is displayed.</span>
       </footer>
     </main>

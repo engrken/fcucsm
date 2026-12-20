@@ -1,17 +1,17 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Staff Sign In | FCUCSM",
-  description: "Preview of the future FCUCSM staff sign-in page.",
+  title: "Staff Sign In | CSM Portal",
+  description: "Preview of the CSM Portal staff sign-in page.",
 };
 
 export default function LoginPage() {
   return (
     <main className="page-shell auth-page">
       <header className="content-topbar">
-        <Link className="brand" href="/" aria-label="FCUCSM home">
-          <span className="brand-mark">F</span>
-          <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
+        <Link className="brand" href="/" aria-label="CSM Portal home">
+          <span className="brand-mark">C</span>
+          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span>
         </Link>
         <Link className="text-link" href="/workspace">Explore demo</Link>
       </header>
@@ -19,7 +19,7 @@ export default function LoginPage() {
       <div className="auth-layout">
         <section className="auth-intro">
           <p className="eyebrow">STAFF ACCESS</p>
-          <h1>Welcome to the FCUCSM workspace.</h1>
+          <h1>Welcome to the CSM Portal workspace.</h1>
           <p>Once institutional approval is completed, authorized personnel will use this page to access the CSM administration workspace.</p>
           <div className="auth-benefits">
             <div><span>01</span><p>Centralized service and questionnaire management</p></div>
@@ -37,8 +37,8 @@ export default function LoginPage() {
             <p>Staff identity provider, approved roles, and access assignments must be confirmed before sign-in is enabled.</p>
           </div>
           <form className="auth-form">
-            <label htmlFor="staff-email">Institutional email</label>
-            <input id="staff-email" type="email" placeholder="name@filamer.edu.ph" disabled autoComplete="off" />
+            <label htmlFor="staff-email">Work email</label>
+            <input id="staff-email" type="email" placeholder="name@example.com" disabled autoComplete="off" />
             <label htmlFor="staff-password">Password</label>
             <input id="staff-password" type="password" placeholder="Sign-in is not active" disabled autoComplete="off" />
             <button className="primary-action auth-submit" type="button" disabled>Sign in — not yet available</button>
@@ -47,7 +47,7 @@ export default function LoginPage() {
           <Link className="auth-demo-link" href="/workspace">Continue exploring the public demo <span aria-hidden="true">→</span></Link>
         </section>
       </div>
-      <footer className="footer"><span>FCUCSM · Filamer Christian University</span><span>Authentication pending approval.</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction & Quality Management</span><span>Authentication pending approval.</span></footer>
     </main>
   );
 }

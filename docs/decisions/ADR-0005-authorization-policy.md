@@ -6,7 +6,7 @@
 
 ## Context
 
-FCUCSM has a provisional role registry and persisted role assignments, but the institutional staff identity provider has not been selected. Staff sign-in remains disabled. Building protected routes before authentication is approved would risk creating an incomplete access boundary.
+CSM Portal has a provisional role registry and persisted role assignments, but the institutional staff identity provider has not been selected. Staff sign-in remains disabled. Building protected routes before authentication is approved would risk creating an incomplete access boundary.
 
 The application still needs a consistent, testable policy for evaluating the assignments that will be loaded by a future authenticated server-side session.
 
@@ -40,7 +40,7 @@ Missing identifiers, malformed dates, inactive records, missing capabilities, in
 - The evaluator does not authenticate a user, establish a session, load assignments, or authorize any route by itself.
 - Future protected handlers must authenticate the staff member, load active assignments and role capabilities from trusted server-side database queries, resolve the target's actual institution/unit/service ownership, and then call the evaluator.
 - The informational role registry remains suitable for display only; it is not an authorization source.
-- Neon Auth and protected staff routes stay disabled until FCU approves the identity-provider approach and role assignments.
+- Neon Auth and protected staff routes stay disabled until the organization approves the identity-provider approach and role assignments.
 
 ## Verification
 

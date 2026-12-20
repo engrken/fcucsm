@@ -3,19 +3,19 @@ import Link from "next/link";
 import { STAFF_ROLE_DEFINITIONS } from "@/server/access-control/roles";
 
 export const metadata = {
-  title: "Staff Workspace | FCUCSM",
-  description: "Staff access and role overview for FCU Client Satisfaction Measurement.",
+  title: "Staff Workspace | CSM Portal",
+  description: "Staff access and role overview for the Client Satisfaction Management Portal.",
 };
 
 export default function StaffWorkspacePage() {
   return (
     <main className="page-shell content-page">
       <header className="content-topbar">
-        <Link className="brand" href="/" aria-label="FCUCSM home">
-          <span className="brand-mark">F</span>
+        <Link className="brand" href="/" aria-label="CSM Portal home">
+          <span className="brand-mark">C</span>
           <span className="brand-copy">
-            <strong>FCUCSM</strong>
-            <small>FILAMER CHRISTIAN UNIVERSITY</small>
+            <strong>CSM Portal</strong>
+            <small>CLIENT SATISFACTION MANAGEMENT</small>
           </span>
         </Link>
         <Link className="text-link" href="/">Home</Link>
@@ -25,7 +25,7 @@ export default function StaffWorkspacePage() {
         <p className="eyebrow">INTERNAL OPERATIONS</p>
         <h1>Staff Workspace</h1>
         <p>
-          FCUCSM uses scoped staff roles so each office and service unit can
+          CSM Portal uses scoped staff roles so each team and service unit can
           manage only the work assigned to it.
         </p>
       </section>
@@ -35,7 +35,7 @@ export default function StaffWorkspacePage() {
         <p>
           The role structure is prepared, but no staff accounts or permissions
           have been assigned. Staff administration and operational controls
-          remain unavailable until FCU approves the sign-in method.
+          remain unavailable until an organization administrator approves the sign-in method.
         </p>
       </section>
 
@@ -46,7 +46,7 @@ export default function StaffWorkspacePage() {
             <h2 id="roles-title">Staff roles and responsibilities</h2>
           </div>
           <p className="section-note">
-            Defaults for the initial FCU implementation; final assignments remain subject to institutional approval.
+            Generic starting roles only; each organization must approve its own assignments and access scopes.
           </p>
         </div>
         <div className="role-grid">
@@ -58,9 +58,6 @@ export default function StaffWorkspacePage() {
               </div>
               <h3>{role.label}</h3>
               <p>{role.description}</p>
-              {"operationalOwner" in role && role.operationalOwner ? (
-                <p className="role-owner">Default operating office: {role.operationalOwner}</p>
-              ) : null}
             </article>
           ))}
         </div>
@@ -72,7 +69,7 @@ export default function StaffWorkspacePage() {
       </p>
 
       <footer className="footer">
-        <span>FCUCSM · Filamer Christian University</span>
+        <span>CSM Portal · Client Satisfaction & Quality Management</span>
         <span>Staff access is not active.</span>
       </footer>
     </main>

@@ -7,4 +7,4 @@
 - Never add production respondent records, sample personal data, or speculative questionnaire content to migrations.
 - Test changes on an approved isolated environment before applying them to production. Do not create Preview branches or Vercel Preview deployments as a routine workflow.
 
-The initial institution and role foundation is recorded in migrations 0001 and 0002.
+The initial organization and role foundation is recorded in migrations 0001 and 0002. Migration 0003 normalizes the original seed to a neutral Demo Organization and CSM Administration placeholder. Released migrations are immutable; add a new numbered migration for future changes.

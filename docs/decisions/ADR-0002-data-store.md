@@ -23,7 +23,7 @@ Use the pooled connection string for normal application traffic. Reserve direct 
 
 ## Security and service boundaries
 
-- Neon Auth is disabled until FCU approves staff identity, sign-in, and role-assignment requirements. Its empty schema is retained and unused.
+- Neon Auth is disabled until the organization approves staff identity, sign-in, and role-assignment requirements. Its empty schema is retained and unused.
 - The Neon Data API and Realtime are disabled; the browser must not access Postgres directly.
 - Do not create application tables, seed institutional records, or accept respondent data until the questionnaire, organizational structure, privacy model, identity plan, reporting method, and retention schedule are approved.
 - Do not create Neon preview branches or Vercel Preview deployments as part of routine development.

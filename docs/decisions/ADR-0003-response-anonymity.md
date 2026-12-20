@@ -1,6 +1,6 @@
 # ADR-0003: Default Survey Response Anonymity
 
-- **Status:** Proposed; requires FCU DPO and business approval
+- **Status:** Proposed; requires designated Data Protection Officer or privacy lead and business approval
 - **Date:** 2026-12-20
 
 ## Context
@@ -13,4 +13,4 @@ Design the default survey path to keep invitation/recipient records separate fro
 
 ## Exceptions
 
-Confidential or identified follow-up may be implemented only as a separate, clearly disclosed mode after FCU approves the purpose, access rules, lawful basis, retention period, and respondent notice.
+Confidential or identified follow-up may be implemented only as a separate, clearly disclosed mode after the organization approves the purpose, access rules, lawful basis, retention period, and respondent notice.

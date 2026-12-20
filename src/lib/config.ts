@@ -1,6 +1,8 @@
 export const application = {
-  name: "FCUCSM",
-  fullName: "Filamer Christian University Client Satisfaction Measurement",
+  name: "CSM Portal",
+  fullName: "Client Satisfaction & Quality Management",
   version: "0.1.0",
-  initialInstitution: "Filamer Christian University",
+  initialInstitutionCode: "DEMO",
+  initialInstitutionName: "Demo Organization",
+  defaultTimezone: "UTC",
 } as const;

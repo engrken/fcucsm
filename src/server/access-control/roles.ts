@@ -6,11 +6,10 @@ export interface StaffRoleDefinition {
   description: string;
   defaultScope: StaffScopeType;
   capabilities: readonly string[];
-  operationalOwner?: string;
 }
 
 /**
- * Provisional, conventional staff-role defaults for FCUCSM.
+ * Generic, conventional staff-role defaults for CSM Portal.
  * Database role assignments remain the source of authorization.
  * Never use this registry alone to authorize a request.
  */
@@ -25,7 +24,7 @@ export const STAFF_ROLE_DEFINITIONS = [
   },
   {
     code: "INSTITUTION_ADMIN",
-    label: "Institution Administrator",
+    label: "Organization Administrator",
     description:
       "Manages institution settings, organizational units, and staff role assignments.",
     defaultScope: "institution",
@@ -33,12 +32,11 @@ export const STAFF_ROLE_DEFINITIONS = [
   },
   {
     code: "CSM_ADMIN",
-    label: "Research Office / CSM Administrator",
+    label: "CSM Administrator",
     description:
       "Primary CSM operations role: questionnaire governance, campaign administration, reporting release, and improvement oversight.",
     defaultScope: "institution",
-    operationalOwner: "Research Office",
-    capabilities: [
+        capabilities: [
       "questionnaires:manage",
       "campaigns:manage",
       "reports:publish",

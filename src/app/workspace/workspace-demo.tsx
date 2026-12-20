@@ -137,8 +137,8 @@ export default function DemoWorkspace({ section }: { section: string }) {
   }
 
   const headingBySection: Record<SectionKey, { eyebrow: string; title: string; description: string }> = {
-    overview: { eyebrow: "WORKSPACE OVERVIEW", title: "Good day. Welcome to FCUCSM.", description: "A sample operational dashboard showing how client satisfaction activities can be monitored across services, campaigns, and improvement actions." },
-    services: { eyebrow: "INSTITUTION DIRECTORY", title: "Service catalogue", description: "Explore a sample directory of university services and the units responsible for them." },
+    overview: { eyebrow: "WORKSPACE OVERVIEW", title: "Good day. Welcome to CSM Portal.", description: "A sample operational dashboard showing how client satisfaction activities can be monitored across services, campaigns, and improvement actions." },
+    services: { eyebrow: "ORGANIZATION DIRECTORY", title: "Service catalogue", description: "Explore a sample directory of organizational services and the units responsible for them." },
     questionnaires: { eyebrow: "INSTRUMENT DESIGN", title: "Questionnaire builder", description: "Review and edit a sample satisfaction questionnaire. Published instruments will be versioned and locked after approval in the operational release." },
     campaigns: { eyebrow: "FEEDBACK DISTRIBUTION", title: "Survey campaigns", description: "Explore campaign setup and lifecycle controls using sample records." },
     responses: { eyebrow: "CLIENT FEEDBACK", title: "Feedback responses", description: "Review synthetic, anonymous feedback records. No real client response is displayed or stored." },
@@ -151,9 +151,9 @@ export default function DemoWorkspace({ section }: { section: string }) {
   return (
     <main className="demo-workspace-shell">
       <header className="demo-topbar">
-        <Link className="brand" href="/" aria-label="FCUCSM home">
-          <span className="brand-mark">F</span>
-          <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
+        <Link className="brand" href="/" aria-label="CSM Portal home">
+          <span className="brand-mark">C</span>
+          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span>
         </Link>
         <div className="demo-topbar-right">
           <span className="demo-mode-label"><span /> PUBLIC DEMO MODE</span>
@@ -177,11 +177,11 @@ export default function DemoWorkspace({ section }: { section: string }) {
           </nav>
           <div className="demo-sidebar-bottom">
             <span className="demo-avatar">RO</span>
-            <div><strong>Research Office</strong><small>Sample workspace</small></div>
+            <div><strong>CSM Administration</strong><small>Sample workspace</small></div>
           </div>
         </aside>
         <section className="demo-main">
-          <div className="demo-breadcrumb">FCUCSM <span>/</span> {activeLabel}</div>
+          <div className="demo-breadcrumb">CSM Portal <span>/</span> {activeLabel}</div>
           <PageHeading {...headingBySection[activeSection]} />
           {demoNotice ? <div className="demo-feedback" role="status"><span>{demoNotice}</span><button type="button" onClick={() => setDemoNotice("")} aria-label="Dismiss message">×</button></div> : null}
 
@@ -222,7 +222,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
               <div className="demo-panel-heading"><div><h2>Service directory</h2><p>{services.length} illustrative entries</p></div><button className="demo-button demo-button-primary" type="button" onClick={() => setShowServiceForm((value) => !value)}>+ Add sample service</button></div>
               {showServiceForm ? <form className="demo-inline-form" onSubmit={addService}><label htmlFor="new-service">Service name</label><input id="new-service" value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Enter a sample service name" maxLength={100} required /><button className="demo-button demo-button-primary" type="submit">Add to demo</button></form> : null}
               <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Responsible unit</th><th>Category</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.unit}</td><td>{service.category}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
-              <p className="demo-note">Sample service entries are not FCU&apos;s approved service catalogue. Newly added entries exist only in this browser session.</p>
+              <p className="demo-note">Sample service entries are not the organization&apos;s approved service catalogue. Newly added entries exist only in this browser session.</p>
             </article>
           ) : null}
 
@@ -233,7 +233,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
                 <div className="questionnaire-settings"><div><span>Response scale</span><strong>5-point satisfaction scale</strong></div><div><span>Language</span><strong>English (sample)</strong></div><div><span>Response mode</span><strong>Anonymous (illustrative)</strong></div></div>
                 <div className="demo-question-list">{questions.map((question, index) => <div className="demo-question" key={index}><span>Q{String(index+1).padStart(2,"0")}</span><p>{question}</p><div className="demo-scale-preview">{["1","2","3","4","5"].map((rating) => <i key={rating}>{rating}</i>)}</div></div>)}</div>
                 <form className="demo-inline-form" onSubmit={addQuestion}><label htmlFor="new-question">Add a sample question</label><input id="new-question" value={questionText} onChange={(event) => setQuestionText(event.target.value)} placeholder="Write a demonstration question" maxLength={240} required /><button className="demo-button demo-button-primary" type="submit">Add question</button></form>
-                <p className="demo-note">This is not an approved FCU questionnaire. Publishing, approval, and version locking are not enabled in demo mode.</p>
+                <p className="demo-note">This is not an approved organization questionnaire. Publishing, approval, and version locking are not enabled in demo mode.</p>
               </article>
               <article className="demo-panel">
                 <div className="demo-panel-heading"><div><h2>Builder workflow</h2><p>Illustrative steps</p></div></div>
@@ -285,7 +285,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
             </article><article className="demo-panel"><div className="demo-panel-heading"><div><h2>Platform readiness</h2><p>Current demonstration boundaries</p></div></div><ul className="demo-readiness-list"><li><span className="ready-dot" /> Public demo workspace</li><li><span className="ready-dot" /> Illustrative modules and records</li><li><span className="pending-dot" /> Staff identity provider</li><li><span className="pending-dot" /> Approved role assignments</li><li><span className="pending-dot" /> Live survey data collection</li></ul><Link href="/login" className="demo-subtle-link">Open sign-in preview →</Link></article></div>
           ) : null}
 
-          <footer className="demo-main-footer"><span>FCUCSM · Public demonstration</span><span>Not an operational system · No data is persisted</span></footer>
+          <footer className="demo-main-footer"><span>CSM Portal · Public demonstration</span><span>Demonstration only · No data is persisted</span></footer>
         </section>
       </div>
     </main>

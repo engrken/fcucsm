@@ -22,9 +22,9 @@ export default function DemoSurveyPage() {
 
   return (
     <main className="survey-demo-page">
-      <header className="survey-demo-header"><Link className="brand" href="/"><span className="brand-mark">F</span><span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span></Link><Link href="/workspace" className="text-link">Workspace demo</Link></header>
+      <header className="survey-demo-header"><Link className="brand" href="/"><span className="brand-mark">C</span><span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span></Link><Link href="/workspace" className="text-link">Workspace demo</Link></header>
       <div className="survey-demo-container">
-        <div className="survey-demo-banner"><strong>SAMPLE SURVEY PREVIEW</strong><span>This is a demonstration, not an active university survey.</span></div>
+        <div className="survey-demo-banner"><strong>SAMPLE SURVEY PREVIEW</strong><span>This is a demonstration, not an active service survey.</span></div>
         {submitted ? (
           <section className="survey-success" role="status"><span className="survey-success-mark">✓</span><p className="eyebrow">DEMO COMPLETED</p><h1>Thank you for trying the survey.</h1><p>Your sample answers were processed only in this page session. They were not transmitted to the server or saved as a real response.</p><Link className="primary-action" href="/workspace">Return to workspace <span aria-hidden="true">→</span></Link></section>
         ) : (
@@ -40,7 +40,7 @@ export default function DemoSurveyPage() {
           </>
         )}
       </div>
-      <footer className="survey-footer"><span>FCUCSM · Demonstration only</span><span>Answers are not saved.</span></footer>
+      <footer className="survey-footer"><span>CSM Portal · Demonstration only</span><span>Answers are not saved.</span></footer>
     </main>
   );
 }

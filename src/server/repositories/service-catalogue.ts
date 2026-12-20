@@ -1,5 +1,6 @@
 import "server-only";
 
+import { application } from "@/lib/config";
 import { getDatabase } from "@/lib/db";
 
 export interface PublicServiceCatalogueItem {
@@ -11,9 +12,9 @@ export interface PublicServiceCatalogueItem {
 }
 
 /**
- * Public reads expose only services deliberately activated and listed by FCU.
- * Internal notes, completion definitions, staff identities, and non-public
- * unit information are never returned from this repository function.
+ * Public reads expose only services deliberately activated and listed by the
+ * configured organization. Internal notes, completion definitions, staff
+ * identities, and non-public unit information are never returned.
  */
 export async function listPublicServices(): Promise<PublicServiceCatalogueItem[]> {
   const rows = await getDatabase()`
@@ -28,7 +29,7 @@ export async function listPublicServices(): Promise<PublicServiceCatalogueItem[]
     INNER JOIN organizational_unit AS u
       ON u.id = s.organizational_unit_id
      AND u.institution_id = s.institution_id
-    WHERE i.code = 'FCU'
+    WHERE i.code = ${application.initialInstitutionCode}
       AND i.status = 'active'
       AND u.is_active = true
       AND s.status = 'active'

@@ -11,9 +11,9 @@ export default function Home() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="FCUCSM home">
-          <span className="brand-mark">F</span>
-          <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
+        <Link className="brand" href="/" aria-label="CSM Portal home">
+          <span className="brand-mark">C</span>
+          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span>
         </Link>
         <nav className="topbar-actions" aria-label="Main navigation">
           <Link href="/workspace">Explore system</Link>
@@ -33,8 +33,8 @@ export default function Home() {
           <p className="eyebrow">LISTEN · MEASURE · IMPROVE</p>
           <h1 id="hero-title">Client Satisfaction Measurement</h1>
           <p className="hero-description">
-            A centralized platform concept for understanding client experiences across university
-            services and turning feedback into meaningful service improvements.
+            A configurable platform for understanding client experiences across organizational
+            services and turning feedback into measurable service improvements.
           </p>
           <div className="hero-meta"><span className="status-dot" /><span>System preview is open for evaluation</span></div>
           <div className="hero-actions">
@@ -44,7 +44,7 @@ export default function Home() {
         </div>
         <div className="hero-aside" aria-hidden="true">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
-          <div className="center-emblem"><span>FCU</span><small>CSM</small></div>
+          <div className="center-emblem"><span>CSM</span><small>PORTAL</small></div>
         </div>
       </section>
 
@@ -68,7 +68,7 @@ export default function Home() {
         <div><p className="eyebrow">RESPONDENT EXPERIENCE</p><h2>Preview a sample satisfaction survey</h2><p>Try the mobile-friendly feedback journey without sending a real response.</p></div>
         <Link className="primary-action" href="/survey/demo">Open survey preview <span aria-hidden="true">→</span></Link>
       </section>
-      <footer className="footer"><span>FCUCSM · Filamer Christian University</span><span>Public demonstration · v0.2.0-demo</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction & Quality Management</span><span>Public demonstration · v0.2.0-demo</span></footer>
     </main>
   );
 }

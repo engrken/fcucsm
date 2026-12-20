@@ -1,8 +1,8 @@
 import DemoWorkspace from "../workspace-demo";
 
 export const metadata = {
-  title: "Quality & ISO | FCUCSM",
-  description: "Explore the FCUCSM quality management and ISO-aligned demonstration module.",
+  title: "Quality & ISO | CSM Portal",
+  description: "Explore the CSM Portal quality management and ISO-aligned demonstration module.",
 };
 
 export default function QualityPage() {

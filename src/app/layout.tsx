@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FCUCSM | Client Satisfaction Measurement",
-  description: "Filamer Christian University Client Satisfaction Measurement platform.",
+  title: "CSM Portal | Client Satisfaction & Quality Management",
+  description: "A configurable client satisfaction and quality management platform for organizations.",
 };
 
 export default function RootLayout({

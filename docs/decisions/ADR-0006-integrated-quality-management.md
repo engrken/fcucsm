@@ -1,11 +1,11 @@
-# ADR-0006 — Integrated ISO and quality-management support in FCUCSM
+# ADR-0006 — Integrated ISO and quality-management support in CSM Portal
 
 - Status: Accepted for public demonstration; operational scope requires institutional approval
 - Date: 2026-12-20
 
 ## Context
 
-FCUCSM began as a client satisfaction measurement application. The institution has identified ISO 21001:2025 and ISO 9001:2015 as relevant standards. The platform therefore needs to support more than collecting star ratings: satisfaction evidence should connect to process performance, risk and opportunity treatment, audits, corrective action, and management review.
+CSM Portal is a configurable client satisfaction and quality-management application. It supports optional management-system references, including ISO 21001 for education organizations and ISO 9001 for broader quality management. Satisfaction evidence should connect to process performance, risk and opportunity treatment, audits, corrective action, and management review.
 
 The standards landscape has also changed. ISO 21001:2025 was published in July 2025. ISO 9001:2026 was published in September 2026 and supersedes ISO 9001:2015. Existing ISO 9001:2015 certificate and audit records must remain historically traceable while transition planning is coordinated with the certification body.
 
@@ -30,15 +30,15 @@ All current records are synthetic, all status changes are held only in component
 ## Standards and edition notes
 
 - ISO 21001:2025 is the second edition for educational organizations management systems. Its stated principles include learner/beneficiary focus, accessibility and equity, ethical conduct, and data protection. It specifically addresses satisfaction monitoring for learners, other beneficiaries, and staff, including complaint and appeal handling.
-- ISO 9001:2015 is withdrawn and replaced by ISO 9001:2026. ISO/TC 176/SC 2 transition guidance states that organizations certified to ISO 9001:2015 have until 30 September 2029 to complete transition. FCU must confirm its own certification body's timeline, certificate validity and scope.
-- The crosswalk is intentionally a high-level clause-family planning aid. It is not a clause-by-clause legal interpretation or an assertion that FCU conforms.
+- ISO 9001:2015 is withdrawn and replaced by ISO 9001:2026. ISO/TC 176/SC 2 transition guidance states that organizations certified to ISO 9001:2015 have until 30 September 2029 to complete transition. Each organization must confirm its certification body's timeline, certificate validity, and scope.
+- The crosswalk is intentionally a high-level clause-family planning aid. It is not a clause-by-clause legal interpretation or an assertion that an organization conforms.
 - Do not infer or populate certification numbers, validity dates, scopes, certification bodies, approved targets, audit records, or process owners without approved institutional evidence.
 
 ## Consequences
 
 - Add `/workspace/quality` to the public demonstration navigation.
 - Keep the public demo synthetic and non-persistent.
-- Before operational use, FCU must approve the EOMS/QMS scope, certificate evidence, service inventory, stakeholder requirements, objectives, complaint/appeal policy, risk method, audit programme, document-control procedure, retention, and role access.
+- Before operational use, each organization must approve the EOMS/QMS scope, certificate evidence, service inventory, stakeholder requirements, objectives, complaint/appeal policy, risk method, audit programme, document-control procedure, retention, and role access.
 - Future production implementation requires authenticated, scoped server-side access, immutable history for evidence records, controlled approvals, audit trails, privacy safeguards, and exportable evidence bundles.
 
 ## References

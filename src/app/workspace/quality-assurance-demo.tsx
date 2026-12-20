@@ -35,25 +35,25 @@ const tabs: { id: QualityTab; label: string; short: string }[] = [
 ];
 
 const initialParties = [
-  { id: 1, reference: "IP-001", group: "Learners / students", needs: "Accessible learning and support services, clear information, fair processes, timely responses", channel: "Surveys, complaints, consultations", priority: "High" },
+  { id: 1, reference: "IP-001", group: "Customers / clients", needs: "Accessible learning and support services, clear information, fair processes, timely responses", channel: "Surveys, complaints, consultations", priority: "High" },
   { id: 2, reference: "IP-002", group: "Other beneficiaries", needs: "Consistent educational services and transparent service standards", channel: "Feedback forms, service reviews", priority: "High" },
-  { id: 3, reference: "IP-003", group: "Teaching personnel", needs: "Responsive academic support, clear procedures, appropriate resources", channel: "Staff pulse surveys, meetings", priority: "High" },
-  { id: 4, reference: "IP-004", group: "Non-teaching personnel", needs: "Clear workflows, training, tools, and cross-unit coordination", channel: "Staff surveys, process reviews", priority: "Medium" },
-  { id: 5, reference: "IP-005", group: "Parents / guardians", needs: "Appropriate communication, student support, reliable service information", channel: "Approved feedback channels", priority: "Medium" },
-  { id: 6, reference: "IP-006", group: "Alumni and employers", needs: "Relevant educational outcomes and responsive engagement", channel: "Follow-up surveys, consultations", priority: "Medium" },
+  { id: 3, reference: "IP-003", group: "Service personnel", needs: "Responsive academic support, clear procedures, appropriate resources", channel: "Staff pulse surveys, meetings", priority: "High" },
+  { id: 4, reference: "IP-004", group: "Administrative personnel", needs: "Clear workflows, training, tools, and cross-unit coordination", channel: "Staff surveys, process reviews", priority: "Medium" },
+  { id: 5, reference: "IP-005", group: "Community / family contacts", needs: "Accessible service information, appropriate communication, and clear support pathways", channel: "Approved feedback channels", priority: "Medium" },
+  { id: 6, reference: "IP-006", group: "Partners and customers", needs: "Relevant educational outcomes and responsive engagement", channel: "Follow-up surveys, consultations", priority: "Medium" },
   { id: 7, reference: "IP-007", group: "Partners and authorities", needs: "Reliable coordination, applicable requirements, timely reporting", channel: "Formal correspondence, reviews", priority: "High" },
 ];
 
 const initialProcesses = [
-  { id: 1, reference: "DEMO-PROC-02", name: "Student inquiry and assistance", owner: "Sample student services unit", input: "Inquiry / request", output: "Resolved inquiry / referral", measure: "First-response time", provider: "Internal" },
-  { id: 2, reference: "DEMO-PROC-03", name: "Records request", owner: "Sample administrative unit", input: "Verified request", output: "Released record / status update", measure: "Turnaround time", provider: "Internal" },
-  { id: 3, reference: "DEMO-PROC-04", name: "Learning platform support", owner: "Sample technology unit", input: "Support ticket", output: "Resolved issue / escalation", measure: "Resolution rate", provider: "External platform + internal owner" },
-  { id: 4, reference: "DEMO-PROC-05", name: "Facilities and accessibility support", owner: "Sample facilities unit", input: "Facility request", output: "Safe and accessible service", measure: "Resolution and accessibility feedback", provider: "Internal / contracted services" },
+  { id: 1, reference: "DEMO-PROC-02", name: "Client inquiry and assistance", owner: "Sample client services team", input: "Inquiry / request", output: "Resolved inquiry / referral", measure: "First-response time", provider: "Internal" },
+  { id: 2, reference: "DEMO-PROC-03", name: "Records request", owner: "Sample administration team", input: "Verified request", output: "Released record / status update", measure: "Turnaround time", provider: "Internal" },
+  { id: 3, reference: "DEMO-PROC-04", name: "Learning platform support", owner: "Sample digital services team", input: "Support ticket", output: "Resolved issue / escalation", measure: "Resolution rate", provider: "External platform + internal owner" },
+  { id: 4, reference: "DEMO-PROC-05", name: "Facilities and accessibility support", owner: "Sample facilities team", input: "Facility request", output: "Safe and accessible service", measure: "Resolution and accessibility feedback", provider: "Internal / contracted services" },
   { id: 5, reference: "DEMO-PROC-01", name: "Feedback and complaints handling process", owner: "Sample CSM coordination function", input: "Survey feedback / complaint / appeal", output: "Acknowledged case, response, and improvement referral", measure: "Acknowledgement and resolution time", provider: "Internal" },
 ];
 
 const initialObjectives = [
-  { id: 1, reference: "DEMO-OBJ-01", objective: "Improve learner satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", owner: "Sample service owners", status: "Needs attention" as ItemStatus },
+  { id: 1, reference: "DEMO-OBJ-01", objective: "Improve client satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", owner: "Sample service owners", status: "Needs attention" as ItemStatus },
   { id: 2, reference: "DEMO-OBJ-02", objective: "Improve timely handling of complaints and appeals", measure: "Cases handled within approved service time", target: "≥ 90%", actual: "88%", owner: "Sample CSM coordinator", status: "Needs attention" as ItemStatus },
   { id: 3, reference: "DEMO-OBJ-03", objective: "Complete agreed corrective actions effectively", measure: "Actions closed after effectiveness check", target: "≥ 90%", actual: "75%", owner: "Sample process owners", status: "In progress" as ItemStatus },
   { id: 4, reference: "DEMO-OBJ-04", objective: "Improve accessibility of feedback channels", measure: "Channels with accessibility review", target: "3 channels", actual: "2 channels", owner: "Sample quality team", status: "In progress" as ItemStatus },
@@ -68,8 +68,8 @@ const initialRisks = [
 
 const initialCases = [
   { id: "DEMO-C-001", type: "Complaint", topic: "Delayed service response", service: "Sample records request", received: "Dec 12, 2026", due: "Dec 22, 2026", stage: "Investigation" },
-  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", service: "Sample student support", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged" },
-  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful assistance", service: "Sample student inquiry", received: "Dec 16, 2026", due: "—", stage: "Recorded" },
+  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", service: "Sample customer support", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged" },
+  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful assistance", service: "Sample client inquiry", received: "Dec 16, 2026", due: "—", stage: "Recorded" },
 ];
 
 const initialAudits = [
@@ -85,8 +85,8 @@ const initialFindings = [
 
 const documents = [
   { code: "QMS-POL-001", title: "Quality policy", version: "Sample v1.0", owner: "Institutional leadership", review: "Upon institutional review", state: "Approval required" },
-  { code: "EOMS-MAP-001", title: "Educational services process map", version: "Sample v0.2", owner: "Quality office", review: "Annual / change-based", state: "Draft example" },
-  { code: "CSM-MET-001", title: "Client satisfaction measurement methodology", version: "Sample v0.1", owner: "Research Office (provisional)", review: "Before first live campaign", state: "Draft example" },
+  { code: "EOMS-MAP-001", title: "Educational services process map", version: "Sample v0.2", owner: "Quality management function", review: "Annual / change-based", state: "Draft example" },
+  { code: "CSM-MET-001", title: "Client satisfaction measurement methodology", version: "Sample v0.1", owner: "Quality Management Lead (sample)", review: "Before first live campaign", state: "Draft example" },
   { code: "QMS-PRO-002", title: "Complaints and appeals procedure", version: "Sample v0.1", owner: "Designated process owner", review: "Before operational use", state: "Draft example" },
   { code: "QMS-AUD-001", title: "Internal audit programme", version: "Sample v0.1", owner: "Internal audit function", review: "Annual planning cycle", state: "Draft example" },
   { code: "QMS-MR-001", title: "Management review record", version: "Sample template", owner: "Top management", review: "Each review meeting", state: "Template example" },
@@ -231,11 +231,11 @@ export default function QualityAssuranceDemo() {
             <article className="qa-card">
               <QualityPanelHeading title="Feedback populations" description="Do not limit satisfaction measurement to students alone." />
               <div className="qa-population-list">
-                <div><span>L</span><strong>Learners / students</strong><small>Learning and support experience</small></div>
+                <div><span>L</span><strong>Customers / clients</strong><small>Learning and support experience</small></div>
                 <div><span>B</span><strong>Other beneficiaries</strong><small>Those receiving or affected by education services</small></div>
                 <div><span>S</span><strong>Staff</strong><small>Teaching and non-teaching personnel</small></div>
               </div>
-              <p className="qa-footnote">ISO 21001:2025 calls for monitoring satisfaction of learners, other beneficiaries, and staff; methods should reflect the institution context.</p>
+              <p className="qa-footnote">ISO 21001:2025 calls for monitoring satisfaction of learners, other beneficiaries, and staff; methods should reflect the education-provider context.</p>
             </article>
           </div>
           <div className="qa-content-grid">
@@ -263,7 +263,7 @@ export default function QualityAssuranceDemo() {
             <div className="qa-scope-grid">
               {["Academic and learning support", "Student-facing administrative services", "Digital and library services", "Facilities and accessibility", "Research and extension support", "Staff and internal support services"].map((item) => <span key={item}>{item}</span>)}
             </div>
-            <p className="qa-footnote">These are suggested service categories for discovery only. They are not a confirmed FCU service inventory or EOMS scope.</p>
+            <p className="qa-footnote">These are suggested service categories for discovery only. They are not an approved organization service inventory or management-system scope.</p>
           </article>
         </>
       ) : null}
@@ -271,9 +271,9 @@ export default function QualityAssuranceDemo() {
       {activeTab === "standards" ? (
         <>
           <article className="qa-card">
-            <QualityPanelHeading title="Standards edition register" description="Record the edition, institutional certificate metadata, scope, certification body, audit cycle, and transition status after verification." />
+            <QualityPanelHeading title="Standards edition register" description="Record the edition, organization certificate metadata, scope, certification body, audit cycle, and transition status after verification." />
             <div className="qa-standard-detail-grid">
-              <div className="qa-standard-detail"><div className="qa-standard-detail-top"><span className="qa-edition">ISO 21001:2025</span><QualityStatus value="Current edition" /></div><h3>Educational organizations management systems</h3><p>Edition 2 · Published July 2025. The school has identified this edition as part of its ISO context.</p><dl><div><dt>FCU certificate number</dt><dd>Not loaded</dd></div><div><dt>Certification body / scope</dt><dd>Awaiting verified certificate details</dd></div><div><dt>Evidence register</dt><dd>Not yet configured</dd></div></dl></div>
+              <div className="qa-standard-detail"><div className="qa-standard-detail-top"><span className="qa-edition">ISO 21001:2025</span><QualityStatus value="Current edition" /></div><h3>Educational organizations management systems</h3><p>Edition 2 · Published July 2025. This edition is an optional reference for educational organizations; assess its applicability to the organization's scope.</p><dl><div><dt>Organization certificate number</dt><dd>Not loaded</dd></div><div><dt>Certification body / scope</dt><dd>Awaiting verified certificate details</dd></div><div><dt>Evidence register</dt><dd>Not yet configured</dd></div></dl></div>
               <div className="qa-standard-detail"><div className="qa-standard-detail-top"><span className="qa-edition">ISO 9001:2015</span><QualityStatus value="Transition reference" /></div><h3>Quality management systems</h3><p>Previous edition, now withdrawn and superseded by ISO 9001:2026. Keep historical audit and certification records.</p><dl><div><dt>Existing certificate</dt><dd>Institution-reported; details not loaded</dd></div><div><dt>Transition deadline</dt><dd>30 September 2029</dd></div><div><dt>Certification body plan</dt><dd>To be confirmed with the certification body</dd></div></dl></div>
               <div className="qa-standard-detail"><div className="qa-standard-detail-top"><span className="qa-edition">ISO 9001:2026</span><QualityStatus value="Current edition" /></div><h3>Quality management systems</h3><p>Edition 6 · Published September 2026. Maintain the existing QMS and assess targeted updates for transition.</p><dl><div><dt>Transition assessment</dt><dd>Not started in this demo</dd></div><div><dt>Quality culture and ethics</dt><dd>Review leadership and staff awareness evidence</dd></div><div><dt>Risk and opportunity treatment</dt><dd>Review and update registers</dd></div></dl></div>
             </div>
@@ -281,7 +281,7 @@ export default function QualityAssuranceDemo() {
           </article>
           <article className="qa-card">
             <QualityPanelHeading title="Illustrative clause-family crosswalk" description="A planning aid only. It is not a clause-by-clause conformity checklist or substitute for licensed copies of each standard." />
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Management-system focus</th><th>ISO 21001:2025</th><th>ISO 9001:2015 reference</th><th>ISO 9001:2026</th><th>FCUCSM support</th></tr></thead><tbody>{crosswalk.map((item) => <tr key={item.area}><td><strong>{item.area}</strong></td><td>{item.educational}</td><td>{item.quality}</td><td>{item.quality}</td><td>{item.system}</td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Management-system focus</th><th>ISO 21001:2025</th><th>ISO 9001:2015 reference</th><th>ISO 9001:2026</th><th>CSM Portal support</th></tr></thead><tbody>{crosswalk.map((item) => <tr key={item.area}><td><strong>{item.area}</strong></td><td>{item.educational}</td><td>{item.quality}</td><td>{item.quality}</td><td>{item.system}</td></tr>)}</tbody></table></div>
           </article>
         </>
       ) : null}
@@ -291,7 +291,7 @@ export default function QualityAssuranceDemo() {
           <QualityPanelHeading title="Interested parties and needs register" description="Record relevant groups, their needs and expectations, how the institution monitors them, and when the needs are reviewed." trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => setShowPartyForm((value) => !value)}>+ Add sample group</button>} />
           {showPartyForm ? <form className="qa-inline-form" onSubmit={addParty}><label htmlFor="qa-party-name">Group name</label><input id="qa-party-name" value={partyName} onChange={(event) => setPartyName(event.target.value)} maxLength={90} required placeholder="Example: Industry partners" /><label htmlFor="qa-party-needs">Needs / expectations</label><input id="qa-party-needs" value={partyNeed} onChange={(event) => setPartyNeed(event.target.value)} maxLength={220} required placeholder="Describe the needs to evaluate" /><button type="submit" className="qa-button qa-button-primary">Add to demo</button></form> : null}
           <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Interested party</th><th>Example needs / expectations</th><th>Monitoring method</th><th>Priority</th></tr></thead><tbody>{parties.map((party) => <tr key={party.id}><td>{party.reference ? <code>{party.reference}</code> : null}<strong>{party.group}</strong></td><td>{party.needs}</td><td>{party.channel}</td><td>{party.priority}</td></tr>)}</tbody></table></div>
-          <p className="qa-footnote">Identify only groups relevant to FCU&apos;s approved scope and context. Do not treat this example list as a final stakeholder analysis.</p>
+          <p className="qa-footnote">Identify only groups relevant to the organization&apos;s approved scope and context. Do not treat this example list as a final stakeholder analysis.</p>
         </article>
       ) : null}
 
@@ -305,7 +305,7 @@ export default function QualityAssuranceDemo() {
             <article className="qa-card"><QualityPanelHeading title="External provider controls" description="Evaluate externally provided products and services that affect educational or support service conformity." /><ul className="qa-check-list"><li>Define service requirements and acceptance criteria.</li><li>Assess provider capability and performance.</li><li>Monitor service-level issues and recurring failures.</li><li>Retain evaluation and follow-up evidence.</li></ul></article>
             <article className="qa-card"><QualityPanelHeading title="Educational-service lifecycle" description="Suggested areas for process owners to map." /><ul className="qa-check-list"><li>Understand learner and beneficiary requirements.</li><li>Design and review programmes or service changes.</li><li>Deliver, support, and evaluate services.</li><li>Address nonconforming outputs and improvement needs.</li></ul></article>
           </div>
-          <p className="qa-footnote">The sample processes and providers are not FCU&apos;s verified process inventory. Confirm which academic, administrative, digital, and outsourced services fall within the approved system scope.</p>
+          <p className="qa-footnote">The sample processes and providers are not the organization&apos;s verified process inventory. Confirm which academic, administrative, digital, and outsourced services fall within the approved system scope.</p>
         </>
       ) : null}
 
@@ -313,7 +313,7 @@ export default function QualityAssuranceDemo() {
         <article className="qa-card">
           <QualityPanelHeading title="Quality objectives and performance measures" description="Each objective needs a target, measure, owner, review frequency, result, and action when performance is off target." />
           <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Objective</th><th>Measure</th><th>Illustrative target</th><th>Illustrative actual</th><th>Owner</th><th>Demo status</th></tr></thead><tbody>{objectives.map((item) => <tr key={item.id}><td><code>{item.reference}</code><strong>{item.objective}</strong></td><td>{item.measure}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.owner}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateObjective(item.id, event.target.value as ItemStatus)} aria-label={`Status for ${item.objective}`}><option>On track</option><option>Needs attention</option><option>In progress</option><option>Open</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
-          <p className="qa-footnote">All thresholds and actual values are invented for interface testing. FCU must approve measurable objectives, data sources, denominators, owners, review frequency, and reporting thresholds.</p>
+          <p className="qa-footnote">All thresholds and actual values are invented for interface testing. The organization must approve measurable objectives, data sources, denominators, owners, review frequency, and reporting thresholds.</p>
         </article>
       ) : null}
 
@@ -394,13 +394,13 @@ export default function QualityAssuranceDemo() {
             <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Document reference</th><th>Title</th><th>Version</th><th>Owner</th><th>Review timing</th><th>Sample state</th></tr></thead><tbody>{documents.map((item) => <tr key={item.code}><td><code>{item.code}</code></td><td><strong>{item.title}</strong></td><td>{item.version}</td><td>{item.owner}</td><td>{item.review}</td><td><QualityStatus value={item.state} /></td></tr>)}</tbody></table></div>
           </article>
           <article className="qa-card"><QualityPanelHeading title="Document and record controls to implement" description="The live system should apply these controls after authentication and document governance approval." /><div className="qa-scope-grid">{["Approval before issue","Version and change history","Current version at point of use","Access and distribution control","External document identification","Retention and disposition rules","Record integrity and retrieval","Protected evidence references"].map((item) => <span key={item}>{item}</span>)}</div></article>
-          <p className="qa-footnote">No actual FCU quality document has been uploaded. These are example document references and workflow fields only.</p>
+          <p className="qa-footnote">No actual organization quality document has been uploaded. These are example document references and workflow fields only.</p>
         </>
       ) : null}
 
       {activeTab === "evidence" ? <QualityEvidenceDemo /> : null}
 
-      <div className="qa-footer-note">FCUCSM quality module · Demonstration only · Sample records are not approved institutional evidence.</div>
+      <div className="qa-footer-note">CSM Portal quality module · Demonstration only · Sample records are not approved institutional evidence.</div>
     </section>
   );
 }

@@ -1,22 +1,22 @@
-# Product Scope — FCUCSM
+# Product Scope — CSM Portal
 
 ## Product objective
 
-Provide one controlled system for Filamer Christian University to measure satisfaction with completed university services, understand trends at the appropriate service/unit level, and track corrective or improvement actions.
+Provide a configurable system for organizations to measure satisfaction with completed services, understand trends at the appropriate service/unit level, and track corrective or improvement actions.
 
 ## Primary user groups
 
 | Role | Purpose |
 |---|---|
 | Platform Owner | Technical ownership, platform configuration, incident response |
-| Institution Administrator | Institution-wide settings, units, service catalogue, role assignments |
+| Organization Administrator | Organization-wide settings, units, service catalogue, role assignments |
 | CSM Administrator | Questionnaire governance, survey campaigns, reporting periods |
 | Unit / Service Coordinator | Manage assigned services, monitor response volume, coordinate improvements |
 | Quality / Research Analyst | Review aggregate findings, export approved reports, compare periods |
 | Auditor / Read-only Reviewer | Review authorized records, methodology, and audit trail |
 | Respondent | Submit feedback through a public or invitation-based survey link; no account by default |
 
-Role names and assignments require FCU approval before implementation. Apply least privilege and scope unit-level roles to assigned departments/services.
+Role names and assignments require approval by each organization before implementation. Apply least privilege and scope unit-level roles to assigned departments/services.
 
 ## Core workflows
 
@@ -53,7 +53,7 @@ Role names and assignments require FCU approval before implementation. Apply lea
 - Automatic sentiment or AI scoring of free-text responses
 - Identity-based tracking of an individual respondent's answers
 
-## Decisions required from FCU
+## Organization configuration and governance decisions
 
 - Which services are in scope and how a completed service transaction is defined.
 - Whether the platform is for external clients only, internal clients too, or both.

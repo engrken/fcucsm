@@ -1,4 +1,4 @@
-# FCUCSM Roadmap
+# CSM Portal Roadmap
 
 Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
@@ -13,13 +13,15 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Disable Neon Auth until the institutional identity provider and role model are approved.
 - [x] Add a GitHub Actions verification workflow for pushes to `main`.
 - [x] Add institution, organizational-unit, service, staff-identity, role-assignment, and audit tables with numbered SQL migrations.
-- [x] Seed the FCU institution, provisional Research Office unit, and conventional staff-role definitions without assigning individual users.
+- [x] Seed a neutral demo organization, a provisional CSM Administration unit, and conventional staff-role definitions without assigning individual users.
 - [x] Add a public read-only service catalogue endpoint and page that expose only approved, active, publicly listed services.
 - [x] Add an informational staff-role page; protected staff operations remain disabled until authentication is enabled.
 - [x] Add a public demonstration workspace and inactive staff sign-in interface; demo records are synthetic and edits are not persisted.
 - [x] Add an ISO-aligned quality-management demonstration module covering standards editions, stakeholder needs, processes, objectives, risks, complaints/appeals, audits, corrective action, management review, and document control.
 
 - [x] Add an interactive evidence-traceability demonstration linking synthetic evidence references across service/process, satisfaction, stakeholder, risk, complaint, audit, CAPA, and management-review records.
+- [x] Replace institution-specific product branding and sample references with the generic CSM Portal identity; normalize the seeded tenant to Demo Organization.
+- [x] Specify the production Quality Evidence data model, tenant/FK integrity, typed relationships, private file-version metadata, access controls, and retention gates in the Quality Evidence Data Design document.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -30,9 +32,9 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Confirm internal/external respondent populations and approve the complete service catalogue.
 - [ ] Confirm questionnaire, rating scale, language, scoring, and report format.
 - [ ] Approve anonymous/confidential/identified modes.
-- [x] Establish provisional staff role defaults with Research Office as CSM's operational owner.
+- [x] Establish provisional staff role defaults with CSM Administration as a generic placeholder owner.
 - [ ] Approve final role matrix, named staff assignments, and reporting visibility.
-- [ ] Complete privacy impact and data-retention review with FCU DPO.
+- [ ] Complete privacy impact and data-retention review with designated Data Protection Officer or privacy lead.
 - [x] Select the engineering Postgres provider and deployment region.
 - [ ] Complete institutional data-residency and processor review for the selected provider.
 - [ ] Select staff authentication/SSO approach.
@@ -48,8 +50,8 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Implement production campaign lifecycle and distribution methods.
 - [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
-- [ ] Design and implement an institution-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
-- [ ] Validate the standards crosswalk against FCU-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
+- [ ] Implement the approved organization-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
+- [ ] Validate the standards crosswalk against organization-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
 
 ## Phase 3 — Analysis and action
 
@@ -71,26 +73,34 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 ## Integrated ISO and quality-management support
 
-- FCUCSM includes an illustrative public Quality & ISO workspace. It is a management-system support tool, not a conformity assessment, accreditation, certification, or declaration of compliance.
-- ISO 21001:2025 is the educational-organization management-system reference identified for FCU. The module focuses on learner, other beneficiary, and staff satisfaction; educational/service processes; accessibility; and EOMS performance and improvement.
-- The institution also identified ISO 9001:2015 as an existing reference. ISO lists that edition as withdrawn and superseded by ISO 9001:2026. Preserve existing 2015 certification and audit history; confirm transition steps and certificate validity with the issuing certification body. ISO/TC 176/SC 2 guidance describes 30 September 2029 as the transition completion date for organizations certified to ISO 9001:2015.
+- CSM Portal includes an illustrative public Quality & ISO workspace. It is a management-system support tool, not a conformity assessment, accreditation, certification, or declaration of compliance.
+- ISO 21001:2025 is the educational-organization management-system reference available as an optional education-sector reference. The module focuses on learner, other beneficiary, and staff satisfaction; educational/service processes; accessibility; and EOMS performance and improvement.
+- Organizations may also have historical ISO 9001:2015 certification or audit records to preserve. ISO lists that edition as withdrawn and superseded by ISO 9001:2026. Preserve existing 2015 certification and audit history; confirm transition steps and certificate validity with the issuing certification body. ISO/TC 176/SC 2 guidance describes 30 September 2029 as the transition completion date for organizations certified to ISO 9001:2015.
 - Do not populate certificate numbers, validity dates, scopes, certification bodies, approved service lists, quality objectives, or audit findings without institution-approved evidence.
-- The crosswalk is an indicative clause-family planning aid. Users must consult licensed, current standards and the institution quality office before treating any control as applicable or complete.
+- The crosswalk is an indicative clause-family planning aid. Users must consult licensed, current standards and the organization's quality function before treating any control as applicable or complete.
 
 ## Public demonstration safety boundary
 
 - `/workspace` and `/survey/demo` are intentionally public, read-only from the server's perspective, and use only in-memory client-side sample state.
 - Demo form interactions do not call mutation APIs or write to Neon.
 - `/login` is a static inactive sign-in preview. It has no credential submission handler, identity provider, or session creation.
-- Do not use the demonstration mode for real university business, staff accounts, live survey invitations, actual respondent feedback, or confidential information.
+- Do not use the demonstration mode for real organizational business, staff accounts, live survey invitations, actual respondent feedback, or confidential information.
 - Live operations require administrator approval, an approved identity provider and role matrix, protected server-side handlers, privacy notices, and release review.
 
 ## Release rule
 
-Use `main` as the production branch. Bundle verified changes into one production deployment after checks. Do not create routine Preview deployments or additional infrastructure branches unless explicitly approved for FCUCSM.
+Use `main` as the production branch. Bundle verified changes into one production deployment after checks. Do not create routine Preview deployments or additional infrastructure branches unless explicitly approved.
 
 ## Evidence traceability prototype
 
 - The public Quality & ISO workspace includes a browser-only evidence-traceability prototype. It demonstrates one evidence reference linked to multiple typed CSM and quality records.
-- The prototype stores only synthetic metadata in React state. It has no file upload, API mutation, Neon write, or actual FCU evidence.
+- The prototype stores only synthetic metadata in React state. It has no file upload, API mutation, Neon write, or actual organizational evidence.
 - The production design must enforce tenant and role scope, preserve relationship history, avoid direct identifiers on survey evidence, and use approved private object storage only after institutional privacy, retention, and records-management decisions.
+
+
+## Generic product identity
+
+- The product identity is **CSM Portal — Client Satisfaction & Quality Management**. No specific university, company, agency, or customer is named in the user-facing application.
+- The initial tenant row is a neutral **Demo Organization** placeholder. A production customer must replace its name, code, timezone, organizational units, service catalogue, standards applicability, and privacy/records policies through a protected onboarding workflow.
+- The repository slug, Vercel project slug, and current deployment hostname remain existing technical identifiers; they are not displayed as the product brand.
+- ISO 21001 remains an optional education-organization framework in the quality module. It must not imply that every tenant is an education provider or that any tenant is certified.

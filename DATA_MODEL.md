@@ -1,4 +1,4 @@
-# FCUCSM Data Model
+# CSM Portal Data Model
 
 ## Persisted foundation
 
@@ -6,7 +6,7 @@ The following tables are implemented in migrations 0001 and 0002:
 
 | Entity | Purpose | Current rule |
 |---|---|---|
-| institution | FCU identity and configuration | FCU is the initial institution; timezone defaults to Asia/Manila |
+| institution | Organization identity and configuration | The initial row is a neutral demo tenant; production tenants set their own timezone |
 | organizational_unit | College, office, department, centre, or service unit | Hierarchical and institution-scoped; provisional units are explicitly marked |
 | service | Service that can be evaluated | Owned by one unit; draft/active/archived; public listing is opt-in |
 | role_definition | Named role and capability catalogue | Defines default scope and capabilities; does not grant a user access by itself |
@@ -15,20 +15,20 @@ The following tables are implemented in migrations 0001 and 0002:
 | audit_event | Security/governance history | Append-oriented actor, action, subject, metadata, and timestamp |
 | app_schema_migrations | Applied migration ledger | Versioned schema history |
 
-The Research Office row is marked provisional. No staff account or role assignment has been inserted. The Research Office is the provisional operational home for the institution-wide CSM Administrator role, not an already-authorized account.
+The demo CSM Administration unit is marked provisional. No staff account or role assignment has been inserted. Each tenant must define its own operational owner and organization-specific hierarchy.
 
 ## Provisional staff roles
 
 | Role | Default scope | Responsibilities |
 |---|---|---|
 | Platform Owner | Global | Technical configuration and incident response; no automatic access to respondent answers |
-| Institution Administrator | Institution | Institution settings, units, and staff role assignments |
-| Research Office / CSM Administrator | Institution | Questionnaires, campaigns, report release, and improvement oversight |
+| Organization Administrator | Organization | Organization settings, units, and staff role assignments |
+| CSM Administrator | Institution | Questionnaires, campaigns, report release, and improvement oversight |
 | Unit / Service Coordinator | Unit | Assigned unit/service catalogue and campaign operations |
 | Quality / Research Analyst | Unit | Permitted aggregate analysis and approved report exports |
 | Auditor / Read-only Reviewer | Institution | Explicitly authorized read-only records, methodology, and audit events |
 
-These are starting defaults, not an approved institutional organization chart. The identity provider, named staff, role assignments, and final scope matrix remain subject to FCU approval. Respondents are not staff identities and do not need staff accounts.
+These are starting defaults, not an approved institutional organization chart. The identity provider, named staff, role assignments, and final scope matrix remain subject to organization approval. Respondents are not staff identities and do not need staff accounts.
 
 ## Public service catalogue
 
@@ -98,7 +98,7 @@ Preserve raw answer values. Calculate scores using a versioned formula. Reports 
 
 ## Quality-management and evidence traceability (planned)
 
-The public Quality & ISO and Evidence traceability screens are demonstrations only. They do not correspond to persisted quality records. Production quality records remain deferred until FCU approves the management-system scope, process owners, roles, records schedule, and evidence access rules.
+The public Quality & ISO and Evidence traceability screens are demonstrations only. They do not correspond to persisted quality records. Production quality records remain deferred until the organization approves the management-system scope, process owners, roles, records schedule, and evidence access rules.
 
 | Planned entity | Purpose | Design notes |
 |---|---|---|
@@ -125,3 +125,20 @@ The public Quality & ISO and Evidence traceability screens are demonstrations on
 - Store document bytes only in institution-approved private object storage. The database stores opaque storage keys and integrity metadata, not public sharing links. Download access must be authorized per request.
 - Do not attach respondent identity, invitation tokens, student/employee numbers, email addresses, or raw anonymous answers to quality evidence links. Prefer released aggregates or separately authorized restricted case references.
 - Apply institution-approved classification, retention, legal hold, access logging, correction, and authorized disposal rules before live use.
+
+
+## Production evidence model — design only
+
+The public evidence workspace is a UI prototype. The production model is specified in the Quality Evidence Data Design document. It is not yet migrated or connected to live writes.
+
+Implementation contracts:
+
+- Every tenant-owned record carries an organization/tenant foreign key. Composite foreign keys must prevent a relationship from crossing tenants.
+- Every evidence item has a metadata record and zero or more immutable file versions. Store only opaque private-storage object keys, never public URLs.
+- Use typed relationship tables with real foreign keys for services, processes, objectives, risks, cases, audits, findings, corrective actions, management reviews, controlled documents, and released report snapshots.
+- Preserve relationship creation/removal events as append-only history. Do not overwrite evidence or approval history.
+- Anonymous survey evidence may link only to released, sufficiently aggregated report snapshots. It must not link to individual answers, invitations, or respondent identities.
+- Complaint/appeal identity and contact details belong in a separately restricted case-contact store. Survey answer data remains identity-separated.
+- Apply classification, access logging, retention schedules, legal holds, and authorized disposal to every evidence version.
+
+No migration for these quality records may be applied until the identity provider, role matrix, DPO/privacy review, records-retention rules, and approved private-file storage design are signed off.
