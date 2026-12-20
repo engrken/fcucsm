@@ -101,6 +101,12 @@ The public demonstration uses one shared synthetic fixture for the feedback-resp
 
 The response-rate preview is calculated from the filtered response records divided by the filtered completed-transaction denominator. A visible reconciliation warning is shown when response records and the coverage register disagree. Synthetic response records use demonstration IDs only and contain no respondent identity, contact details, or free-text comments. These controls demonstrate the intended reporting relationship; they do not enable live collection or persistence.
 
+## Service-to-questionnaire binding
+
+The public survey preview uses a demonstration service registry to bind each sample service to one institution-defined education profile, a sample version label, and an explicit allow-list of collection channels. Changing the selected service resets its channel to an allowed default and clears prior answers. Respondents cannot switch the questionnaire profile independently of the selected service.
+
+This browser-only registry is illustrative and is not an approved service publication. Production must resolve organization, service, profile, immutable published version, and channel from trusted server-side configuration or an opaque one-time invitation. A client must not be able to substitute an arbitrary service ID, profile, version, or channel.
+
 ## Data privacy implementation
 
 See docs/DATA-PRIVACY-AND-PROTECTION.md for the public-demo data flow, respondent notice, controller/processor governance, lawful-basis gates, retention, security, small-group suppression, data-subject rights, and breach-response requirements. The product-level /privacy page is a draft and must be completed with the adopting organization's verified PIC/DPO information before live collection.

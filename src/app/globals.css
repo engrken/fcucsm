@@ -906,3 +906,11 @@ a { color: inherit; text-decoration: none; }
 .legal-section ul{margin:8px 0;padding-left:20px}
 .legal-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:25px;color:#91a0ad;font-size:9px}
 @media(max-width:600px){.legal-content{width:min(100% - 26px,960px);padding-top:24px}.legal-header{align-items:flex-start;flex-direction:column}.legal-hero,.legal-section{padding:18px}.legal-hero{margin-top:20px}}
+
+
+/* Service-bound questionnaire context */
+.csm-service-binding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.csm-service-binding-grid>div{min-width:0;display:grid;gap:5px;padding:10px 11px;border:1px solid #e7ecf1;border-radius:8px;background:#fafbfc}
+.csm-service-binding-grid span{color:#93a0ac;font-size:8px}
+.csm-service-binding-grid strong{color:#49677f;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:560px){.csm-service-binding-grid{grid-template-columns:1fr}}

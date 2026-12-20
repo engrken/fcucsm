@@ -8,28 +8,27 @@ import {
   getCsmInstrument,
   type CsmAnswer,
   type CsmChannel,
-  type CsmProfile,
   type CsmResponse,
   type CsmSqdId,
   type CsmScoreSummary,
 } from "@/lib/csm-model";
-
-const serviceOptions = [
-  "Request for Academic Records",
-  "Assessment and Payment",
-  "Library Borrowing and Assistance",
-  "Internal IT Service Request",
-];
+import {
+  CSM_DEMO_SERVICE_BINDINGS,
+  getCsmDemoServiceBinding,
+  getDefaultCsmDemoChannel,
+  isCsmDemoChannelAllowed,
+} from "@/lib/csm-service-binding";
 const clientTypes = {
   arta_harmonized: ["Citizen", "Business", "Government (employee or another agency)"],
   institutional_education: ["Student", "Parent or Guardian", "Alumnus/Alumna", "Faculty or Staff", "Visitor", "Other"],
 };
 
 export default function DemoSurveyPage() {
-  const [profile, setProfile] = useState<CsmProfile>("institutional_education");
-  const [channel, setChannel] = useState<CsmChannel>("on_site");
+  const [serviceId, setServiceId] = useState<string>(CSM_DEMO_SERVICE_BINDINGS[0].id);
+  const currentService = useMemo(() => getCsmDemoServiceBinding(serviceId), [serviceId]);
+  const profile = currentService?.profile ?? "institutional_education";
+  const [channel, setChannel] = useState<CsmChannel>(CSM_DEMO_SERVICE_BINDINGS[0].channels[0]);
   const instrument = useMemo(() => getCsmInstrument(profile, channel), [profile, channel]);
-  const [service, setService] = useState(serviceOptions[0]);
   const [clientType, setClientType] = useState("");
   const [transactionDate, setTransactionDate] = useState("");
   const [contextAnswers, setContextAnswers] = useState<Record<string, string>>({});
@@ -39,13 +38,19 @@ export default function DemoSurveyPage() {
   const [demoAcknowledged, setDemoAcknowledged] = useState(false);
   const [summary, setSummary] = useState<CsmScoreSummary | null>(null);
 
-  function resetProfile(nextProfile: CsmProfile) {
-    setProfile(nextProfile);
+  function changeService(nextServiceId: string) {
+    const nextService = getCsmDemoServiceBinding(nextServiceId);
+    const nextChannel = getDefaultCsmDemoChannel(nextServiceId);
+    if (!nextService || !nextChannel) return;
+    setServiceId(nextServiceId);
+    setChannel(nextChannel);
+    setClientType("");
     setContextAnswers({});
     setAnswers({});
   }
 
   function resetChannel(nextChannel: CsmChannel) {
+    if (!isCsmDemoChannelAllowed(serviceId, nextChannel)) return;
     setChannel(nextChannel);
     setAnswers({});
   }
@@ -109,25 +114,24 @@ export default function DemoSurveyPage() {
             <section className="survey-heading">
               <p className="eyebrow">AFTER-SERVICE FEEDBACK</p>
               <h1>Help us improve our services.</h1>
-              <p>Share your experience after completing a service transaction. Demographic details are optional.</p>
+              <p>Share your experience after completing a service transaction. Only a broad client category is optional; identifying details are not needed.</p>
             </section>
 
             <form className="survey-form csm-survey-form" onSubmit={submit}>
               <section className="csm-survey-setup">
                 <div className="csm-demo-boundary">
-                  <strong>PREVIEW PROFILE SELECTOR</strong>
-                  <span>In production, the organization, service, questionnaire version, and channel will be resolved from an approved service QR code or post-transaction link.</span>
+                  <strong>SERVICE-BOUND QUESTIONNAIRE PREVIEW</strong>
+                  <span>The selected service supplies its sample questionnaire profile and version. Only collection channels configured for that service are available. Live use must resolve these values server-side from an approved QR invitation or completed-transaction event.</span>
                 </div>
-                <label><span>Questionnaire profile</span>
-                  <select value={profile} onChange={(event) => resetProfile(event.target.value as CsmProfile)}>
-                    <option value="institutional_education">Institutional CSM — Education</option>
-                    <option value="arta_harmonized">ARTA Harmonized CSM reference</option>
-                  </select>
-                </label>
-                <label><span>Service channel</span>
+                <div className="csm-service-binding-grid">
+                  <div><span>Questionnaire profile</span><strong>{instrument.label}</strong></div>
+                  <div><span>Sample questionnaire version</span><strong>{currentService?.sampleVersion ?? "Unavailable"}</strong></div>
+                  <div><span>Responsible office</span><strong>{currentService?.office ?? "Unconfigured"}</strong></div>
+                  <div><span>Service configuration</span><strong>Demo mapping · Not a live publication</strong></div>
+                </div>
+                <label><span>Permitted service channel</span>
                   <select value={channel} onChange={(event) => resetChannel(event.target.value as CsmChannel)}>
-                    <option value="on_site">On-site / face-to-face</option>
-                    <option value="online">Online / digital</option>
+                    {currentService?.channels.map((option) => <option key={option} value={option}>{option === "on_site" ? "On-site / face-to-face" : "Online / digital"}</option>)}
                   </select>
                 </label>
                 <p className="csm-profile-notice">{instrument.notice}</p>
@@ -139,8 +143,8 @@ export default function DemoSurveyPage() {
                   <span>Service and date required</span>
                 </div>
                 <label className="csm-survey-field"><span>Service availed</span>
-                  <select value={service} onChange={(event) => setService(event.target.value)} required>
-                    {serviceOptions.map((option) => <option key={option}>{option}</option>)}
+                  <select value={serviceId} onChange={(event) => changeService(event.target.value)} required>
+                    {CSM_DEMO_SERVICE_BINDINGS.map((option) => <option key={option.id} value={option.id}>{option.code} · {option.serviceName}</option>)}
                   </select>
                 </label>
                 <label className="csm-survey-field"><span>Date of completed transaction</span>
