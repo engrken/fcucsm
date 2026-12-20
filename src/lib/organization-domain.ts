@@ -12,9 +12,6 @@ export interface OrganizationDomainMapping {
   verifiedAt: string | Date | null;
 }
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function isValidDomainName(hostname: string): boolean {
   if (!hostname || hostname.length > 253 || !hostname.includes(".")) return false;
   const labels = hostname.split(".");
@@ -95,6 +92,11 @@ export function resolveOrganizationForHostname(
 
   if (matches.length !== 1) return null;
 
-  const organizationId = matches[0].organizationId?.trim() ?? "";
-  return UUID_PATTERN.test(organizationId) ? organizationId : null;
+  const organizationId =
+    typeof matches[0].organizationId === "string"
+      ? matches[0].organizationId.trim()
+      : "";
+  return organizationId.length > 0 && organizationId.length <= 128
+    ? organizationId
+    : null;
 }

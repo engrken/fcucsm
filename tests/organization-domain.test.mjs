@@ -51,7 +51,7 @@ test("resolves only one exact active hostname with a valid verification timestam
   assert.equal(resolveOrganizationForHostname("survey.example.org.evil", [activeMapping]), null);
   assert.equal(
     resolveOrganizationForHostname("survey.example.org", [
-      { ...activeMapping, organizationId: "not-a-uuid" },
+      { ...activeMapping, organizationId: "  " },
     ]),
     null,
   );
@@ -89,4 +89,15 @@ test("fails closed when more than one active verified record matches", () => {
     ]),
     null,
   );
+});
+
+test("fails closed for blank or oversized organization identifiers", () => {
+  for (const organizationId of ["", " ", "x".repeat(129), null]) {
+    assert.equal(
+      resolveOrganizationForHostname("survey.example.org", [
+        { ...activeMapping, organizationId },
+      ]),
+      null,
+    );
+  }
 });

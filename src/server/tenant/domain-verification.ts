@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { normalizeOrganizationHostname } from "../../lib/organization-domain";
+import { normalizeOrganizationHostname } from "../../lib/organization-domain.ts";
 
 const DEFAULT_CHALLENGE_TTL_MS = 24 * 60 * 60 * 1000;
 const MIN_CHALLENGE_TTL_MS = 5 * 60 * 1000;
