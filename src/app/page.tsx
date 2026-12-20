@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const modules = [
   { number: "01", title: "Service catalogue", description: "Organize university services and their responsible units." },
   { number: "02", title: "Questionnaire governance", description: "Build, review, approve, and version satisfaction questionnaires." },
@@ -9,10 +11,10 @@ export default function Home() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="FCUCSM home">
+        <Link className="brand" href="/" aria-label="FCUCSM home">
           <span className="brand-mark">F</span>
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
-        </a>
+        </Link>
         <span className="environment-label">FOUNDATION BUILD</span>
       </header>
 
