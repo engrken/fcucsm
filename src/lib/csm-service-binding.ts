@@ -7,6 +7,7 @@ export interface CsmDemoServiceBinding {
   office: string;
   profile: CsmProfile;
   sampleVersion: string;
+  questionnaireVersionIds: Partial<Record<CsmChannel, string>>;
   channels: readonly CsmChannel[];
 }
 
@@ -24,6 +25,7 @@ export const CSM_DEMO_SERVICE_BINDINGS = [
     office: "Registrar’s Office",
     profile: "institutional_education",
     sampleVersion: "EDU-DEMO-1.0",
+    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0", online: "EDU-ONLINE-1.0" },
     channels: ["on_site", "online"],
   },
   {
@@ -33,6 +35,7 @@ export const CSM_DEMO_SERVICE_BINDINGS = [
     office: "Cashier’s Office",
     profile: "institutional_education",
     sampleVersion: "EDU-DEMO-1.0",
+    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0", online: "EDU-ONLINE-1.0" },
     channels: ["on_site", "online"],
   },
   {
@@ -42,6 +45,7 @@ export const CSM_DEMO_SERVICE_BINDINGS = [
     office: "Library",
     profile: "institutional_education",
     sampleVersion: "EDU-DEMO-1.0",
+    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0" },
     channels: ["on_site"],
   },
   {
@@ -51,6 +55,7 @@ export const CSM_DEMO_SERVICE_BINDINGS = [
     office: "Information Technology Office",
     profile: "institutional_education",
     sampleVersion: "EDU-DEMO-1.0",
+    questionnaireVersionIds: { online: "EDU-ONLINE-1.0" },
     channels: ["online"],
   },
 ] as const satisfies readonly CsmDemoServiceBinding[];
@@ -65,4 +70,10 @@ export function isCsmDemoChannelAllowed(serviceId: string, channel: CsmChannel):
 
 export function getDefaultCsmDemoChannel(serviceId: string): CsmChannel | null {
   return getCsmDemoServiceBinding(serviceId)?.channels[0] ?? null;
+}
+
+export function getCsmDemoQuestionnaireVersionId(serviceId: string, channel: CsmChannel): string | null {
+  const service = getCsmDemoServiceBinding(serviceId);
+  if (!service || !service.channels.includes(channel)) return null;
+  return service.questionnaireVersionIds[channel] ?? null;
 }

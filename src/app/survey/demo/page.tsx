@@ -16,6 +16,7 @@ import {
   CSM_DEMO_SERVICE_BINDINGS,
   getCsmDemoServiceBinding,
   getDefaultCsmDemoChannel,
+  getCsmDemoQuestionnaireVersionId,
   isCsmDemoChannelAllowed,
 } from "@/lib/csm-service-binding";
 const clientTypes = {
@@ -125,7 +126,7 @@ export default function DemoSurveyPage() {
                 </div>
                 <div className="csm-service-binding-grid">
                   <div><span>Questionnaire profile</span><strong>{instrument.label}</strong></div>
-                  <div><span>Sample questionnaire version</span><strong>{currentService?.sampleVersion ?? "Unavailable"}</strong></div>
+                  <div><span>Sample questionnaire version</span><strong>{getCsmDemoQuestionnaireVersionId(serviceId, channel) ?? "Unavailable"}</strong></div>
                   <div><span>Responsible office</span><strong>{currentService?.office ?? "Unconfigured"}</strong></div>
                   <div><span>Service configuration</span><strong>Demo mapping · Not a live publication</strong></div>
                 </div>

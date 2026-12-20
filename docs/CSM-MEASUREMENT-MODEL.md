@@ -107,6 +107,10 @@ The public survey preview uses a demonstration service registry to bind each sam
 
 This browser-only registry is illustrative and is not an approved service publication. Production must resolve organization, service, profile, immutable published version, and channel from trusted server-side configuration or an opaque one-time invitation. A client must not be able to substitute an arbitrary service ID, profile, version, or channel.
 
+## One-time invitation design
+
+See the CSM invitation lifecycle design for the secure token, immutable context binding, expiry, revocation, and atomic replay-protection requirements. Current code contains domain and server-side issuance primitives only. It does not issue tokens from public pages, persist invitations, or accept responses. Production redemption must atomically consume the invitation and insert the response in one database transaction.
+
 ## Data privacy implementation
 
 See docs/DATA-PRIVACY-AND-PROTECTION.md for the public-demo data flow, respondent notice, controller/processor governance, lawful-basis gates, retention, security, small-group suppression, data-subject rights, and breach-response requirements. The product-level /privacy page is a draft and must be completed with the adopting organization's verified PIC/DPO information before live collection.

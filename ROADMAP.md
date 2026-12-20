@@ -65,6 +65,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Implement approved protected organization profile, unit, and service create/update/archive operations after authentication and tenant-onboarding approvals are enabled.
 - [ ] Implement production CSM questionnaire governance with approved profile applicability, localized wording, supplementary items, immutable versions, and role-based review.
 - [ ] Implement production measurement-period administration, office/service coverage, and transaction-source reconciliation.
+- [x] Implement testable one-time invitation lifecycle and server-side opaque-token issuance primitives bound to tenant, service, immutable questionnaire version, profile, and channel; keep endpoint, persistence, delivery, and live capture disabled.
 - [ ] Implement production respondent capture, one-time token consumption, multiple-mark rejection, and duplicate/replay protection.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
 - [ ] Implement the approved organization-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
