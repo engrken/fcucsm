@@ -196,6 +196,9 @@ export default function QualityAssuranceDemo() {
       title,
       impact: "To assess",
       treatment: "Treatment to be defined by the responsible process owner",
+      functionalArea: "Quality Assurance & Institutional Planning",
+      accountableUnit: "CSM Administration",
+      supportingUnits: [],
       status: "Open" as ItemStatus,
     }]);
     setRiskTitle("");
