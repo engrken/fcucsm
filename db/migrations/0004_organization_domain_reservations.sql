@@ -1,7 +1,7 @@
 -- CSM Portal migration 0004.
--- Adds durable, tenant-scoped organization-domain reservations and DNS proof state.
--- This migration is source-controlled only until it is validated in an approved
--- isolated database environment. It does not create or activate any domain rows.
+-- Adds durable, tenant-scoped organization-domain reservations and verification state.
+-- This migration is source-controlled only until validated in an approved isolated
+-- database environment. It creates no domain rows and changes no request routing.
 
 CREATE TABLE IF NOT EXISTS organization_domain (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -115,9 +115,9 @@ CREATE TABLE IF NOT EXISTS organization_domain (
     )
 );
 
--- A pending or suspended domain remains reserved. Revocation releases the
--- hostname for a future, separately verified reservation while preserving
--- the old record for audit history.
+-- Pending and suspended rows continue to reserve a hostname globally.
+-- Revocation releases the hostname for a later, separately verified reservation
+-- while retaining the previous row as an audit record.
 CREATE UNIQUE INDEX IF NOT EXISTS organization_domain_hostname_reserved_unique_idx
   ON organization_domain (hostname)
   WHERE status <> 'revoked';
@@ -128,168 +128,6 @@ CREATE INDEX IF NOT EXISTS organization_domain_tenant_status_idx
 INSERT INTO app_schema_migrations (version, description)
 VALUES (
   '0004',
-  'Organization-domain reservations with globally unique hostnames and hashed DNS TXT verification state'
-)
-ON CONFLICT (version) DO NOTHING;
-
-    ),
-
-  CONSTRAINT organization_domain_challenge_hash_check
-    CHECK (
-      verification_token_hash IS NULL
-      OR verification_token_hash ~ '^[a-f0-9]{64}$'
-    ),
-
-  CONSTRAINT organization_domain_timestamp_order_check
-    CHECK (
-      updated_at >= created_at
-      AND (activated_at IS NULL OR (verified_at IS NOT NULL AND activated_at >= verified_at))
-      AND (suspended_at IS NULL OR (activated_at IS NOT NULL AND suspended_at >= activated_at))
-      AND (revoked_at IS NULL OR revoked_at >= created_at)
-    ),
-
-  CONSTRAINT organization_domain_status_evidence_check
-    CHECK (
-      (
-        status = 'pending_verification'
-        AND verification_token_hash IS NOT NULL
-        AND challenge_expires_at IS NOT NULL
-        AND challenge_expires_at > created_at
-        AND verified_at IS NULL
-        AND activated_at IS NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'verified'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'active'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NOT NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'suspended'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NOT NULL
-        AND suspended_at IS NOT NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'revoked'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND revoked_at IS NOT NULL
-      )
-    )
-);
-
--- A pending or suspended domain remains reserved. Revocation releases the
--- hostname for a future, separately verified reservation while preserving
--- the old record for audit history.
-CREATE UNIQUE INDEX IF NOT EXISTS organization_domain_hostname_reserved_unique_idx
-  ON organization_domain (hostname)
-  WHERE status <> 'revoked';
-
-CREATE INDEX IF NOT EXISTS organization_domain_tenant_status_idx
-  ON organization_domain (institution_id, status, created_at DESC);
-
-INSERT INTO app_schema_migrations (version, description)
-VALUES (
-  '0004',
-  'Organization-domain reservations with globally unique hostnames and hashed DNS TXT verification state'
-)
-ON CONFLICT (version) DO NOTHING;
-
-    ),
-
-  CONSTRAINT organization_domain_challenge_hash_check
-    CHECK (
-      verification_token_hash IS NULL
-      OR verification_token_hash ~ '^[a-f0-9]{64}$'
-    ),
-
-  CONSTRAINT organization_domain_timestamp_order_check
-    CHECK (
-      updated_at >= created_at
-      AND (activated_at IS NULL OR (verified_at IS NOT NULL AND activated_at >= verified_at))
-      AND (suspended_at IS NULL OR (activated_at IS NOT NULL AND suspended_at >= activated_at))
-      AND (revoked_at IS NULL OR revoked_at >= created_at)
-    ),
-
-  CONSTRAINT organization_domain_status_evidence_check
-    CHECK (
-      (
-        status = 'pending_verification'
-        AND verification_token_hash IS NOT NULL
-        AND challenge_expires_at IS NOT NULL
-        AND challenge_expires_at > created_at
-        AND verified_at IS NULL
-        AND activated_at IS NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'verified'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'active'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NOT NULL
-        AND suspended_at IS NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'suspended'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND verified_at IS NOT NULL
-        AND activated_at IS NOT NULL
-        AND suspended_at IS NOT NULL
-        AND revoked_at IS NULL
-      )
-      OR (
-        status = 'revoked'
-        AND verification_token_hash IS NULL
-        AND challenge_expires_at IS NULL
-        AND revoked_at IS NOT NULL
-      )
-    )
-);
-
--- A pending or suspended domain remains reserved. Revocation releases the
--- hostname for a future, separately verified reservation while preserving
--- the old record for audit history.
-CREATE UNIQUE INDEX IF NOT EXISTS organization_domain_hostname_reserved_unique_idx
-  ON organization_domain (hostname)
-  WHERE status <> 'revoked';
-
-CREATE INDEX IF NOT EXISTS organization_domain_tenant_status_idx
-  ON organization_domain (institution_id, status, created_at DESC);
-
-INSERT INTO app_schema_migrations (version, description)
-VALUES (
-  '0004',
-  'Organization-domain reservations with globally unique hostnames and hashed DNS TXT verification state'
+  'Organization-domain reservations with global hostname uniqueness and controlled verification'
 )
 ON CONFLICT (version) DO NOTHING;
