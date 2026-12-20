@@ -6,15 +6,15 @@ import { useMemo, useState, type FormEvent } from "react";
 type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "settings";
 type DemoStatus = "Draft" | "Active" | "Paused" | "Closed" | "In progress" | "Completed";
 
-const navigation: { key: SectionKey; label: string; short: string }[] = [
-  { key: "overview", label: "Overview", short: "OV" },
-  { key: "services", label: "Service catalogue", short: "SV" },
-  { key: "questionnaires", label: "Questionnaires", short: "QU" },
-  { key: "campaigns", label: "Campaigns", short: "CA" },
-  { key: "responses", label: "Feedback responses", short: "FB" },
-  { key: "reports", label: "Reports & analytics", short: "RA" },
-  { key: "improvements", label: "Improvement actions", short: "IA" },
-  { key: "settings", label: "System settings", short: "SE" },
+const navigation: { key: SectionKey; label: string; short: string; href: `/workspace/${SectionKey}` }[] = [
+  { key: "overview", label: "Overview", short: "OV", href: "/workspace/overview" },
+  { key: "services", label: "Service catalogue", short: "SV", href: "/workspace/services" },
+  { key: "questionnaires", label: "Questionnaires", short: "QU", href: "/workspace/questionnaires" },
+  { key: "campaigns", label: "Campaigns", short: "CA", href: "/workspace/campaigns" },
+  { key: "responses", label: "Feedback responses", short: "FB", href: "/workspace/responses" },
+  { key: "reports", label: "Reports & analytics", short: "RA", href: "/workspace/reports" },
+  { key: "improvements", label: "Improvement actions", short: "IA", href: "/workspace/improvements" },
+  { key: "settings", label: "System settings", short: "SE", href: "/workspace/settings" },
 ];
 
 const initialServices = [
@@ -166,7 +166,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
           <div className="demo-sidebar-label">MAIN MENU</div>
           <nav aria-label="Demonstration modules">
             {navigation.map((item) => (
-              <Link key={item.key} href={item.key === "overview" ? "/workspace" : `/workspace/${item.key}`} className={activeSection === item.key ? "demo-nav-link active" : "demo-nav-link"} aria-current={activeSection === item.key ? "page" : undefined}>
+              <Link key={item.key} href={item.href} className={activeSection === item.key ? "demo-nav-link active" : "demo-nav-link"} aria-current={activeSection === item.key ? "page" : undefined}>
                 <span className="demo-nav-icon">{item.short}</span><span>{item.label}</span>
               </Link>
             ))}
