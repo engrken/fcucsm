@@ -58,7 +58,7 @@ export default function StaffWorkspacePage() {
               </div>
               <h3>{role.label}</h3>
               <p>{role.description}</p>
-              {role.operationalOwner ? (
+              {"operationalOwner" in role && role.operationalOwner ? (
                 <p className="role-owner">Default operating office: {role.operationalOwner}</p>
               ) : null}
             </article>
