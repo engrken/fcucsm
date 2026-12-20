@@ -27,6 +27,7 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 | Database | Neon PostgreSQL 18 through the Vercel Marketplace integration, AWS Singapore region |
 | Database driver | `@neondatabase/serverless` over HTTP using the pooled `DATABASE_URL` |
 | Authentication | Disabled until FCU's staff identity provider and access model are approved |
+| Access model | Provisional Research Office-led CSM role registry with institution/unit/service scopes |
 
 ## Local setup
 
@@ -55,6 +56,16 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 
 A committed npm lockfile remains a foundation release task. Until it is added, CI and Vercel install from the exact versions and ranges in `package.json`.
 
+## Institution and staff foundations
+
+- The initial FCU institution record and a provisional Research Office organizational-unit record are present in Neon.
+- The service catalogue supports draft, active, and archived services. Only active services explicitly marked for public listing are returned by the public service API and the /services page.
+- The /staff page describes the provisional role model but does not expose protected staff data or management actions.
+- Default roles: Platform Owner, Institution Administrator, Research Office / CSM Administrator, Unit / Service Coordinator, Quality / Research Analyst, and Auditor / Read-only Reviewer.
+- Research Office is the provisional operational owner of CSM. Its official hierarchy and staff membership must still be confirmed by FCU.
+- Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
+- Respondents do not need staff accounts; survey response identity remains separate from answers by default.
+
 ## Health endpoints
 
 - `GET /api/health` is a liveness endpoint. It does not require the database.
@@ -73,6 +84,10 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - Never commit secrets, environment files, respondent records, survey exports, or production data.
 
 ## Documentation map
+
+- Staff roles decision: docs/decisions/ADR-0004-staff-roles.md
+- Database migrations: db/README.md
+
 
 - [Product scope](docs/PRODUCT-SCOPE.md)
 - [Architecture](ARCHITECTURE.md)

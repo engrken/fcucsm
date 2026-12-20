@@ -1,0 +1,10 @@
+# Database migrations
+
+- Keep every schema change in a numbered, immutable SQL migration.
+- Apply migrations to the intended Neon project and branch using a controlled migration session and the direct (non-pooled) database connection.
+- Record each applied migration in the app_schema_migrations table.
+- Never use the pooled application DATABASE_URL for schema migration work.
+- Never add production respondent records, sample personal data, or speculative questionnaire content to migrations.
+- Test changes on an approved isolated environment before applying them to production. Do not create Preview branches or Vercel Preview deployments as a routine workflow.
+
+The initial institution and role foundation is recorded in migrations 0001 and 0002.

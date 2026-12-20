@@ -12,6 +12,10 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add a server-only Neon HTTP client and database readiness endpoint.
 - [x] Disable Neon Auth until the institutional identity provider and role model are approved.
 - [x] Add a GitHub Actions verification workflow for pushes to `main`.
+- [x] Add institution, organizational-unit, service, staff-identity, role-assignment, and audit tables with numbered SQL migrations.
+- [x] Seed the FCU institution, provisional Research Office unit, and conventional staff-role definitions without assigning individual users.
+- [x] Add a public read-only service catalogue endpoint and page that expose only approved, active, publicly listed services.
+- [x] Add an informational staff-role page; protected staff operations remain disabled until authentication is enabled.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -19,10 +23,11 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 ## Phase 1 — Product and governance discovery
 
-- [ ] Confirm internal/external respondent populations and service catalogue.
+- [ ] Confirm internal/external respondent populations and approve the complete service catalogue.
 - [ ] Confirm questionnaire, rating scale, language, scoring, and report format.
 - [ ] Approve anonymous/confidential/identified modes.
-- [ ] Approve role matrix and reporting visibility.
+- [x] Establish provisional staff role defaults with Research Office as CSM's operational owner.
+- [ ] Approve final role matrix, named staff assignments, and reporting visibility.
 - [ ] Complete privacy impact and data-retention review with FCU DPO.
 - [x] Select the engineering Postgres provider and deployment region.
 - [ ] Complete institutional data-residency and processor review for the selected provider.
@@ -30,9 +35,10 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 ## Phase 2 — Core platform
 
-- [ ] Implement database schema and migrations after Phase 1 approvals.
-- [ ] Implement staff authentication and scoped authorization.
-- [ ] Implement institution, unit, and service catalogue.
+- [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
+- [ ] Implement staff authentication and scoped authorization after the identity-provider decision.
+- [x] Implement initial institution, unit, and service catalogue data foundation.
+- [ ] Implement protected unit and service create/update/archive operations after authentication is enabled.
 - [ ] Implement questionnaire builder, versioning, and approval.
 - [ ] Implement campaign lifecycle and distribution methods.
 - [ ] Implement mobile-first respondent experience.

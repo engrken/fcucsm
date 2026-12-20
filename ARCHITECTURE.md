@@ -51,7 +51,12 @@ Platform
 - `GET /api/health/ready` is a read-only readiness check and intentionally returns no infrastructure detail.
 - The project has a Neon PostgreSQL 18 database in AWS Singapore (`aws-ap-southeast-1`), using the default `main` branch and `neondb` database.
 - The Data API and Realtime are not enabled. Neon Auth is disabled pending the institutional identity decision.
-- No application schema or respondent data has been written. Do not add business migrations until the open governance decisions are approved.
+- Numbered migrations 0001 and 0002 establish the institution, organizational units, services, role definitions, staff identity references, scoped role assignments, and audit events.
+- The initial FCU institution and a provisional Research Office unit are seeded. No staff identity or role assignment is seeded.
+- The public service API and /services page expose only active services explicitly marked for public listing; internal service notes and staff records are excluded.
+- The /staff page is an informational role overview only. Authentication is disabled, and no staff-management mutation is exposed.
+- The Data API and Realtime are not enabled. Neon Auth is disabled pending the institutional identity decision.
+- Questionnaire, campaign, invitation, response, answer, and improvement tables are intentionally deferred until related institutional and privacy decisions are approved.
 
 ## Proposed source layout
 

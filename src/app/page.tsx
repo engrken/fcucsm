@@ -15,7 +15,11 @@ export default function Home() {
           <span className="brand-mark">F</span>
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
         </Link>
-        <span className="environment-label">FOUNDATION BUILD</span>
+        <nav className="topbar-actions" aria-label="Main navigation">
+          <Link href="/services">Services</Link>
+          <Link href="/staff">Staff workspace</Link>
+          <span className="environment-label">FOUNDATION BUILD</span>
+        </nav>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
@@ -26,7 +30,7 @@ export default function Home() {
             A centralized platform for understanding client experiences across university services
             and turning feedback into meaningful service improvements.
           </p>
-          <div className="hero-meta"><span className="status-dot" /><span>Project foundation established</span></div>
+          <div className="hero-meta"><span className="status-dot" /><span>Institution and service structure prepared</span></div>
         </div>
         <div className="hero-aside" aria-hidden="true">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
