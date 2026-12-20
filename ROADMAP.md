@@ -6,7 +6,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 - [x] Select user-designated repository `engrken/fcucsm` with production branch `main`.
 - [x] Commit initial project README.
-- [ ] Commit application starter and project governance documentation.
+- [x] Commit application starter and project governance documentation.
 - [ ] Confirm whether public repository visibility is intentional; confirm institutional source-code ownership.
 - [ ] Create/confirm the correct FCUCSM Vercel team and project (deferred until requested).
 - [ ] Generate and commit npm lockfile using Node.js 26.x.
