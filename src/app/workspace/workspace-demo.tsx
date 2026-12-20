@@ -218,7 +218,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
               <div className="demo-panel-heading"><div><h2>Service directory</h2><p>{services.length} illustrative entries</p></div><button className="demo-button demo-button-primary" type="button" onClick={() => setShowServiceForm((value) => !value)}>+ Add sample service</button></div>
               {showServiceForm ? <form className="demo-inline-form" onSubmit={addService}><label htmlFor="new-service">Service name</label><input id="new-service" value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Enter a sample service name" maxLength={100} required /><button className="demo-button demo-button-primary" type="submit">Add to demo</button></form> : null}
               <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Responsible unit</th><th>Category</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.unit}</td><td>{service.category}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
-              <p className="demo-note">Sample service entries are not FCU's approved service catalogue. Newly added entries exist only in this browser session.</p>
+              <p className="demo-note">Sample service entries are not FCU&apos;s approved service catalogue. Newly added entries exist only in this browser session.</p>
             </article>
           ) : null}
 
