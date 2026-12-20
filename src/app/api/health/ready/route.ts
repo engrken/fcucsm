@@ -9,11 +9,9 @@ const headers = {
 
 export async function GET() {
   try {
-    const rows = await getDatabase()`SELECT 1 AS ready`;
-
-    if (rows.length !== 1) {
-      throw new Error("Database readiness query returned an unexpected result.");
-    }
+    // The query throws on connection failure; its driver return type is not
+    // guaranteed to be an array for every Neon transport configuration.
+    await getDatabase()`SELECT 1 AS ready`;
 
     return Response.json(
       {
