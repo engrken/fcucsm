@@ -23,6 +23,7 @@ test("each channel-level coverage row reconciles to matching answer records", ()
   for (const coverage of csmDemoCoverageRows) {
     const matching = csmDemoResponses.filter((response) =>
       response.period === coverage.period
+      && response.functionalArea === coverage.functionalArea
       && response.office === coverage.office
       && response.service === coverage.service
       && response.population === coverage.population
@@ -51,9 +52,10 @@ test("channel filters use reconciled channel-specific transaction denominators",
   assert.equal(filterCsmDemoResponses({ ...DEFAULT_CSM_DEMO_FILTERS, channel: "online" }).length, 4);
 });
 
-test("office, service, population, and period filters compose", () => {
+test("functional-area, office, service, population, and period filters compose", () => {
   const filters = {
     period: "FY 2026",
+    functionalArea: "Administration",
     office: "Registrar’s Office",
     service: "Request for Academic Records",
     population: "External",
@@ -64,6 +66,18 @@ test("office, service, population, and period filters compose", () => {
   assert.equal(total(coverage, "transactions"), 2);
   assert.equal(total(coverage, "responses"), 1);
   assert.deepEqual(responses.map((response) => response.id), ["DEMO-003"]);
+});
+
+test("functional-area filters isolate finance, library, and digital service scopes", () => {
+  const finance = { ...DEFAULT_CSM_DEMO_FILTERS, functionalArea: "Finance & Auxiliary Services" };
+  const library = { ...DEFAULT_CSM_DEMO_FILTERS, functionalArea: "Library & Learning Resources" };
+  const ict = { ...DEFAULT_CSM_DEMO_FILTERS, functionalArea: "ICT & Digital Services" };
+  assert.equal(total(filterCsmDemoCoverage(finance), "transactions"), 3);
+  assert.equal(filterCsmDemoResponses(finance).length, 2);
+  assert.equal(total(filterCsmDemoCoverage(library), "transactions"), 2);
+  assert.equal(filterCsmDemoResponses(library).length, 1);
+  assert.equal(total(filterCsmDemoCoverage(ict), "transactions"), 2);
+  assert.equal(filterCsmDemoResponses(ict).length, 2);
 });
 
 test("internal population filter remains isolated from external services", () => {

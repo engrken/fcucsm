@@ -8,6 +8,7 @@ import CsmAdministrationDemo from "./csm-administration-demo";
 import CsmReportDemo from "./csm-report-demo";
 import CsmImprovementDemo from "./csm-improvement-demo";
 import { csmDemoResponses } from "@/lib/csm-demo-data";
+import { ORGANIZATION_FUNCTIONAL_AREAS, DEFAULT_ORGANIZATION_FUNCTIONAL_AREA } from "@/lib/organization-setup";
 import { useMemo, useState, type FormEvent } from "react";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "administration" | "responses" | "reports" | "improvements" | "quality" | "settings";
@@ -27,10 +28,10 @@ const navigation: { key: SectionKey; label: string; short: string; href: Workspa
 ];
 
 const initialServices = [
-  { id: 1, code: "DEMO-SVC-01", name: "Request for Academic Records", unit: "Registrar’s Office", category: "Academic records", status: "Active" as DemoStatus },
-  { id: 2, code: "DEMO-SVC-02", name: "Assessment and Payment", unit: "Cashier’s Office", category: "Financial services", status: "Active" as DemoStatus },
-  { id: 3, code: "DEMO-SVC-03", name: "Library Borrowing and Assistance", unit: "Library", category: "Learning resources", status: "Active" as DemoStatus },
-  { id: 4, code: "DEMO-SVC-04", name: "Internal IT Service Request", unit: "Information Technology Office", category: "Internal support", status: "Active" as DemoStatus },
+  { id: 1, code: "DEMO-SVC-01", name: "Request for Academic Records", functionalArea: "Administration", unit: "Registrar’s Office", category: "Academic records", status: "Active" as DemoStatus },
+  { id: 2, code: "DEMO-SVC-02", name: "Assessment and Payment", functionalArea: "Finance & Auxiliary Services", unit: "Cashier’s Office", category: "Financial services", status: "Active" as DemoStatus },
+  { id: 3, code: "DEMO-SVC-03", name: "Library Borrowing and Assistance", functionalArea: "Library & Learning Resources", unit: "Library", category: "Learning resources", status: "Active" as DemoStatus },
+  { id: 4, code: "DEMO-SVC-04", name: "Internal IT Service Request", functionalArea: "ICT & Digital Services", unit: "Information Technology Office", category: "Internal support", status: "Active" as DemoStatus },
 ];
 
 
@@ -48,6 +49,8 @@ export default function DemoWorkspace({ section }: { section: string }) {
   const activeLabel = navigation.find((item) => item.key === activeSection)?.label ?? "Overview";
   const [services, setServices] = useState(initialServices);
   const [serviceName, setServiceName] = useState("");
+  const [serviceFunctionalArea, setServiceFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
+  const [serviceUnit, setServiceUnit] = useState("");
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [responseFilter, setResponseFilter] = useState("All");
   const [demoNotice, setDemoNotice] = useState("");
@@ -61,16 +64,21 @@ export default function DemoWorkspace({ section }: { section: string }) {
   function addService(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = serviceName.trim();
-    if (!name) return;
+    if (!name || serviceUnit.trim().length < 2) {
+      setDemoNotice("Enter a service name and an accountable organizational unit.");
+      return;
+    }
     setServices((current) => [...current, {
       id: Math.max(0, ...current.map((service) => service.id)) + 1,
       code: `DEMO-SVC-${String(current.length + 1).padStart(2, "0")}`,
       name,
-      unit: "Sample Demonstration Unit",
+      functionalArea: serviceFunctionalArea,
+      unit: serviceUnit.trim(),
       category: "Demo entry",
       status: "Draft",
     }]);
     setServiceName("");
+    setServiceUnit("");
     setShowServiceForm(false);
     setDemoNotice("Sample service added in this browser session only.");
   }
@@ -83,7 +91,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
     questionnaires: { eyebrow: "INSTRUMENT GOVERNANCE", title: "CSM questionnaires", description: "Select the applicable harmonized reference or education-institution profile, review channel wording, and preview controlled version approval." },
     administration: { eyebrow: "POST-SERVICE MEASUREMENT", title: "CSM administration", description: "Monitor measurement periods, completed service transactions, responsible offices, and feedback response coverage." },
     responses: { eyebrow: "CLIENT FEEDBACK", title: "Feedback responses", description: "Review the same eight anonymous synthetic answer records used by reports and analytics. No real client response is displayed or stored." },
-    reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Filter reconciled synthetic CSM results by period, office, service, client population, and collection channel." },
+    reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Filter reconciled synthetic CSM results by functional area, organizational unit, service, period, population, and collection channel." },
     improvements: { eyebrow: "CONTINUOUS IMPROVEMENT", title: "CSM improvement actions", description: "Connect a measured service-quality finding to root cause, an accountable action, and verified evidence of effectiveness." },
     quality: { eyebrow: "INTEGRATED QUALITY MANAGEMENT", title: "Quality & ISO", description: "Explore how satisfaction evidence links to educational quality, QMS objectives, audits, corrective action, and management review." },
     settings: { eyebrow: "ORGANIZATION CONFIGURATION", title: "Organization setup", description: "Preview the profile, governance, structure, services, and standards decisions a new organization would configure before activation." },
@@ -161,8 +169,16 @@ export default function DemoWorkspace({ section }: { section: string }) {
           {activeSection === "services" ? (
             <article className="demo-panel">
               <div className="demo-panel-heading"><div><h2>Service directory</h2><p>{services.length} illustrative entries</p></div><button className="demo-button demo-button-primary" type="button" onClick={() => setShowServiceForm((value) => !value)}>+ Add sample service</button></div>
-              {showServiceForm ? <form className="demo-inline-form" onSubmit={addService}><label htmlFor="new-service">Service name</label><input id="new-service" value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Enter a sample service name" maxLength={100} required /><button className="demo-button demo-button-primary" type="submit">Add to demo</button></form> : null}
-              <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Responsible unit</th><th>Category</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.unit}</td><td>{service.category}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
+              {showServiceForm ? <form className="demo-inline-form demo-service-form" onSubmit={addService}>
+                <label htmlFor="new-service">Service name</label>
+                <input id="new-service" value={serviceName} onChange={(event) => setServiceName(event.target.value)} placeholder="Enter a sample service name" maxLength={100} required />
+                <label htmlFor="new-service-area">Functional area</label>
+                <select id="new-service-area" value={serviceFunctionalArea} onChange={(event) => setServiceFunctionalArea(event.target.value)}>{ORGANIZATION_FUNCTIONAL_AREAS.map((area) => <option key={area}>{area}</option>)}</select>
+                <label htmlFor="new-service-unit">Accountable organizational unit</label>
+                <input id="new-service-unit" value={serviceUnit} onChange={(event) => setServiceUnit(event.target.value)} placeholder="e.g. College of Engineering" maxLength={100} required />
+                <button className="demo-button demo-button-primary" type="submit">Add to demo</button>
+              </form> : null}
+              <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Functional area</th><th>Accountable unit</th><th>Category</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.functionalArea}</td><td>{service.unit}</td><td>{service.category}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
               <p className="demo-note">Sample service entries are not the organization&apos;s approved service catalogue. Newly added entries exist only in this browser session.</p>
             </article>
           ) : null}
@@ -181,7 +197,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
                   <article className="demo-response-card" key={response.id}>
                     <div className="demo-response-meta"><code>{response.id}</code><span>{response.service}</span><time dateTime={response.transactionDate}>{transactionDate.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</time></div>
                     <div className="demo-rating" aria-label={"SQD0 response " + (rating === null ? "not rated" : rating + " out of 5")}>SQD0 <b>{rating === null ? "Not rated" : rating + "/5"}</b></div>
-                    <p>{response.office} · {response.population} client · {response.channel === "online" ? "Online / digital" : "On-site / face-to-face"}</p>
+                    <p>{response.functionalArea} · {response.office} · {response.population} client · {response.channel === "online" ? "Online / digital" : "On-site / face-to-face"}</p>
                   </article>
                 );
               })}</div>

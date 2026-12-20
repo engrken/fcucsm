@@ -3,9 +3,11 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { calculateCsmResponseRate } from "@/lib/csm-model";
 import { csmDemoCoverageRows } from "@/lib/csm-demo-data";
+import { ORGANIZATION_FUNCTIONAL_AREAS, DEFAULT_ORGANIZATION_FUNCTIONAL_AREA } from "@/lib/organization-setup";
 
 type ServiceCoverage = {
   id: number;
+  functionalArea: string;
   office: string;
   service: string;
   population: "External" | "Internal";
@@ -14,7 +16,7 @@ type ServiceCoverage = {
 };
 
 const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCoverage[]>((groups, row) => {
-  const existing = groups.find((item) => item.office === row.office && item.service === row.service);
+  const existing = groups.find((item) => item.functionalArea === row.functionalArea && item.office === row.office && item.service === row.service);
   if (existing) {
     existing.transactions += row.transactions;
     existing.responses += row.responses;
@@ -22,6 +24,7 @@ const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCov
   }
   groups.push({
     id: groups.length + 1,
+    functionalArea: row.functionalArea,
     office: row.office,
     service: row.service,
     population: row.population,
@@ -37,6 +40,7 @@ export default function CsmAdministrationDemo() {
   const [startDate, setStartDate] = useState("2026-01-01");
   const [endDate, setEndDate] = useState("2026-12-31");
   const [closed, setClosed] = useState(false);
+  const [functionalArea, setFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
   const [office, setOffice] = useState("");
   const [service, setService] = useState("");
   const [population, setPopulation] = useState<"External" | "Internal">("External");
@@ -55,7 +59,7 @@ export default function CsmAdministrationDemo() {
     event.preventDefault();
     const transactionCount = Number(transactions);
     const responseCount = Number(responses);
-    if (closed || !dateRangeValid || !office.trim() || !service.trim() ||
+    if (closed || !dateRangeValid || !functionalArea.trim() || !office.trim() || !service.trim() ||
       !Number.isSafeInteger(transactionCount) || !Number.isSafeInteger(responseCount) ||
       transactionCount < 0 || responseCount < 0 || responseCount > transactionCount) {
       setNotice("Check the period dates, office/service details, and counts. Responses cannot exceed completed transactions.");
@@ -63,6 +67,7 @@ export default function CsmAdministrationDemo() {
     }
     setRows((current) => [...current, {
       id: Math.max(0, ...current.map((row) => row.id)) + 1,
+      functionalArea,
       office: office.trim(),
       service: service.trim(),
       population,
@@ -109,11 +114,12 @@ export default function CsmAdministrationDemo() {
           <div className="demo-panel-heading"><div><h2>Completed service transactions</h2><p>Coverage by responsible office and service</p></div><span className="demo-count">{rows.length} services</span></div>
           <div className="demo-table-wrap">
             <table className="demo-table csm-coverage-table">
-              <thead><tr><th>Office / Service</th><th>Population</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
+              <thead><tr><th>Functional area</th><th>Accountable office / service</th><th>Population</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
               <tbody>{rows.map((row) => {
                 const rate = calculateCsmResponseRate(row.transactions, row.responses);
                 return <tr key={row.id}>
-                  <td><strong>{row.service}</strong><small>{row.office}</small></td>
+                  <td>{row.functionalArea}</td>
+                  <td><strong>{row.office}</strong><small>{row.service}</small></td>
                   <td>{row.population}</td>
                   <td>{row.transactions.toLocaleString()}</td>
                   <td>{row.responses.toLocaleString()}</td>
@@ -139,7 +145,8 @@ export default function CsmAdministrationDemo() {
         <div className="demo-panel-heading"><div><h2>Add service coverage</h2><p>Enter completed service transactions and received responses</p></div><span className={"status-pill " + (closed ? "status-closed" : "status-active")}>{closed ? "Closed" : "Open"}</span></div>
         {notice ? <div className="demo-feedback" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></div> : null}
         <form className="csm-coverage-form" onSubmit={addCoverage}>
-          <label><span>Responsible office</span><input value={office} onChange={(event) => setOffice(event.target.value)} maxLength={100} placeholder="e.g. Admissions Office" required disabled={closed} /></label>
+          <label><span>Functional area</span><select value={functionalArea} onChange={(event) => setFunctionalArea(event.target.value)} disabled={closed}>{ORGANIZATION_FUNCTIONAL_AREAS.map((area) => <option key={area}>{area}</option>)}</select></label>
+          <label><span>Accountable organizational unit</span><input value={office} onChange={(event) => setOffice(event.target.value)} maxLength={100} placeholder="e.g. Admissions Office" required disabled={closed} /></label>
           <label><span>Service name</span><input value={service} onChange={(event) => setService(event.target.value)} maxLength={120} placeholder="e.g. New student application" required disabled={closed} /></label>
           <label><span>Client population</span><select value={population} onChange={(event) => setPopulation(event.target.value as "External" | "Internal")} disabled={closed}><option value="External">External</option><option value="Internal">Internal</option></select></label>
           <label><span>Completed transactions</span><input type="number" min="0" step="1" value={transactions} onChange={(event) => setTransactions(event.target.value)} required disabled={closed} /></label>

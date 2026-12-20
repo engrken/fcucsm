@@ -4,6 +4,8 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   normalizeOrganizationCode,
   ORGANIZATION_TIMEZONES,
+  ORGANIZATION_FUNCTIONAL_AREAS,
+  DEFAULT_ORGANIZATION_FUNCTIONAL_AREA,
   validateOrganizationSetup,
   type OrganizationProfile,
   type OrganizationSector,
@@ -23,8 +25,12 @@ const sectors: Record<OrganizationSector, string> = {
   other: "Other service organization",
 };
 const unitTypes: Record<OrganizationUnitType, string> = {
-  office: "Office", department: "Department", team: "Team",
-  "service-unit": "Service unit", other: "Other",
+  college: "College / School",
+  office: "Office",
+  department: "Department",
+  center: "Center / Institute",
+  "service-unit": "Service unit",
+  other: "Other",
 };
 const standardOptions = [
   { id: "ISO 9001:2026", title: "Quality management systems", note: "General quality-management framework; assess applicability against the organization scope." },
@@ -40,7 +46,7 @@ const initialProfile: OrganizationProfile = {
   operatingFunction: "CSM Administration",
   privacyContactRole: "",
 };
-const initialUnits: OrganizationUnitDraft[] = [{ id: 1, name: "CSM Administration", type: "office" }];
+const initialUnits: OrganizationUnitDraft[] = [{ id: 1, name: "CSM Administration", type: "office", functionalArea: DEFAULT_ORGANIZATION_FUNCTIONAL_AREA, parentUnitId: null }];
 const initialStandards: Record<string, StandardApplicability> = {
   "ISO 9001:2026": "not-assessed",
   "ISO 9001:2015": "not-assessed",
@@ -79,6 +85,10 @@ export default function OrganizationSetupDemo() {
   const [standards, setStandards] = useState<Record<string, StandardApplicability>>(initialStandards);
   const [unitName, setUnitName] = useState("");
   const [unitType, setUnitType] = useState<OrganizationUnitType>("department");
+  const [unitFunctionalArea, setUnitFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
+  const [customFunctionalArea, setCustomFunctionalArea] = useState("");
+  const [parentUnitId, setParentUnitId] = useState("");
+  const [serviceSupportingUnitIds, setServiceSupportingUnitIds] = useState<number[]>([]);
   const [serviceName, setServiceName] = useState("");
   const [serviceCategory, setServiceCategory] = useState("General");
   const [serviceUnitId, setServiceUnitId] = useState("1");
@@ -97,7 +107,11 @@ export default function OrganizationSetupDemo() {
   const structureErrors = validation.errors.filter((error) =>
     error.startsWith("Add at least") || error.startsWith("Every organizational") ||
     error.startsWith("Organizational unit") || error.startsWith("Every sample") ||
-    error.startsWith("Every service") || error.startsWith("Service names"),
+    error.startsWith("Every service") || error.startsWith("Service names") ||
+    error.startsWith("Every parent") || error.startsWith("Parent and child") ||
+    error.startsWith("An organizational unit cannot") || error.startsWith("Organizational unit hierarchy") ||
+    error.startsWith("Supporting units") || error.startsWith("Every organizational unit must be assigned") ||
+    error.startsWith("Organizational unit identifiers"),
   );
   const currentErrors = step === 0 ? profileErrors : step === 2 ? structureErrors : [];
 
@@ -126,17 +140,29 @@ export default function OrganizationSetupDemo() {
       setNotice("Enter a unique unit name with at least two characters.");
       return;
     }
+    const functionalArea = unitFunctionalArea === "__custom__" ? customFunctionalArea.trim() : unitFunctionalArea;
+    const parentId = parentUnitId ? Number(parentUnitId) : null;
+    if (functionalArea.length < 2 || (parentId !== null && !parentCandidates.some((unit) => unit.id === parentId))) {
+      setNotice("Choose a functional area and, when selected, a parent from the same area.");
+      return;
+    }
     const id = Math.max(0, ...units.map((unit) => unit.id)) + 1;
-    setUnits((current) => [...current, { id, name, type: unitType }]);
+    setUnits((current) => [...current, { id, name, type: unitType, functionalArea, parentUnitId: parentId }]);
     if (!units.some((unit) => unit.id === Number(serviceUnitId))) setServiceUnitId(String(id));
     setUnitName("");
-    setNotice("Sample unit added in this browser-only setup.");
+    setParentUnitId("");
+    setCustomFunctionalArea("");
+    setNotice("Sample unit added under its functional area in this browser-only setup.");
     setReviewed(false);
   }
 
   function removeUnit(id: number) {
-    if (services.some((service) => service.unitId === id)) {
-      setNotice("Remove the sample services assigned to this unit first.");
+    if (services.some((service) => service.unitId === id || service.supportingUnitIds.includes(id))) {
+      setNotice("Remove or reassign the sample services using this unit first.");
+      return;
+    }
+    if (units.some((unit) => unit.parentUnitId === id)) {
+      setNotice("Move or remove child units before removing this parent.");
       return;
     }
     const remaining = units.filter((unit) => unit.id !== id);
@@ -159,7 +185,9 @@ export default function OrganizationSetupDemo() {
       return;
     }
     const id = Math.max(0, ...services.map((service) => service.id)) + 1;
-    setServices((current) => [...current, { id, name, unitId: ownerId, category: serviceCategory, status: "Draft" }]);
+    const supportingUnitIds = [...new Set(serviceSupportingUnitIds)].filter((id) => id !== ownerId && units.some((unit) => unit.id === id));
+    setServices((current) => [...current, { id, name, unitId: ownerId, supportingUnitIds, category: serviceCategory, status: "Draft" }]);
+    setServiceSupportingUnitIds([]);
     setServiceName("");
     setNotice("Sample service added as a draft in this browser-only setup.");
     setReviewed(false);
@@ -179,6 +207,10 @@ export default function OrganizationSetupDemo() {
     setStandards(initialStandards);
     setUnitName("");
     setUnitType("department");
+    setUnitFunctionalArea(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
+    setCustomFunctionalArea("");
+    setParentUnitId("");
+    setServiceSupportingUnitIds([]);
     setServiceName("");
     setServiceCategory("General");
     setServiceUnitId("1");
@@ -202,6 +234,8 @@ export default function OrganizationSetupDemo() {
     .filter(([, status]) => status === "applicable")
     .map(([id]) => id);
   const unitNameById = new Map(units.map((unit) => [unit.id, unit.name]));
+  const selectedFunctionalArea = unitFunctionalArea === "__custom__" ? customFunctionalArea.trim() : unitFunctionalArea;
+  const parentCandidates = units.filter((unit) => unit.functionalArea === selectedFunctionalArea);
 
   return (
     <section className="org-setup-module" aria-labelledby="org-setup-title">
@@ -253,14 +287,17 @@ export default function OrganizationSetupDemo() {
         <div className="org-setup-stack">
           <article className="org-setup-card">
             <div className="org-setup-card-heading"><span>03A</span><div><h3>Organizational units</h3><p>Build a sample hierarchy before assigning services.</p></div></div>
-            <form className="org-setup-inline-form" onSubmit={addUnit}>
-              <Field label="Unit name"><input value={unitName} onChange={(event) => setUnitName(event.target.value)} maxLength={100} placeholder="e.g. Client Services" required /></Field>
+            <form className="org-setup-inline-form org-setup-unit-form" onSubmit={addUnit}>
+              <Field label="Unit name"><input value={unitName} onChange={(event) => setUnitName(event.target.value)} maxLength={100} placeholder="e.g. College of Engineering" required /></Field>
               <Field label="Unit type"><select value={unitType} onChange={(event) => setUnitType(event.target.value as OrganizationUnitType)}>{Object.entries(unitTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
+              <Field label="Functional area"><select value={unitFunctionalArea} onChange={(event) => { setUnitFunctionalArea(event.target.value); setParentUnitId(""); setReviewed(false); }}><option value="__custom__">Other / institution-defined</option>{ORGANIZATION_FUNCTIONAL_AREAS.map((area) => <option key={area} value={area}>{area}</option>)}</select></Field>
+              {unitFunctionalArea === "__custom__" ? <Field label="Custom functional area"><input value={customFunctionalArea} onChange={(event) => setCustomFunctionalArea(event.target.value)} maxLength={100} placeholder="Enter the institution’s functional area" required /></Field> : null}
+              <Field label="Parent unit" hint="Leave blank for a top-level unit. Parent and child units remain in the same functional area."><select value={parentUnitId} onChange={(event) => setParentUnitId(event.target.value)}><option value="">Top-level / no parent</option>{parentCandidates.map((unit) => <option key={unit.id} value={String(unit.id)}>{unit.name} · {unitTypes[unit.type]}</option>)}</select></Field>
               <button type="submit" className="demo-button demo-button-primary">Add unit</button>
             </form>
             <div className="org-setup-list">
               {units.length === 0 ? <p className="org-setup-empty">No units yet. Add at least one unit to continue.</p> : units.map((unit) => (
-                <div className="org-setup-list-row" key={unit.id}><div><strong>{unit.name}</strong><small>{unitTypes[unit.type]}</small></div><button type="button" onClick={() => removeUnit(unit.id)} disabled={services.some((service) => service.unitId === unit.id)} aria-label={"Remove " + unit.name}>Remove</button></div>
+                <div className="org-setup-list-row org-setup-unit-row" key={unit.id}><div><strong>{unit.parentUnitId !== null ? "↳ " : ""}{unit.name}</strong><small>{unitTypes[unit.type]} · {unit.functionalArea}{unit.parentUnitId !== null ? " · reports to " + (unitNameById.get(unit.parentUnitId) ?? "Unknown parent") : " · top-level unit"}</small></div><button type="button" onClick={() => removeUnit(unit.id)} disabled={services.some((service) => service.unitId === unit.id || service.supportingUnitIds.includes(unit.id)) || units.some((candidate) => candidate.parentUnitId === unit.id)} aria-label={"Remove " + unit.name}>Remove</button></div>
               ))}
             </div>
           </article>
@@ -271,13 +308,14 @@ export default function OrganizationSetupDemo() {
               <form className="org-setup-inline-form" onSubmit={addService}>
                 <Field label="Service name"><input value={serviceName} onChange={(event) => setServiceName(event.target.value)} maxLength={120} placeholder="e.g. Client inquiry and assistance" required /></Field>
                 <Field label="Owning unit"><select value={serviceUnitId} onChange={(event) => setServiceUnitId(event.target.value)}>{units.map((unit) => <option key={unit.id} value={String(unit.id)}>{unit.name}</option>)}</select></Field>
-                <Field label="Category"><select value={serviceCategory} onChange={(event) => setServiceCategory(event.target.value)}><option>General</option><option>Administrative</option><option>Customer support</option><option>Academic / education</option><option>Digital service</option><option>Facilities</option><option>Other</option></select></Field>
+                <Field label="Category"><select value={serviceCategory} onChange={(event) => setServiceCategory(event.target.value)}><option>General</option><option>Administrative</option><option>Customer support</option><option>Academic / education</option><option>Digital service</option><option>Facilities</option><option>Research</option><option>Community extension</option><option>Other</option></select></Field>
+                <fieldset className="org-setup-supporting-units"><legend>Supporting units (optional)</legend>{units.filter((unit) => unit.id !== Number(serviceUnitId)).map((unit) => <label key={unit.id}><input type="checkbox" checked={serviceSupportingUnitIds.includes(unit.id)} onChange={(event) => setServiceSupportingUnitIds((current) => event.target.checked ? [...current, unit.id] : current.filter((id) => id !== unit.id))} /><span>{unit.name}</span><small>{unit.functionalArea}</small></label>)}{units.length <= 1 ? <small>Add another unit to demonstrate cross-functional service support.</small> : null}</fieldset>
                 <button type="submit" className="demo-button demo-button-primary">Add draft service</button>
               </form>
             ) : <p className="org-setup-empty">Add an organizational unit before adding a service.</p>}
             <div className="org-setup-list">
               {services.length === 0 ? <p className="org-setup-empty">No services configured. The public directory stays empty until approved services are published.</p> : services.map((service) => (
-                <div className="org-setup-list-row" key={service.id}><div><strong>{service.name}</strong><small>{unitNameById.get(service.unitId) ?? "Unassigned"} · {service.category} · {service.status}</small></div><button type="button" onClick={() => removeService(service.id)} aria-label={"Remove " + service.name}>Remove</button></div>
+                <div className="org-setup-list-row" key={service.id}><div><strong>{service.name}</strong><small>{unitNameById.get(service.unitId) ?? "Unassigned"} · {units.find((unit) => unit.id === service.unitId)?.functionalArea ?? "Unclassified"} · {service.category} · {service.status}{service.supportingUnitIds.length ? " · supported by " + service.supportingUnitIds.map((id) => unitNameById.get(id) ?? "Unknown unit").join(", ") : ""}</small></div><button type="button" onClick={() => removeService(service.id)} aria-label={"Remove " + service.name}>Remove</button></div>
               ))}
             </div>
           </article>
@@ -310,6 +348,7 @@ export default function OrganizationSetupDemo() {
               <div><span>CSM owner</span><strong>{profile.operatingFunction || "Not designated"}</strong></div>
               <div><span>Privacy contact role</span><strong>{profile.privacyContactRole || "Not designated"}</strong></div>
               <div><span>Organizational units</span><strong>{units.length}</strong></div>
+              <div><span>Functional areas represented</span><strong>{new Set(units.map((unit) => unit.functionalArea)).size}</strong></div>
               <div><span>Sample services</span><strong>{services.length}</strong></div>
               <div><span>Standards marked applicable</span><strong>{selectedStandards.length === 0 ? "None" : selectedStandards.join(", ")}</strong></div>
               <div><span>Authentication</span><strong>Disabled</strong></div>

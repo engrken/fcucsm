@@ -11,8 +11,8 @@ const profile = {
   operatingFunction: "Service Quality",
   privacyContactRole: "Privacy Lead",
 };
-const units = [{ id: 1, name: "Client Services", type: "department" }];
-const services = [{ id: 1, name: "Client Support", unitId: 1, category: "General", status: "Draft" }];
+const units = [{ id: 1, name: "Client Services", type: "department", functionalArea: "Administration", parentUnitId: null }];
+const services = [{ id: 1, name: "Client Support", unitId: 1, supportingUnitIds: [], category: "General", status: "Draft" }];
 
 test("normalizes organization codes to a safe uppercase code", () => {
   assert.equal(normalizeOrganizationCode("Éxample Organization!"), "EXAMPLE-ORGANIZATION");
@@ -39,7 +39,7 @@ test("requires at least one organizational unit", () => {
 test("rejects duplicate unit and service names", () => {
   const result = validateOrganizationSetup(
     profile,
-    [...units, { id: 2, name: "client services", type: "team" }],
+    [...units, { id: 2, name: "client services", type: "office", functionalArea: "Administration", parentUnitId: 1 }],
     [...services, { ...services[0], id: 2, name: "client support" }],
   );
   assert.equal(result.errors.some((error) => error.includes("unit names must be unique")), true);
@@ -49,6 +49,32 @@ test("rejects duplicate unit and service names", () => {
 test("rejects services assigned to a missing unit", () => {
   const result = validateOrganizationSetup(profile, units, [{ ...services[0], unitId: 99 }]);
   assert.equal(result.errors.some((error) => error.includes("existing organizational unit")), true);
+});
+
+test("accepts a college and department hierarchy under Academic Affairs", () => {
+  const academicUnits = [
+    { id: 1, name: "Office of Academic Affairs", type: "office", functionalArea: "Academic Affairs", parentUnitId: null },
+    { id: 2, name: "College of Engineering", type: "college", functionalArea: "Academic Affairs", parentUnitId: 1 },
+    { id: 3, name: "Electronics Engineering Department", type: "department", functionalArea: "Academic Affairs", parentUnitId: 2 },
+  ];
+  assert.deepEqual(validateOrganizationSetup(profile, academicUnits, []).errors, []);
+});
+
+test("rejects missing, cross-area, self, and cyclic unit parents", () => {
+  assert.ok(validateOrganizationSetup(profile, [{ ...units[0], parentUnitId: 99 }], []).errors.some((error) => error.includes("parent unit must exist")));
+  assert.ok(validateOrganizationSetup(profile, [units[0], { id: 2, name: "Research Office", type: "office", functionalArea: "Research", parentUnitId: 1 }], []).errors.some((error) => error.includes("same functional area")));
+  assert.ok(validateOrganizationSetup(profile, [{ ...units[0], parentUnitId: 1 }], []).errors.some((error) => error.includes("own parent")));
+  assert.ok(validateOrganizationSetup(profile, [{ ...units[0], parentUnitId: 2 }, { id: 2, name: "Support Team", type: "department", functionalArea: "Administration", parentUnitId: 1 }], []).errors.some((error) => error.includes("cycle")));
+});
+
+test("validates supporting units on a service", () => {
+  const validUnits = [units[0], { id: 2, name: "Quality Office", type: "office", functionalArea: "Quality Assurance & Institutional Planning", parentUnitId: null }];
+  assert.deepEqual(validateOrganizationSetup(profile, validUnits, [{ ...services[0], supportingUnitIds: [2] }]).errors, []);
+  assert.ok(validateOrganizationSetup(profile, validUnits, [{ ...services[0], supportingUnitIds: [1, 99] }]).errors.some((error) => error.includes("Supporting units")));
+});
+
+test("requires a functional area for every organizational unit", () => {
+  assert.ok(validateOrganizationSetup(profile, [{ ...units[0], functionalArea: "" }], []).errors.some((error) => error.includes("functional area")));
 });
 
 test("warns when governance roles or services are not configured", () => {

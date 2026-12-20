@@ -23,6 +23,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Replace institution-specific product branding and sample references with the generic CSM Portal identity; normalize the seeded tenant to Demo Organization.
 - [x] Specify the production Quality Evidence data model, tenant/FK integrity, typed relationships, private file-version metadata, access controls, and retention gates in the Quality Evidence Data Design document.
 - [x] Add a guided, browser-local organization setup preview for profile, governance ownership, organizational units, service definitions, standards applicability, and readiness validation.
+- [x] Extend organizational setup with institution-wide functional areas, college / office / department / center unit types, same-area parent / child hierarchy, and cross-functional service support assignments; keep the preview non-persistent.
 - [x] Replace the overview with an advanced interactive dashboard featuring reconciled synthetic KPIs, date/service filters, response trends, SQD0 and SQD1–SQD8 scoring, service comparisons, action follow-up, and quality traceability.
 - [x] Specify tenant lifecycle, exact-hostname resolution, domain verification, provisioning, suspension/offboarding, and tenant isolation gates; add a fail-closed hostname resolver helper with unit tests.
 - [x] Add pure organization and domain lifecycle transition guards for approval, provisioning, activation, suspension, reactivation, rejection, retry, and retention-controlled archival; keep them disconnected from live routes.
@@ -51,7 +52,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
 - [x] Provide public, non-persistent interface demonstrations for service, CSM questionnaire, measurement-period administration, feedback, reporting, improvement, settings, and respondent flows.
-- [x] Consolidate the public CSM response register, measurement-coverage preview, and report analytics on one reconciled synthetic dataset, with period, office, service, client-population, and channel filters.
+- [x] Consolidate the public CSM response register, measurement-coverage preview, and report analytics on one reconciled synthetic dataset, with period, functional area, organizational unit, service, client-population, and channel filters.
 - [x] Bind the public survey preview to a service-specific education questionnaire profile, sample version label, and permitted collection-channel allow-list; clear previous answers when the selected service changes. Live server-side resolution remains a production gate.
 - [x] Add ARTA Harmonized CSM and Institutional CSM — Education profiles, on-site/online wording, Citizen’s Charter or institutional service-information context items, SQD0–SQD8, simulated review/approval, and browser-local version snapshots.
 - [x] Add SQD0-separate and SQD1–SQD8 pooled positive-response scoring, with N/A exclusion and multiple-mark/unanswered tracking.

@@ -1016,3 +1016,23 @@ a { color: inherit; text-decoration: none; }
 .csm-af-footer strong{color:#526d84;font-size:9px}.csm-af-footer p{margin:6px 0 0;color:#71869a;font-size:8px;line-height:1.6}
 @media(max-width:950px){.csm-af-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.csm-af-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.csm-af-footer{grid-template-columns:1fr}}
 @media(max-width:680px){.csm-af-card-heading{align-items:flex-start;flex-direction:column}.csm-af-meta,.csm-af-form,.csm-af-transition{grid-template-columns:1fr}.csm-af-wide{grid-column:auto}.csm-af-form button{width:100%}}
+
+
+/* Institution-wide functional area and accountable-unit classification */
+.org-setup-unit-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.org-setup-unit-form>button{justify-self:start}
+.org-setup-unit-row{align-items:flex-start}
+.org-setup-unit-row small{line-height:1.5}
+.org-setup-supporting-units{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;min-width:0;margin:0;padding:10px 12px;border:1px solid #e5eaf0;border-radius:7px}
+.org-setup-supporting-units legend{padding:0 5px;color:#607488;font-size:9px;font-weight:700}
+.org-setup-supporting-units label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;color:#526d84;font-size:8px}
+.org-setup-supporting-units label small{grid-column:2;color:#98a4af}
+.org-setup-supporting-units input{margin:0;accent-color:#315d7d}
+.demo-service-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.demo-service-form label{color:#75879a;font-size:9px;font-weight:700}
+.demo-service-form input,.demo-service-form select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #dfe5ec;border-radius:7px;background:#fff;color:#526b82;font:inherit;font-size:9px}
+.demo-service-form button{justify-self:start}
+.csm-report-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+.csm-coverage-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.csm-report-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.org-setup-unit-form,.demo-service-form,.csm-coverage-form{grid-template-columns:1fr}.org-setup-supporting-units{grid-column:auto}.demo-service-form button{width:100%}}

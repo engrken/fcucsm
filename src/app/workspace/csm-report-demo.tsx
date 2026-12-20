@@ -19,6 +19,7 @@ import {
 
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
 const periods = uniqueSorted(csmDemoCoverageRows.map((row) => row.period));
+const functionalAreas = uniqueSorted(csmDemoCoverageRows.map((row) => row.functionalArea));
 const offices = uniqueSorted(csmDemoCoverageRows.map((row) => row.office));
 const services = uniqueSorted(csmDemoCoverageRows.map((row) => row.service));
 
@@ -95,6 +96,7 @@ function canDisplayCoverageBreakdown(
   return coverageRows.every((row) => {
     const count = responseRows.filter((response) =>
       response.period === row.period &&
+      response.functionalArea === row.functionalArea &&
       response.office === row.office &&
       response.service === row.service &&
       response.population === row.population &&
@@ -130,7 +132,8 @@ export default function CsmReportDemo() {
   const lowestDimension = reportableDimensions.at(-1) ?? null;
   const reportScope = [
     ["Period", filterDescription(filters.period, "All available periods")],
-    ["Office", filterDescription(filters.office, "All offices")],
+    ["Functional area", filterDescription(filters.functionalArea, "All functional areas")],
+    ["Accountable unit", filterDescription(filters.office, "All organizational units")],
     ["Service", filterDescription(filters.service, "All services")],
     ["Client population", filterDescription(filters.population, "All populations")],
     ["Collection channel", filterDescription(filters.channel, "All channels")],
@@ -157,7 +160,8 @@ export default function CsmReportDemo() {
         </div>
         <div className="csm-report-filters">
           <label><span>Measurement period</span><select value={filters.period} onChange={(event) => updateFilter("period", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All periods</option>{periods.map((period) => <option key={period}>{period}</option>)}</select></label>
-          <label><span>Responsible office</span><select value={filters.office} onChange={(event) => updateFilter("office", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All offices</option>{offices.map((office) => <option key={office}>{office}</option>)}</select></label>
+          <label><span>Functional area</span><select value={filters.functionalArea} onChange={(event) => updateFilter("functionalArea", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All functional areas</option>{functionalAreas.map((area) => <option key={area}>{area}</option>)}</select></label>
+          <label><span>Accountable organizational unit</span><select value={filters.office} onChange={(event) => updateFilter("office", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All offices</option>{offices.map((office) => <option key={office}>{office}</option>)}</select></label>
           <label><span>Service</span><select value={filters.service} onChange={(event) => updateFilter("service", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All services</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
           <label><span>Client population</span><select value={filters.population} onChange={(event) => updateFilter("population", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All populations</option><option value="External">External</option><option value="Internal">Internal</option></select></label>
           <label><span>Collection channel</span><select value={filters.channel} onChange={(event) => updateFilter("channel", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All channels</option><option value="on_site">On-site / face-to-face</option><option value="online">Online / digital</option></select></label>
@@ -202,12 +206,14 @@ export default function CsmReportDemo() {
           coverageBreakdownAvailable ? (
           <div className="demo-table-wrap">
             <table className="demo-table csm-report-coverage-table">
-              <thead><tr><th>Office / service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
+              <thead><tr><th>Functional area</th><th>Accountable unit</th><th>Service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
               <tbody>{coverage.map((row) => {
-                const matchingResponses = responses.filter((response) => response.period === row.period && response.office === row.office && response.service === row.service && response.population === row.population && response.channel === row.channel).length;
+                const matchingResponses = responses.filter((response) => response.period === row.period && response.functionalArea === row.functionalArea && response.office === row.office && response.service === row.service && response.population === row.population && response.channel === row.channel).length;
                 const rate = calculateCsmResponseRate(row.transactions, matchingResponses);
                 return <tr key={row.id}>
-                  <td><strong>{row.office}</strong><small>{row.service}</small></td>
+                  <td>{row.functionalArea}</td>
+                  <td>{row.office}</td>
+                  <td>{row.service}</td>
                   <td>{row.population}</td>
                   <td>{channelLabel(row.channel)}</td>
                   <td>{row.transactions.toLocaleString()}</td>
@@ -219,7 +225,7 @@ export default function CsmReportDemo() {
           </div>
           ) : (
             <p className="demo-note">
-              Service-level figures are withheld because at least one office, service, population, or channel group has fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} responses. The entire breakdown is hidden to prevent small-group and complementary disclosure. Broaden the filters or report when every displayed group meets the minimum.
+              Service-level figures are withheld because at least one functional-area, organizational-unit, service, population, or channel group has fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} responses. The entire breakdown is hidden to prevent small-group and complementary disclosure. Broaden the filters or report when every displayed group meets the minimum.
             </p>
           )
         ) : <p className="demo-note">No service coverage matches the selected filters.</p>}
@@ -361,10 +367,11 @@ export default function CsmReportDemo() {
             <h2>4. Service coverage and response participation</h2>
             {coverageBreakdownAvailable ? (
               <table className="csm-print-table">
-                <thead><tr><th>Responsible office</th><th>Service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Rate</th></tr></thead>
+                <thead><tr><th>Functional area</th><th>Accountable unit</th><th>Service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Rate</th></tr></thead>
                 <tbody>{coverage.map((row) => {
                   const count = responses.filter((response) =>
                     response.period === row.period &&
+                    response.functionalArea === row.functionalArea &&
                     response.office === row.office &&
                     response.service === row.service &&
                     response.population === row.population &&
@@ -372,7 +379,7 @@ export default function CsmReportDemo() {
                   ).length;
                   const rate = calculateCsmResponseRate(row.transactions, count);
                   return <tr key={row.id}>
-                    <td>{row.office}</td><td>{row.service}</td><td>{row.population}</td>
+                    <td>{row.functionalArea}</td><td>{row.office}</td><td>{row.service}</td><td>{row.population}</td>
                     <td>{channelLabel(row.channel)}</td><td>{row.transactions}</td><td>{count}</td>
                     <td>{rate === null ? "—" : rate.toFixed(1) + "%"}</td>
                   </tr>;
