@@ -19,6 +19,8 @@ test("creates a tenant-safe organization-domain table without changing existing 
 test("enforces canonical DNS hostnames, supported domain kinds, and explicit lifecycle evidence", () => {
   assert.match(migration, /hostname = lower\(hostname\)/i);
   assert.match(migration, /organization_domain_hostname_format_check/i);
+  assert.match(migration, /organization_domain_verification_method_check/i);
+  assert.ok(migration.includes('platform_controlled'));
   assert.match(migration, /platform_subdomain/);
   assert.match(migration, /custom_domain/);
   for (const status of ["pending_verification", "verified", "active", "suspended", "revoked"]) {
@@ -35,6 +37,14 @@ test("stores only a SHA-256 challenge hash and retains pending/suspended hostnam
     /CREATE UNIQUE INDEX IF NOT EXISTS organization_domain_hostname_reserved_unique_idx\s+ON organization_domain \(hostname\)\s+WHERE status <> 'revoked'/i,
   );
   assert.match(migration, /challenge_expires_at/i);
+  assert.ok(migration.includes(String.raw`hostname !~ '.[0-9]+
+});
+
+test("records the migration in the version ledger", () => {
+  assert.match(migration, /INSERT INTO app_schema_migrations/i);
+  assert.match(migration, /'0004'/);
+});
+`));
 });
 
 test("records the migration in the version ledger", () => {

@@ -128,7 +128,8 @@ Do not wire the helper into request middleware or add provisioning API routes un
 - URL schemes, paths, credentials, wildcard names, ports, and IP literals are not valid reservation values.
 - One hostname can have only one non-revoked reservation across all organizations. Pending and suspended reservations continue to hold the name.
 - A revoked row releases the hostname for a new reservation, but the old row remains available for audit history.
-- Only a SHA-256 hash of the random DNS TXT challenge is stored. The clear challenge is returned once to the authorized operator and must not be logged.
+- Custom domains use a random DNS TXT challenge; only its SHA-256 hash is stored. The clear challenge is returned once to the authorized operator and must not be logged.
+- Platform subdomains use platform-controlled namespace and reserved-label checks; they do not require the customer to publish a DNS TXT challenge.
 - State-dependent CHECK constraints require the matching challenge and lifecycle timestamps. A verified domain is still not an active route; an authorized activation step and active parent organization are required.
 
 The new challenge utility is a server-side primitive only. No API route, public onboarding flow, DNS polling worker, tenant middleware, or automatic domain activation is connected. Migration 0004 has not been applied, and no current or customer hostname has been inserted.

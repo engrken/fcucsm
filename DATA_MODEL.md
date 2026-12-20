@@ -159,7 +159,7 @@ The next schema migration introduces organization_domain, linked to the existing
 | Hostname | Lower-case ASCII DNS hostname (IDN converted to punycode); no URL, path, port, wildcard, or IP literal |
 | Kind | platform_subdomain or custom_domain |
 | Lifecycle | pending_verification, verified, active, suspended, or revoked |
-| Proof | DNS TXT only for the initial implementation; random 256-bit value, SHA-256 hash stored, and bounded challenge expiry |
+| Proof | Custom domains use a random DNS TXT challenge (SHA-256 hash stored with bounded expiry); platform subdomains use platform-controlled namespace and reserved-label checks with no customer DNS token |
 | Evidence timestamps | Verification, activation, suspension, and revocation timestamps constrained by the current lifecycle state |
 | Reservation uniqueness | A global partial unique index reserves a hostname for every non-revoked row, including pending and suspended reservations. Revocation releases it for a new separately verified reservation while preserving the old record. |
 
