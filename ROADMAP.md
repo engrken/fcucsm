@@ -49,6 +49,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
 - [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
+- [x] Expand the questionnaire demonstration with typed question controls, required/optional settings, reordering, validation, simulated review/approval, and immutable browser-local published-version snapshots.
 - [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
 - [x] Require explicit server-created tenant scope for public service-catalogue reads; keep the current scope provider single-tenant and configuration-bound.
 - [x] Add the versioned migration source for organization-domain reservations, globally unique non-revoked hostnames, tenant-safe organization linkage, and custom-domain DNS TXT and platform-subdomain verification state; keep the migration unapplied pending approved isolated validation.

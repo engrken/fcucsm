@@ -4,10 +4,11 @@ import Link from "next/link";
 import QualityAssuranceDemo from "./quality-assurance-demo";
 import OrganizationSetupDemo from "./organization-setup-demo";
 import { useMemo, useState, type FormEvent } from "react";
+import { moveQuestion, nextQuestionnaireVersion, validateQuestionnaire, type QuestionnaireQuestion, type QuestionnaireVersion } from "@/lib/questionnaire-builder";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "quality" | "settings";
 type WorkspaceHref = "/workspace" | "/workspace/services" | "/workspace/questionnaires" | "/workspace/campaigns" | "/workspace/responses" | "/workspace/reports" | "/workspace/improvements" | "/workspace/quality" | "/workspace/settings";
-type DemoStatus = "Draft" | "Active" | "Paused" | "Closed" | "In progress" | "Completed";
+type DemoStatus = "Draft" | "In review" | "Published" | "Active" | "Paused" | "Closed" | "In progress" | "Completed";
 
 const navigation: { key: SectionKey; label: string; short: string; href: WorkspaceHref }[] = [
   { key: "overview", label: "Overview", short: "OV", href: "/workspace" },
@@ -68,8 +69,11 @@ export default function DemoWorkspace({ section }: { section: string }) {
   const [services, setServices] = useState(initialServices);
   const [serviceName, setServiceName] = useState("");
   const [showServiceForm, setShowServiceForm] = useState(false);
-  const [questions, setQuestions] = useState(initialQuestions);
+  const [questions, setQuestions] = useState<QuestionnaireQuestion[]>(initialQuestions.map((prompt, index) => ({ id: index + 1, prompt, type: "rating", required: true })));
   const [questionText, setQuestionText] = useState("");
+  const [questionType, setQuestionType] = useState<QuestionnaireQuestion["type"]>("rating");
+  const [questionnaireStatus, setQuestionnaireStatus] = useState<"Draft" | "In review" | "Published">("Draft");
+  const [publishedVersions, setPublishedVersions] = useState<QuestionnaireVersion[]>([]);
   const [campaigns, setCampaigns] = useState(initialCampaigns);
   const [actions, setActions] = useState(initialActions);
   const [newCampaignName, setNewCampaignName] = useState("");
@@ -81,6 +85,10 @@ export default function DemoWorkspace({ section }: { section: string }) {
     () => responseFilter === "All" ? sampleResponses : sampleResponses.filter((response) => String(response.rating) === responseFilter),
     [responseFilter],
   );
+  const latestPublishedVersion = publishedVersions[publishedVersions.length - 1] ?? null;
+  const proposedQuestionnaireVersion = nextQuestionnaireVersion(latestPublishedVersion?.version ?? null);
+  const questionnaireErrors = validateQuestionnaire(questions);
+  const isQuestionnaireEditable = questionnaireStatus === "Draft";
 
   function addService(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,11 +109,65 @@ export default function DemoWorkspace({ section }: { section: string }) {
 
   function addQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const question = questionText.trim();
-    if (!question) return;
-    setQuestions((current) => [...current, question]);
+    const prompt = questionText.trim();
+    if (!prompt || !isQuestionnaireEditable) return;
+    setQuestions((current) => [
+      ...current,
+      {
+        id: Math.max(0, ...current.map((question) => question.id)) + 1,
+        prompt,
+        type: questionType,
+        required: true,
+      },
+    ]);
     setQuestionText("");
     setDemoNotice("Sample question added in this browser session only.");
+  }
+
+  function updateQuestion(id: number, updates: Partial<Pick<QuestionnaireQuestion, "prompt" | "type" | "required">>) {
+    setQuestions((current) => current.map((question) => question.id === id ? { ...question, ...updates } : question));
+  }
+
+  function moveQuestionOrder(id: number, direction: -1 | 1) {
+    setQuestions((current) => moveQuestion(current, id, direction));
+  }
+
+  function removeQuestion(id: number) {
+    setQuestions((current) => current.filter((question) => question.id !== id));
+  }
+
+  function requestQuestionnaireReview() {
+    const errors = validateQuestionnaire(questions);
+    if (errors.length > 0 || questionnaireStatus !== "Draft") {
+      setDemoNotice("Resolve the questionnaire validation items before requesting review.");
+      return;
+    }
+    setQuestionnaireStatus("In review");
+    setDemoNotice("The sample instrument has been sent to the simulated review stage.");
+  }
+
+  function returnQuestionnaireToDraft() {
+    if (questionnaireStatus !== "In review") return;
+    setQuestionnaireStatus("Draft");
+    setDemoNotice("The sample instrument was returned to draft for editing.");
+  }
+
+  function publishQuestionnaire() {
+    if (questionnaireStatus !== "In review" || validateQuestionnaire(questions).length > 0) return;
+    const snapshot: QuestionnaireVersion = {
+      version: proposedQuestionnaireVersion,
+      questions: questions.map((question) => ({ ...question })),
+    };
+    setPublishedVersions((current) => [...current, snapshot]);
+    setQuestionnaireStatus("Published");
+    setDemoNotice("Sample questionnaire v" + snapshot.version + " was published and locked in this browser session.");
+  }
+
+  function createQuestionnaireRevision() {
+    if (questionnaireStatus !== "Published" || !latestPublishedVersion) return;
+    setQuestions(latestPublishedVersion.questions.map((question) => ({ ...question })));
+    setQuestionnaireStatus("Draft");
+    setDemoNotice("A new draft revision was created from the latest published snapshot.");
   }
 
   function addCampaign(event: FormEvent<HTMLFormElement>) {
@@ -226,19 +288,132 @@ export default function DemoWorkspace({ section }: { section: string }) {
           ) : null}
 
           {activeSection === "questionnaires" ? (
-            <div className="demo-content-grid questionnaire-layout">
-              <article className="demo-panel demo-panel-wide">
-                <div className="demo-panel-heading"><div><h2>Sample service satisfaction questionnaire</h2><p>Draft · Version 0.1 (demonstration)</p></div><StatusPill status="Draft" /></div>
-                <div className="questionnaire-settings"><div><span>Response scale</span><strong>5-point satisfaction scale</strong></div><div><span>Language</span><strong>English (sample)</strong></div><div><span>Response mode</span><strong>Anonymous (illustrative)</strong></div></div>
-                <div className="demo-question-list">{questions.map((question, index) => <div className="demo-question" key={index}><span>Q{String(index+1).padStart(2,"0")}</span><p>{question}</p><div className="demo-scale-preview">{["1","2","3","4","5"].map((rating) => <i key={rating}>{rating}</i>)}</div></div>)}</div>
-                <form className="demo-inline-form" onSubmit={addQuestion}><label htmlFor="new-question">Add a sample question</label><input id="new-question" value={questionText} onChange={(event) => setQuestionText(event.target.value)} placeholder="Write a demonstration question" maxLength={240} required /><button className="demo-button demo-button-primary" type="submit">Add question</button></form>
-                <p className="demo-note">This is not an approved organization questionnaire. Publishing, approval, and version locking are not enabled in demo mode.</p>
-              </article>
-              <article className="demo-panel">
-                <div className="demo-panel-heading"><div><h2>Builder workflow</h2><p>Illustrative steps</p></div></div>
-                <ol className="demo-step-list"><li className="done"><span>1</span><div><strong>Draft instrument</strong><small>Prepare questions and answer choices.</small></div></li><li><span>2</span><div><strong>Review content</strong><small>Check language, relevance, and accessibility.</small></div></li><li><span>3</span><div><strong>Request approval</strong><small>Submit to designated administrator.</small></div></li><li><span>4</span><div><strong>Publish a version</strong><small>Lock the approved version for campaigns.</small></div></li></ol>
-              </article>
-            </div>
+            <section className="questionnaire-builder">
+              <div className="questionnaire-demo-note" role="note">
+                <strong>DEMO WORKFLOW ONLY</strong>
+                <span>Review and approval controls are simulated. No staff member is notified, no invitation is sent, and no real instrument is published.</span>
+              </div>
+              <div className="demo-content-grid questionnaire-layout">
+                <article className="demo-panel demo-panel-wide questionnaire-editor-panel">
+                  <div className="demo-panel-heading">
+                    <div>
+                      <h2>Sample service satisfaction questionnaire</h2>
+                      <p>{questionnaireStatus === "Published" ? "Published version v" + (latestPublishedVersion?.version ?? "—") : "Draft prepared for version v" + proposedQuestionnaireVersion}</p>
+                    </div>
+                    <StatusPill status={questionnaireStatus} />
+                  </div>
+                  <div className="questionnaire-meta-grid">
+                    <div><span>Instrument code</span><strong>DEMO-CSAT-001</strong></div>
+                    <div><span>Rating scale</span><strong>5-point satisfaction</strong></div>
+                    <div><span>Language</span><strong>English · Sample</strong></div>
+                  </div>
+                  {questionnaireStatus === "In review" ? <div className="questionnaire-state-note">Editing is locked while this sample instrument is under review. Return it to draft to make changes.</div> : null}
+                  {questionnaireStatus === "Published" ? <div className="questionnaire-state-note">This published snapshot is read-only. Create a new draft revision to make changes without altering the published version.</div> : null}
+                  <div className="questionnaire-question-list">
+                    {questions.map((question, index) => (
+                      <article className="questionnaire-question-card" key={question.id}>
+                        <div className="questionnaire-question-heading">
+                          <span className="questionnaire-number">Q{String(index + 1).padStart(2, "0")}</span>
+                          <div className="questionnaire-question-kind">
+                            <strong>{question.type === "rating" ? "5-point rating" : question.type === "single_choice" ? "Single choice" : "Text response"}</strong>
+                            <small>{question.required ? "Required response" : "Optional response"}</small>
+                          </div>
+                          <div className="questionnaire-order-controls">
+                            <button type="button" aria-label={"Move question " + (index + 1) + " up"} onClick={() => moveQuestionOrder(question.id, -1)} disabled={!isQuestionnaireEditable || index === 0}>↑</button>
+                            <button type="button" aria-label={"Move question " + (index + 1) + " down"} onClick={() => moveQuestionOrder(question.id, 1)} disabled={!isQuestionnaireEditable || index === questions.length - 1}>↓</button>
+                            <button type="button" aria-label={"Remove question " + (index + 1)} onClick={() => removeQuestion(question.id)} disabled={!isQuestionnaireEditable}>×</button>
+                          </div>
+                        </div>
+                        <label className="questionnaire-prompt-field">
+                          <span>Question wording</span>
+                          <textarea value={question.prompt} onChange={(event) => updateQuestion(question.id, { prompt: event.target.value })} maxLength={240} rows={2} disabled={!isQuestionnaireEditable} />
+                        </label>
+                        <div className="questionnaire-question-options">
+                          <label>
+                            <span>Answer type</span>
+                            <select value={question.type} onChange={(event) => updateQuestion(question.id, { type: event.target.value as QuestionnaireQuestion["type"] })} disabled={!isQuestionnaireEditable}>
+                              <option value="rating">5-point satisfaction rating</option>
+                              <option value="single_choice">Single choice</option>
+                              <option value="text">Open text response</option>
+                            </select>
+                          </label>
+                          <label className="questionnaire-required-toggle">
+                            <input type="checkbox" checked={question.required} onChange={(event) => updateQuestion(question.id, { required: event.target.checked })} disabled={!isQuestionnaireEditable} />
+                            <span>Required</span>
+                          </label>
+                        </div>
+                        {question.type === "rating" ? <div className="questionnaire-answer-preview"><span>1 · Very dissatisfied</span><span>2</span><span>3 · Neutral</span><span>4</span><span>5 · Very satisfied</span></div> : null}
+                        {question.type === "single_choice" ? <div className="questionnaire-choice-preview"><span>Sample choices:</span><b>Yes</b><b>No</b><b>Not applicable</b></div> : null}
+                        {question.type === "text" ? <div className="questionnaire-text-preview">Respondent will see an open text field.</div> : null}
+                      </article>
+                    ))}
+                  </div>
+                  {isQuestionnaireEditable ? (
+                    <>
+                      <form className="questionnaire-add-form" onSubmit={addQuestion}>
+                        <label className="questionnaire-new-prompt">
+                          <span>Add a question</span>
+                          <input value={questionText} onChange={(event) => setQuestionText(event.target.value)} placeholder="Write a clear, neutral question" maxLength={240} required />
+                        </label>
+                        <label className="questionnaire-new-type">
+                          <span>Answer type</span>
+                          <select value={questionType} onChange={(event) => setQuestionType(event.target.value as QuestionnaireQuestion["type"])}>
+                            <option value="rating">5-point rating</option>
+                            <option value="single_choice">Single choice</option>
+                            <option value="text">Text response</option>
+                          </select>
+                        </label>
+                        <button className="demo-button demo-button-primary" type="submit" disabled={questions.length >= 30}>Add question</button>
+                      </form>
+                      <div className={questionnaireErrors.length > 0 ? "questionnaire-validation has-errors" : "questionnaire-validation"} role={questionnaireErrors.length > 0 ? "alert" : "status"}>
+                        {questionnaireErrors.length > 0 ? (
+                          <>
+                            <strong>Review before submission</strong>
+                            <ul>{questionnaireErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+                          </>
+                        ) : <strong>All {questions.length} questions pass the current demo validation checks.</strong>}
+                      </div>
+                    </>
+                  ) : null}
+                  <div className="questionnaire-action-bar">
+                    {questionnaireStatus === "Draft" ? <button className="demo-button demo-button-primary" type="button" onClick={requestQuestionnaireReview} disabled={questionnaireErrors.length > 0}>Submit for review</button> : null}
+                    {questionnaireStatus === "In review" ? (
+                      <>
+                        <button className="demo-button" type="button" onClick={returnQuestionnaireToDraft}>Return to draft</button>
+                        <button className="demo-button demo-button-primary" type="button" onClick={publishQuestionnaire}>Approve &amp; publish sample version</button>
+                      </>
+                    ) : null}
+                    {questionnaireStatus === "Published" ? <button className="demo-button demo-button-primary" type="button" onClick={createQuestionnaireRevision}>Create next draft revision</button> : null}
+                    <span>Changes stay in this browser session.</span>
+                  </div>
+                </article>
+                <div className="questionnaire-side-column">
+                  <article className="demo-panel">
+                    <div className="demo-panel-heading"><div><h2>Builder workflow</h2><p>Draft, review, and controlled release</p></div></div>
+                    <ol className="demo-step-list">
+                      <li className={questionnaireStatus !== "Draft" ? "done" : "current"}><span>1</span><div><strong>Draft instrument</strong><small>Prepare and validate questions.</small></div></li>
+                      <li className={questionnaireStatus === "In review" || questionnaireStatus === "Published" ? "done" : ""}><span>2</span><div><strong>Review content</strong><small>Check relevance, clarity, and accessibility.</small></div></li>
+                      <li className={questionnaireStatus === "Published" ? "done" : ""}><span>3</span><div><strong>Approve and publish</strong><small>Store a read-only version snapshot.</small></div></li>
+                    </ol>
+                    <p className="demo-note">A real release must use authenticated reviewers and server-side approval controls.</p>
+                  </article>
+                  <article className="demo-panel">
+                    <div className="demo-panel-heading"><div><h2>Version history</h2><p>Published snapshots in this session</p></div><span className="demo-count">{publishedVersions.length}</span></div>
+                    {publishedVersions.length === 0 ? <p className="questionnaire-empty-history">No versions have been published in this demo session.</p> : (
+                      <div className="questionnaire-version-list">
+                        {publishedVersions.slice().reverse().map((version) => (
+                          <div className="questionnaire-version-row" key={version.version}>
+                            <div><strong>Version {version.version}</strong><small>{version.questions.length} questions · Immutable snapshot</small></div>
+                            <StatusPill status="Published" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {questionnaireStatus !== "Published" ? <p className="questionnaire-next-version">Current draft target: <strong>v{proposedQuestionnaireVersion}</strong></p> : null}
+                  </article>
+                </div>
+              </div>
+            </section>
           ) : null}
 
           {activeSection === "campaigns" ? (

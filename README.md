@@ -11,6 +11,7 @@ It supports configurable service catalogues, versioned satisfaction questionnair
 - Landing page: `/`
 - Public workspace: `/workspace`
 - Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, Quality & ISO, and guided Organization Setup
+- Questionnaire builder demo: configure rating, single-choice, and text questions; mark required items; reorder and validate the instrument; simulate review/approval; and inspect immutable published-version snapshots. These controls remain browser-local and do not activate live collection.
 - Respondent preview: `/survey/demo`
 - Staff sign-in preview: `/login`
 - Public service directory: `/services`
