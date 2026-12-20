@@ -35,34 +35,35 @@ const tabs: { id: QualityTab; label: string; short: string }[] = [
 ];
 
 const initialParties = [
-  { id: 1, group: "Learners / students", needs: "Accessible learning and support services, clear information, fair processes, timely responses", channel: "Surveys, complaints, consultations", priority: "High" },
-  { id: 2, group: "Other beneficiaries", needs: "Consistent educational services and transparent service standards", channel: "Feedback forms, service reviews", priority: "High" },
-  { id: 3, group: "Teaching personnel", needs: "Responsive academic support, clear procedures, appropriate resources", channel: "Staff pulse surveys, meetings", priority: "High" },
-  { id: 4, group: "Non-teaching personnel", needs: "Clear workflows, training, tools, and cross-unit coordination", channel: "Staff surveys, process reviews", priority: "Medium" },
-  { id: 5, group: "Parents / guardians", needs: "Appropriate communication, student support, reliable service information", channel: "Approved feedback channels", priority: "Medium" },
-  { id: 6, group: "Alumni and employers", needs: "Relevant educational outcomes and responsive engagement", channel: "Follow-up surveys, consultations", priority: "Medium" },
-  { id: 7, group: "Partners and authorities", needs: "Reliable coordination, applicable requirements, timely reporting", channel: "Formal correspondence, reviews", priority: "High" },
+  { id: 1, reference: "IP-001", group: "Learners / students", needs: "Accessible learning and support services, clear information, fair processes, timely responses", channel: "Surveys, complaints, consultations", priority: "High" },
+  { id: 2, reference: "IP-002", group: "Other beneficiaries", needs: "Consistent educational services and transparent service standards", channel: "Feedback forms, service reviews", priority: "High" },
+  { id: 3, reference: "IP-003", group: "Teaching personnel", needs: "Responsive academic support, clear procedures, appropriate resources", channel: "Staff pulse surveys, meetings", priority: "High" },
+  { id: 4, reference: "IP-004", group: "Non-teaching personnel", needs: "Clear workflows, training, tools, and cross-unit coordination", channel: "Staff surveys, process reviews", priority: "Medium" },
+  { id: 5, reference: "IP-005", group: "Parents / guardians", needs: "Appropriate communication, student support, reliable service information", channel: "Approved feedback channels", priority: "Medium" },
+  { id: 6, reference: "IP-006", group: "Alumni and employers", needs: "Relevant educational outcomes and responsive engagement", channel: "Follow-up surveys, consultations", priority: "Medium" },
+  { id: 7, reference: "IP-007", group: "Partners and authorities", needs: "Reliable coordination, applicable requirements, timely reporting", channel: "Formal correspondence, reviews", priority: "High" },
 ];
 
 const initialProcesses = [
-  { id: 1, name: "Student inquiry and assistance", owner: "Sample student services unit", input: "Inquiry / request", output: "Resolved inquiry / referral", measure: "First-response time", provider: "Internal" },
-  { id: 2, name: "Records request", owner: "Sample administrative unit", input: "Verified request", output: "Released record / status update", measure: "Turnaround time", provider: "Internal" },
-  { id: 3, name: "Learning platform support", owner: "Sample technology unit", input: "Support ticket", output: "Resolved issue / escalation", measure: "Resolution rate", provider: "External platform + internal owner" },
-  { id: 4, name: "Facilities and accessibility support", owner: "Sample facilities unit", input: "Facility request", output: "Safe and accessible service", measure: "Resolution and accessibility feedback", provider: "Internal / contracted services" },
+  { id: 1, reference: "DEMO-PROC-02", name: "Student inquiry and assistance", owner: "Sample student services unit", input: "Inquiry / request", output: "Resolved inquiry / referral", measure: "First-response time", provider: "Internal" },
+  { id: 2, reference: "DEMO-PROC-03", name: "Records request", owner: "Sample administrative unit", input: "Verified request", output: "Released record / status update", measure: "Turnaround time", provider: "Internal" },
+  { id: 3, reference: "DEMO-PROC-04", name: "Learning platform support", owner: "Sample technology unit", input: "Support ticket", output: "Resolved issue / escalation", measure: "Resolution rate", provider: "External platform + internal owner" },
+  { id: 4, reference: "DEMO-PROC-05", name: "Facilities and accessibility support", owner: "Sample facilities unit", input: "Facility request", output: "Safe and accessible service", measure: "Resolution and accessibility feedback", provider: "Internal / contracted services" },
+  { id: 5, reference: "DEMO-PROC-01", name: "Feedback and complaints handling process", owner: "Sample CSM coordination function", input: "Survey feedback / complaint / appeal", output: "Acknowledged case, response, and improvement referral", measure: "Acknowledgement and resolution time", provider: "Internal" },
 ];
 
 const initialObjectives = [
-  { id: 1, objective: "Improve learner satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", owner: "Sample service owners", status: "Needs attention" as ItemStatus },
-  { id: 2, objective: "Improve timely handling of complaints and appeals", measure: "Cases handled within approved service time", target: "≥ 90%", actual: "88%", owner: "Sample CSM coordinator", status: "Needs attention" as ItemStatus },
-  { id: 3, objective: "Complete agreed corrective actions effectively", measure: "Actions closed after effectiveness check", target: "≥ 90%", actual: "75%", owner: "Sample process owners", status: "In progress" as ItemStatus },
-  { id: 4, objective: "Improve accessibility of feedback channels", measure: "Channels with accessibility review", target: "3 channels", actual: "2 channels", owner: "Sample quality team", status: "In progress" as ItemStatus },
+  { id: 1, reference: "DEMO-OBJ-01", objective: "Improve learner satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", owner: "Sample service owners", status: "Needs attention" as ItemStatus },
+  { id: 2, reference: "DEMO-OBJ-02", objective: "Improve timely handling of complaints and appeals", measure: "Cases handled within approved service time", target: "≥ 90%", actual: "88%", owner: "Sample CSM coordinator", status: "Needs attention" as ItemStatus },
+  { id: 3, reference: "DEMO-OBJ-03", objective: "Complete agreed corrective actions effectively", measure: "Actions closed after effectiveness check", target: "≥ 90%", actual: "75%", owner: "Sample process owners", status: "In progress" as ItemStatus },
+  { id: 4, reference: "DEMO-OBJ-04", objective: "Improve accessibility of feedback channels", measure: "Channels with accessibility review", target: "3 channels", actual: "2 channels", owner: "Sample quality team", status: "In progress" as ItemStatus },
 ];
 
 const initialRisks = [
-  { id: 1, kind: "Risk", title: "Respondent identity exposed through free-text feedback", impact: "High", treatment: "Separate identity from answers; redact personal details; restrict case access", status: "Under review" as ItemStatus },
-  { id: 2, kind: "Risk", title: "Feedback results under-represent users with access barriers", impact: "High", treatment: "Offer accessible formats and assisted / alternative channels", status: "In progress" as ItemStatus },
-  { id: 3, kind: "Risk", title: "Low response rate creates misleading comparisons", impact: "Medium", treatment: "Show response counts, coverage, period, and suppression warnings", status: "Open" as ItemStatus },
-  { id: 4, kind: "Opportunity", title: "Use QR and service-link feedback at the point of service", impact: "Medium", treatment: "Pilot optional, accessible feedback invitations", status: "In progress" as ItemStatus },
+  { id: 1, reference: "DEMO-RISK-01", kind: "Risk", title: "Respondent identity exposed through free-text feedback", impact: "High", treatment: "Separate identity from answers; redact personal details; restrict case access", status: "Under review" as ItemStatus },
+  { id: 2, reference: "DEMO-RISK-02", kind: "Risk", title: "Feedback results under-represent users with access barriers", impact: "High", treatment: "Offer accessible formats and assisted / alternative channels", status: "In progress" as ItemStatus },
+  { id: 3, reference: "DEMO-RISK-03", kind: "Risk", title: "Low response rate creates misleading comparisons", impact: "Medium", treatment: "Show response counts, coverage, period, and suppression warnings", status: "Open" as ItemStatus },
+  { id: 4, reference: "DEMO-RISK-04", kind: "Opportunity", title: "Use QR and service-link feedback at the point of service", impact: "Medium", treatment: "Pilot optional, accessible feedback invitations", status: "In progress" as ItemStatus },
 ];
 
 const initialCases = [
@@ -131,8 +132,10 @@ export default function QualityAssuranceDemo() {
     const group = partyName.trim();
     const needs = partyNeed.trim();
     if (!group || !needs) return;
+    const id = Math.max(0, ...parties.map((party) => party.id)) + 1;
     setParties((current) => [...current, {
-      id: Math.max(0, ...current.map((party) => party.id)) + 1,
+      id,
+      reference: `IP-${String(id).padStart(3, "0")}`,
       group,
       needs,
       channel: "To be confirmed",
@@ -148,8 +151,10 @@ export default function QualityAssuranceDemo() {
     event.preventDefault();
     const title = riskTitle.trim();
     if (!title) return;
+    const id = Math.max(0, ...risks.map((risk) => risk.id)) + 1;
     setRisks((current) => [...current, {
-      id: Math.max(0, ...current.map((risk) => risk.id)) + 1,
+      id,
+      reference: `DEMO-RISK-${String(id).padStart(2, "0")}`,
       kind: "Risk",
       title,
       impact: "To assess",
@@ -285,7 +290,7 @@ export default function QualityAssuranceDemo() {
         <article className="qa-card">
           <QualityPanelHeading title="Interested parties and needs register" description="Record relevant groups, their needs and expectations, how the institution monitors them, and when the needs are reviewed." trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => setShowPartyForm((value) => !value)}>+ Add sample group</button>} />
           {showPartyForm ? <form className="qa-inline-form" onSubmit={addParty}><label htmlFor="qa-party-name">Group name</label><input id="qa-party-name" value={partyName} onChange={(event) => setPartyName(event.target.value)} maxLength={90} required placeholder="Example: Industry partners" /><label htmlFor="qa-party-needs">Needs / expectations</label><input id="qa-party-needs" value={partyNeed} onChange={(event) => setPartyNeed(event.target.value)} maxLength={220} required placeholder="Describe the needs to evaluate" /><button type="submit" className="qa-button qa-button-primary">Add to demo</button></form> : null}
-          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Interested party</th><th>Example needs / expectations</th><th>Monitoring method</th><th>Priority</th></tr></thead><tbody>{parties.map((party) => <tr key={party.id}><td><strong>{party.group}</strong></td><td>{party.needs}</td><td>{party.channel}</td><td>{party.priority}</td></tr>)}</tbody></table></div>
+          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Interested party</th><th>Example needs / expectations</th><th>Monitoring method</th><th>Priority</th></tr></thead><tbody>{parties.map((party) => <tr key={party.id}><td>{party.reference ? <code>{party.reference}</code> : null}<strong>{party.group}</strong></td><td>{party.needs}</td><td>{party.channel}</td><td>{party.priority}</td></tr>)}</tbody></table></div>
           <p className="qa-footnote">Identify only groups relevant to FCU&apos;s approved scope and context. Do not treat this example list as a final stakeholder analysis.</p>
         </article>
       ) : null}
@@ -294,7 +299,7 @@ export default function QualityAssuranceDemo() {
         <>
           <article className="qa-card">
             <QualityPanelHeading title="Educational and service process register" description="Connect the service catalogue to process ownership, inputs, outputs, measures, and interfaces." />
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Process / service</th><th>Owner (sample)</th><th>Input</th><th>Expected output</th><th>Performance measure</th><th>Provider model</th></tr></thead><tbody>{initialProcesses.map((process) => <tr key={process.id}><td><strong>{process.name}</strong></td><td>{process.owner}</td><td>{process.input}</td><td>{process.output}</td><td>{process.measure}</td><td>{process.provider}</td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Process / service</th><th>Owner (sample)</th><th>Input</th><th>Expected output</th><th>Performance measure</th><th>Provider model</th></tr></thead><tbody>{initialProcesses.map((process) => <tr key={process.id}><td><code>{process.reference}</code><strong>{process.name}</strong></td><td>{process.owner}</td><td>{process.input}</td><td>{process.output}</td><td>{process.measure}</td><td>{process.provider}</td></tr>)}</tbody></table></div>
           </article>
           <div className="qa-content-grid">
             <article className="qa-card"><QualityPanelHeading title="External provider controls" description="Evaluate externally provided products and services that affect educational or support service conformity." /><ul className="qa-check-list"><li>Define service requirements and acceptance criteria.</li><li>Assess provider capability and performance.</li><li>Monitor service-level issues and recurring failures.</li><li>Retain evaluation and follow-up evidence.</li></ul></article>
@@ -307,7 +312,7 @@ export default function QualityAssuranceDemo() {
       {activeTab === "objectives" ? (
         <article className="qa-card">
           <QualityPanelHeading title="Quality objectives and performance measures" description="Each objective needs a target, measure, owner, review frequency, result, and action when performance is off target." />
-          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Objective</th><th>Measure</th><th>Illustrative target</th><th>Illustrative actual</th><th>Owner</th><th>Demo status</th></tr></thead><tbody>{objectives.map((item) => <tr key={item.id}><td><strong>{item.objective}</strong></td><td>{item.measure}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.owner}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateObjective(item.id, event.target.value as ItemStatus)} aria-label={`Status for ${item.objective}`}><option>On track</option><option>Needs attention</option><option>In progress</option><option>Open</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
+          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Objective</th><th>Measure</th><th>Illustrative target</th><th>Illustrative actual</th><th>Owner</th><th>Demo status</th></tr></thead><tbody>{objectives.map((item) => <tr key={item.id}><td><code>{item.reference}</code><strong>{item.objective}</strong></td><td>{item.measure}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.owner}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateObjective(item.id, event.target.value as ItemStatus)} aria-label={`Status for ${item.objective}`}><option>On track</option><option>Needs attention</option><option>In progress</option><option>Open</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
           <p className="qa-footnote">All thresholds and actual values are invented for interface testing. FCU must approve measurable objectives, data sources, denominators, owners, review frequency, and reporting thresholds.</p>
         </article>
       ) : null}
@@ -316,7 +321,7 @@ export default function QualityAssuranceDemo() {
         <article className="qa-card">
           <QualityPanelHeading title="Risk and opportunity register" description="Capture causes, potential effects, existing controls, treatment, ownership, and periodic reassessment." trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => setShowRiskForm((value) => !value)}>+ Add sample risk</button>} />
           {showRiskForm ? <form className="qa-inline-form" onSubmit={addRisk}><label htmlFor="qa-risk-title">Risk / opportunity statement</label><input id="qa-risk-title" value={riskTitle} onChange={(event) => setRiskTitle(event.target.value)} maxLength={160} placeholder="Describe a sample risk or opportunity" required /><button type="submit" className="qa-button qa-button-primary">Add to demo</button></form> : null}
-          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Type</th><th>Risk / opportunity</th><th>Impact</th><th>Example treatment / control</th><th>Status</th></tr></thead><tbody>{risks.map((risk) => <tr key={risk.id}><td><QualityStatus value={risk.kind} /></td><td><strong>{risk.title}</strong></td><td>{risk.impact}</td><td>{risk.treatment}</td><td><select className="qa-select" value={risk.status} onChange={(event) => updateRisk(risk.id, event.target.value as ItemStatus)} aria-label={`Status for ${risk.title}`}><option>Open</option><option>Under review</option><option>In progress</option><option>On track</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
+          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Type</th><th>Risk / opportunity</th><th>Impact</th><th>Example treatment / control</th><th>Status</th></tr></thead><tbody>{risks.map((risk) => <tr key={risk.id}><td><QualityStatus value={risk.kind} /></td><td>{risk.reference ? <code>{risk.reference}</code> : null}<strong>{risk.title}</strong></td><td>{risk.impact}</td><td>{risk.treatment}</td><td><select className="qa-select" value={risk.status} onChange={(event) => updateRisk(risk.id, event.target.value as ItemStatus)} aria-label={`Status for ${risk.title}`}><option>Open</option><option>Under review</option><option>In progress</option><option>On track</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
           <p className="qa-footnote">Use the institution-approved risk evaluation method. A simple severity label is not a complete risk analysis or proof that a risk has been treated.</p>
         </article>
       ) : null}
@@ -364,7 +369,7 @@ export default function QualityAssuranceDemo() {
         <>
           <article className="qa-card">
             <QualityPanelHeading title="Management review workspace" description="A structured review of system suitability, adequacy, effectiveness, alignment, and improvement decisions." />
-            <div className="qa-review-header"><div><span>Sample review cycle</span><strong>First-quarter quality and EOMS review</strong><small>Illustrative meeting date: March 2027 · Status: Draft agenda</small></div><QualityStatus value="Draft" /></div>
+            <div className="qa-review-header"><div><span>Sample review cycle</span><strong>First-quarter quality and EOMS review</strong><small>Illustrative meeting date: March 2027 · Status: Draft agenda</small><small>Review reference: <code>DEMO-MR-01</code></small></div><QualityStatus value="Draft" /></div>
             <div className="qa-review-grid">
               {[
                 ["01","Previous review actions","Status and effectiveness of prior decisions"],

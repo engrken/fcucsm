@@ -2,10 +2,13 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 
+type RelationshipKind = "supports" | "demonstrates" | "arose-from" | "verifies" | "reviewed-at";
+
 type EvidenceLink = {
   targetId: string;
   type: string;
   label: string;
+  relationship: RelationshipKind;
 };
 
 type EvidenceRecord = {
@@ -20,24 +23,24 @@ type EvidenceRecord = {
 };
 
 const linkTargets: EvidenceLink[] = [
-  { targetId: "DEMO-RPT-2026-12", type: "Report / satisfaction trend", label: "December 2026 service feedback summary" },
-  { targetId: "DEMO-SVC-02", type: "Service", label: "Sample records request service" },
-  { targetId: "DEMO-PROC-01", type: "Process", label: "Feedback and complaints handling process" },
-  { targetId: "DEMO-OBJ-02", type: "Quality objective", label: "Timely handling of complaints and appeals" },
-  { targetId: "DEMO-RISK-03", type: "Risk / opportunity", label: "Low response rate may distort comparisons" },
-  { targetId: "IP-LEARNERS", type: "Interested party", label: "Learners / students" },
-  { targetId: "DEMO-C-001", type: "Complaint / appeal", label: "Sample delayed service response complaint" },
-  { targetId: "DEMO-AUD-01", type: "Internal audit", label: "Feedback and complaints handling audit" },
-  { targetId: "DEMO-NC-01", type: "Nonconformity / CAPA", label: "Incomplete complaint closure evidence finding" },
-  { targetId: "DEMO-MR-01", type: "Management review", label: "Sample management review decision" },
-  { targetId: "QMS-PRO-002", type: "Controlled document", label: "Complaints and appeals procedure" },
+  { targetId: "DEMO-RPT-2026-12", type: "Report / satisfaction trend", label: "December 2026 service feedback summary", relationship: "supports" },
+  { targetId: "DEMO-SVC-02", type: "Service", label: "Sample records request service", relationship: "supports" },
+  { targetId: "DEMO-PROC-01", type: "Process", label: "Feedback and complaints handling process", relationship: "supports" },
+  { targetId: "DEMO-OBJ-02", type: "Quality objective", label: "Timely handling of complaints and appeals", relationship: "supports" },
+  { targetId: "DEMO-RISK-03", type: "Risk / opportunity", label: "Low response rate may distort comparisons", relationship: "supports" },
+  { targetId: "IP-001", type: "Interested party", label: "Learners / students", relationship: "supports" },
+  { targetId: "DEMO-C-001", type: "Complaint / appeal", label: "Sample delayed service response complaint", relationship: "supports" },
+  { targetId: "DEMO-AUD-01", type: "Internal audit", label: "Feedback and complaints handling audit", relationship: "supports" },
+  { targetId: "DEMO-NC-01", type: "Nonconformity / CAPA", label: "Incomplete complaint closure evidence finding", relationship: "supports" },
+  { targetId: "DEMO-MR-01", type: "Management review", label: "Sample management review decision", relationship: "supports" },
+  { targetId: "QMS-PRO-002", type: "Controlled document", label: "Complaints and appeals procedure", relationship: "supports" },
 ];
 
 const initialEvidence: EvidenceRecord[] = [
   {
     id: "DEMO-EV-001",
     title: "Aggregated service feedback summary",
-    reference: "DEMO-RPT-2026-12",
+    reference: "DEMO-EV-REPORT-001",
     source: "Reports & analytics",
     period: "December 2026",
     classification: "Aggregated / non-identifying",
@@ -83,6 +86,14 @@ const initialEvidence: EvidenceRecord[] = [
   },
 ];
 
+const relationshipOptions: { value: RelationshipKind; label: string }[] = [
+  { value: "supports", label: "Supports" },
+  { value: "demonstrates", label: "Demonstrates" },
+  { value: "arose-from", label: "Arose from" },
+  { value: "verifies", label: "Verifies" },
+  { value: "reviewed-at", label: "Reviewed at" },
+];
+
 const sourceOptions = [
   "Reports & analytics",
   "Complaints & appeals",
@@ -109,6 +120,7 @@ export default function QualityEvidenceDemo() {
   const [search, setSearch] = useState("");
   const [selectedEvidenceId, setSelectedEvidenceId] = useState(initialEvidence[0].id);
   const [selectedTargetId, setSelectedTargetId] = useState(linkTargets[0].targetId);
+  const [selectedRelationship, setSelectedRelationship] = useState<RelationshipKind>("supports");
   const [notice, setNotice] = useState("");
 
   const filteredRecords = useMemo(() => {
@@ -164,7 +176,7 @@ export default function QualityEvidenceDemo() {
       if (record.id !== selectedEvidenceId || record.links.some((link) => link.targetId === target.targetId)) {
         return record;
       }
-      return { ...record, links: [...record.links, target] };
+      return { ...record, links: [...record.links, { ...target, relationship: selectedRelationship }] };
     }));
     setNotice("Relationship added if it was not already present. Changes remain in this browser session only.");
   }
@@ -207,6 +219,7 @@ export default function QualityEvidenceDemo() {
           <form className="qa-evidence-link-form" onSubmit={addRelationship}>
             <label><span>Evidence reference</span><select value={selectedEvidenceId} onChange={(event) => setSelectedEvidenceId(event.target.value)}>{records.map((record) => <option key={record.id} value={record.id}>{record.reference} · {record.title}</option>)}</select></label>
             <label><span>Related record</span><select value={selectedTargetId} onChange={(event) => setSelectedTargetId(event.target.value)}>{linkTargets.map((target) => <option key={target.targetId} value={target.targetId}>{target.type} · {target.label}</option>)}</select></label>
+            <label><span>Relationship type</span><select value={selectedRelationship} onChange={(event) => setSelectedRelationship(event.target.value as RelationshipKind)}>{relationshipOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
             <button className="qa-button qa-button-primary" type="submit" disabled={records.length === 0}>Link selected records</button>
           </form>
           <p className="qa-footnote">Duplicate links are ignored. Use stable record references, not personal names, student numbers, email addresses, or raw respondent comments.</p>
@@ -237,7 +250,7 @@ export default function QualityEvidenceDemo() {
                 <div className="qa-evidence-link-chips">
                   {record.links.map((link) => (
                     <span className="qa-evidence-link-chip" key={link.targetId}>
-                      <span><small>{link.type}</small>{link.label}</span>
+                      <span><small>{link.relationship} · {link.type}</small>{link.label}</span>
                       <button type="button" onClick={() => removeRelationship(record.id, link.targetId)} aria-label={"Remove link to " + link.label}>×</button>
                     </span>
                   ))}
@@ -249,7 +262,7 @@ export default function QualityEvidenceDemo() {
       </article>
 
       <article className="qa-card">
-        <div className="qa-panel-heading"><div><h2>Example end-to-end trace</h2><p>Traceability connects the originating concern to a verified improvement decision.</p></div></div>
+        <div className="qa-panel-heading"><div><h2>Example end-to-end trace</h2><p>Traceability illustrates how an originating concern can flow into an improvement review decision.</p></div></div>
         <div className="qa-evidence-chain">
           <span>Complaint <strong>DEMO-C-001</strong></span>
           <b>→</b><span>Process <strong>DEMO-PROC-01</strong></span>
@@ -257,7 +270,7 @@ export default function QualityEvidenceDemo() {
           <b>→</b><span>NC / CAPA <strong>DEMO-NC-01</strong></span>
           <b>→</b><span>Review <strong>DEMO-MR-01</strong></span>
         </div>
-        <p className="qa-footnote">This is an illustrative relationship path, not a completed or approved FCU case history. The production workflow must retain who created or changed each link, when it changed, and the approval or verification history.</p>
+        <p className="qa-footnote">This is an illustrative relationship path, not a completed or approved FCU case history. No closure or effectiveness verification is claimed. The production workflow must retain who created or changed each link, when it changed, and the approval or verification history.</p>
       </article>
 
       <article className="qa-card qa-privacy-card">
