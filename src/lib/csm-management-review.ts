@@ -3,10 +3,10 @@ import {
   calculateCsmScores,
   getCsmInstrument,
   type CsmQuestionScore,
-} from "./csm-model";
-import { CSM_MINIMUM_REPORT_GROUP_SIZE } from "./csm-privacy";
-import { csmDemoCoverageRows, csmDemoResponses } from "./csm-demo-data";
-import { CSM_DEMO_IMPROVEMENT_RECORDS } from "./csm-improvement-demo-data";
+} from "./csm-model.ts";
+import { CSM_MINIMUM_REPORT_GROUP_SIZE } from "./csm-privacy.ts";
+import { csmDemoCoverageRows, csmDemoResponses } from "./csm-demo-data.ts";
+import { CSM_DEMO_IMPROVEMENT_RECORDS } from "./csm-improvement-demo-data.ts";
 
 export interface ReviewObjective {
   reference: string;
