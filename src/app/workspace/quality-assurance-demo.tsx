@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import QualityEvidenceDemo from "./quality-evidence-demo";
+import ManagementReviewDemo from "./management-review-demo";
 
 type QualityTab =
   | "overview"
@@ -366,25 +367,13 @@ export default function QualityAssuranceDemo() {
       ) : null}
 
       {activeTab === "reviews" ? (
-        <>
-          <article className="qa-card">
-            <QualityPanelHeading title="Management review workspace" description="A structured review of system suitability, adequacy, effectiveness, alignment, and improvement decisions." />
-            <div className="qa-review-header"><div><span>Sample review cycle</span><strong>First-quarter quality and EOMS review</strong><small>Illustrative meeting date: March 2027 · Status: Draft agenda</small><small>Review reference: <code>DEMO-MR-01</code></small></div><QualityStatus value="Draft" /></div>
-            <div className="qa-review-grid">
-              {[
-                ["01","Previous review actions","Status and effectiveness of prior decisions"],
-                ["02","Changes and context","Internal / external changes and interested-party needs"],
-                ["03","Learner, beneficiary, and staff satisfaction","Trends, complaints, appeals, compliments, and feedback coverage"],
-                ["04","Quality objectives and process performance","KPI results, service performance, and educational outcomes"],
-                ["05","Audit and nonconformity","Audit conclusions, NCs, corrective actions, and recurring issues"],
-                ["06","Risks, opportunities, and resources","Treatment status, resource adequacy, competence, and support"],
-                ["07","Improvement opportunities","Priority improvements and system changes"],
-                ["08","Decisions and action owners","Actions, responsible roles, due dates, resources, and follow-up"],
-              ].map((item) => <div key={item[0]}><span>{item[0]}</span><div><strong>{item[1]}</strong><small>{item[2]}</small></div></div>)}
-            </div>
-          </article>
-          <article className="qa-card"><QualityPanelHeading title="Management review outputs" description="Retain decisions and assigned actions, not just attendance or a meeting date." /><div className="qa-scope-grid">{["Improvement decisions","Changes to the management system","Resource and competence needs","Service / process changes","Risk and opportunity actions","Owners and due dates","Evidence of follow-up","Approved minutes and records"].map((item) => <span key={item}>{item}</span>)}</div></article>
-        </>
+        <ManagementReviewDemo
+          objectives={objectives}
+          risks={risks}
+          cases={cases}
+          audits={initialAudits}
+          findings={findings}
+        />
       ) : null}
 
       {activeTab === "documents" ? (

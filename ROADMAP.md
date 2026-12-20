@@ -75,6 +75,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 ## Phase 3 — Analysis and action
 
+- [x] Add a browser-only Management Review & Evaluation Center summarizing synthetic CSM scores, service coverage, objectives, risks, complaints/appeals, audits, corrective actions, evidence readiness, and draft decisions; add print-to-PDF review records without server-side file storage.
 - [ ] Implement aggregate dashboards and documented scoring formulas.
 - [ ] Implement report exports and access logging.
 - [ ] Implement free-text moderation/access controls.

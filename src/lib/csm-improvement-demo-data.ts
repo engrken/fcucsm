@@ -1,0 +1,43 @@
+import type { CsmImprovementRecord } from "./csm-improvement";
+
+export const CSM_DEMO_IMPROVEMENT_RECORDS: readonly CsmImprovementRecord[] = [
+  {
+    id: 1,
+    service: "Request for Academic Records",
+    sqdCode: "SQD4",
+    finding: "Clients have difficulty locating the requirements before starting the request.",
+    rootCause: "The service page uses outdated labels and does not show the current checklist.",
+    action: "Rewrite the service page and publish a one-page requirements guide.",
+    owner: "Registrar’s Office",
+    dueDate: "2027-01-15",
+    status: "In progress",
+    effectiveness: "Not assessed",
+    evidenceReference: "",
+  },
+  {
+    id: 2,
+    service: "Assessment and Payment",
+    sqdCode: "SQD1",
+    finding: "Clients report longer-than-expected waiting time during peak enrollment.",
+    rootCause: "Transaction volume is concentrated in a single service counter.",
+    action: "Review queue assignment and pilot a separate assessment lane.",
+    owner: "Cashier’s Office",
+    dueDate: "2027-01-20",
+    status: "For verification",
+    effectiveness: "Not effective",
+    evidenceReference: "DEMO-EVD-02",
+  },
+  {
+    id: 3,
+    service: "Library Borrowing and Assistance",
+    sqdCode: "SQD3",
+    finding: "First-time users are unsure where to complete borrowing steps.",
+    rootCause: "Wayfinding signs do not match the current library service layout.",
+    action: "Install updated signs and validate the revised service route with users.",
+    owner: "Library",
+    dueDate: "2027-01-10",
+    status: "Closed",
+    effectiveness: "Effective",
+    evidenceReference: "DEMO-EVD-03",
+  },
+];
