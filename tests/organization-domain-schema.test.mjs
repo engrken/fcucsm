@@ -23,7 +23,7 @@ test("enforces canonical DNS hostnames, supported domain kinds, and explicit lif
   assert.ok(migration.includes("platform_controlled"));
   assert.ok(migration.includes("domain_kind = 'custom_domain' AND verification_method = 'dns_txt'"));
   assert.ok(migration.includes("domain_kind = 'platform_subdomain' AND verification_method = 'platform_controlled'"));
-  assert.ok(migration.split("\n").some((line) => line.includes("hostname !~") && line.includes("[0-9]+$")));
+  assert.ok(migration.includes("split_part(hostname, '.', array_length(string_to_array(hostname, '.'), 1)) !~ '^[0-9]'"));
   assert.match(migration, /platform_subdomain/);
   assert.match(migration, /custom_domain/);
   for (const status of ["pending_verification", "verified", "active", "suspended", "revoked"]) {

@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS organization_domain (
       hostname = lower(hostname)
       AND length(hostname) BETWEEN 3 AND 253
       AND hostname ~ '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$'
-      AND hostname !~ '^([0-9]{1,3}\.){3}[0-9]{1,3}
+      AND split_part(hostname, '.', array_length(string_to_array(hostname, '.'), 1)) !~ '^[0-9]'
     ),
 
   CONSTRAINT organization_domain_verification_method_check
@@ -132,7 +132,6 @@ VALUES (
 )
 ON CONFLICT (version) DO NOTHING;
 
-      AND hostname !~ '\.[0-9]+
     ),
 
   CONSTRAINT organization_domain_challenge_hash_check
