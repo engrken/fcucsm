@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { canAccessCapability } from "../src/server/access-control/policy.ts";
+import { RESPONDENT_ACCESS_MODEL, STAFF_ROLE_DEFINITIONS } from "../src/server/access-control/roles.ts";
 
 const now = new Date("2026-12-20T12:00:00.000Z");
 const institutionTarget = { type: "institution", institutionId: "inst-1" };
@@ -181,4 +182,19 @@ test("fails closed when a scoped target or grant has a blank identifier", () => 
   const blankGrant = grant({ scope: { type: "institution", institutionId: " " } });
   assert.equal(canAccessCapability([grant()], "services:manage", blankTarget, now), false);
   assert.equal(canAccessCapability([blankGrant], "services:manage", institutionTarget, now), false);
+});
+
+
+test("staff role defaults use measurement-period capability names", () => {
+  const csmAdmin = STAFF_ROLE_DEFINITIONS.find((role) => role.code === "CSM_ADMIN");
+  const unitCoordinator = STAFF_ROLE_DEFINITIONS.find((role) => role.code === "UNIT_COORDINATOR");
+  assert.ok(csmAdmin?.capabilities.includes("measurement-periods:manage"));
+  assert.ok(unitCoordinator?.capabilities.includes("measurement-periods:operate"));
+  assert.equal(csmAdmin?.capabilities.some((capability) => capability.startsWith("campaigns:")), false);
+});
+
+test("respondent access is designed around post-transaction links without a staff account", () => {
+  assert.equal(RESPONDENT_ACCESS_MODEL.accountRequired, false);
+  assert.equal(RESPONDENT_ACCESS_MODEL.identityStoredWithAnswers, false);
+  assert.equal(RESPONDENT_ACCESS_MODEL.accessPath, "post-transaction-link");
 });

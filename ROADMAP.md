@@ -23,7 +23,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Replace institution-specific product branding and sample references with the generic CSM Portal identity; normalize the seeded tenant to Demo Organization.
 - [x] Specify the production Quality Evidence data model, tenant/FK integrity, typed relationships, private file-version metadata, access controls, and retention gates in the Quality Evidence Data Design document.
 - [x] Add a guided, browser-local organization setup preview for profile, governance ownership, organizational units, service definitions, standards applicability, and readiness validation.
-- [x] Replace the overview with an advanced interactive dashboard featuring reconciled synthetic KPIs, date/service filters, response trends, rating distribution, service comparisons, action follow-up, and quality traceability.
+- [x] Replace the overview with an advanced interactive dashboard featuring reconciled synthetic KPIs, date/service filters, response trends, SQD0 and SQD1–SQD8 scoring, service comparisons, action follow-up, and quality traceability.
 - [x] Specify tenant lifecycle, exact-hostname resolution, domain verification, provisioning, suspension/offboarding, and tenant isolation gates; add a fail-closed hostname resolver helper with unit tests.
 - [x] Add pure organization and domain lifecycle transition guards for approval, provisioning, activation, suspension, reactivation, rejection, retry, and retention-controlled archival; keep them disconnected from live routes.
 - [x] Add a branded server-created organization scope and require it at the public service repository boundary; keep the provider restricted to the configured demo tenant until verified domain routing is approved.
@@ -48,8 +48,10 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
-- [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
-- [x] Expand the questionnaire demonstration with typed question controls, required/optional settings, reordering, validation, simulated review/approval, and immutable browser-local published-version snapshots.
+- [x] Provide public, non-persistent interface demonstrations for service, CSM questionnaire, measurement-period administration, feedback, reporting, improvement, settings, and respondent flows.
+- [x] Add ARTA Harmonized CSM and Institutional CSM — Education profiles, on-site/online wording, Citizen’s Charter or institutional service-information context items, SQD0–SQD8, simulated review/approval, and browser-local version snapshots.
+- [x] Add SQD0-separate and SQD1–SQD8 pooled positive-response scoring, with N/A exclusion and multiple-mark/unanswered tracking.
+- [x] Expand improvement tracking to connect SQD findings, root cause, planned actions, responsible owners, target dates, and evidence-gated effectiveness verification.
 - [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
 - [x] Require explicit server-created tenant scope for public service-catalogue reads; keep the current scope provider single-tenant and configuration-bound.
 - [x] Add the versioned migration source for organization-domain reservations, globally unique non-revoked hostnames, tenant-safe organization linkage, and custom-domain DNS TXT and platform-subdomain verification state; keep the migration unapplied pending approved isolated validation.
@@ -57,9 +59,9 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Connect trusted request-host middleware to exact active/verified domain lookup and the parent-organization lifecycle guard; never fall back to the demo tenant.
 - [ ] Implement operator-controlled domain reservation, verification, activation, suspension, and revocation handlers after identity, privacy, and operations approvals; do not expose public self-registration.
 - [ ] Implement approved protected organization profile, unit, and service create/update/archive operations after authentication and tenant-onboarding approvals are enabled.
-- [ ] Implement production questionnaire builder, versioning, and approval after content and governance requirements are approved.
-- [ ] Implement production campaign lifecycle and distribution methods.
-- [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.
+- [ ] Implement production CSM questionnaire governance with approved profile applicability, localized wording, supplementary items, immutable versions, and role-based review.
+- [ ] Implement production measurement-period administration, office/service coverage, and transaction-source reconciliation.
+- [ ] Implement production respondent capture, one-time token consumption, multiple-mark rejection, and duplicate/replay protection.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
 - [ ] Implement the approved organization-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
 - [ ] Validate the standards crosswalk against organization-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
@@ -111,7 +113,7 @@ Use `main` as the production branch. Bundle verified changes into one production
 
 ## Generic product identity
 
-- The product identity is **CSM Portal — Client Satisfaction & Quality Management**. No specific university, company, agency, or customer is named in the user-facing application.
+- The product identity is **CSM Portal — Client Satisfaction Measurement** No specific university, company, agency, or customer is named in the user-facing application.
 - The initial tenant row is a neutral **Demo Organization** placeholder. A production customer must replace its name, code, timezone, organizational units, service catalogue, standards applicability, and privacy/records policies through a protected onboarding workflow.
 - The repository slug, Vercel project slug, and current deployment hostname remain existing technical identifiers; they are not displayed as the product brand.
 - ISO 21001 remains an optional education-organization framework in the quality module. It must not imply that every tenant is an education provider or that any tenant is certified.

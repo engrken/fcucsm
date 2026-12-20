@@ -34,11 +34,11 @@ export const STAFF_ROLE_DEFINITIONS = [
     code: "CSM_ADMIN",
     label: "CSM Administrator",
     description:
-      "Primary CSM operations role: questionnaire governance, campaign administration, reporting release, and improvement oversight.",
+      "Primary CSM operations role: questionnaire governance, measurement-period administration, reporting release, and improvement oversight.",
     defaultScope: "institution",
         capabilities: [
       "questionnaires:manage",
-      "campaigns:manage",
+      "measurement-periods:manage",
       "reports:publish",
       "improvements:manage",
     ],
@@ -47,9 +47,9 @@ export const STAFF_ROLE_DEFINITIONS = [
     code: "UNIT_COORDINATOR",
     label: "Unit / Service Coordinator",
     description:
-      "Manages services and campaign operations only within assigned organizational units or services.",
+      "Manages services and post-transaction CSM operations only within assigned organizational units or services.",
     defaultScope: "unit",
-    capabilities: ["services:manage", "campaigns:operate", "reports:read:unit"],
+    capabilities: ["services:manage", "measurement-periods:operate", "reports:read:unit"],
   },
   {
     code: "ANALYST",
@@ -75,5 +75,5 @@ export type StaffRoleCode = (typeof STAFF_ROLE_DEFINITIONS)[number]["code"];
 export const RESPONDENT_ACCESS_MODEL = {
   accountRequired: false,
   identityStoredWithAnswers: false,
-  accessPath: "campaign-link",
+  accessPath: "post-transaction-link",
 } as const;

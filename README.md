@@ -1,17 +1,21 @@
-# Client Satisfaction & Quality Management Portal
+# Client Satisfaction Measurement Portal
 
-**CSM Portal** is a configurable client satisfaction and quality management platform for organizations.
+**CSM Portal** is an institutional Client Satisfaction Measurement system for organizations.
 
-It supports configurable service catalogues, versioned satisfaction questionnaires, feedback campaigns, aggregate reporting, and documented improvement actions.
+It supports service catalogues, controlled CSM questionnaire profiles, post-transaction feedback collection, aggregate CSM reporting, and documented service-improvement actions.
 
 > **Public demonstration status:** visitors can explore the sample workspace and respondent survey preview without signing in. Demonstration records are synthetic, browser-local, and not saved. The staff sign-in page is a prepared interface only; it does not accept credentials. Do not use the demo for real organizational operations or respondent data collection.
+
+## Philippine CSM measurement design
+
+See [docs/CSM-MEASUREMENT-MODEL.md](docs/CSM-MEASUREMENT-MODEL.md) for questionnaire profiles, scoring rules, post-service collection, privacy controls, and production gates.
 
 ## Current public demonstration
 
 - Landing page: `/`
 - Public workspace: `/workspace`
-- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, Quality & ISO, and guided Organization Setup
-- Questionnaire builder demo: configure rating, single-choice, and text questions; mark required items; reorder and validate the instrument; simulate review/approval; and inspect immutable published-version snapshots. These controls remain browser-local and do not activate live collection.
+- Sample modules: services, CSM questionnaires, measurement-period administration, feedback responses, SQD reporting, improvement actions, Quality & ISO, and guided Organization Setup
+- CSM questionnaire demo: select the ARTA Harmonized CSM reference or Institutional CSM — Education profile, review on-site/online wording, inspect context questions and SQD0–SQD8, simulate review/approval, and inspect browser-local full-wording version snapshots.
 - Respondent preview: `/survey/demo`
 - Staff sign-in preview: `/login`
 - Public service directory: `/services`
@@ -36,7 +40,7 @@ The public demo is not an authorization boundary for live institutional workflow
 
 - Launch as a generic organization-scoped product that can be configured for an institution, agency, company, or service provider.
 - Keep institution and organizational-unit boundaries explicit in the domain model so expansion does not require a redesign.
-- Support configurable questionnaires, versions, survey campaigns, service-level reporting, and improvement tracking.
+- Support approved questionnaire profiles, version governance, measurement periods, post-transaction feedback collection, service-level reporting, and improvement tracking with an effectiveness and evidence gate before closure.
 - Keep survey respondent identity separate from survey answers by default.
 - Preserve raw responses and the questionnaire version used when a response was submitted.
 - Do not assume that any sector-specific or government questionnaire applies by default. Add a template only after the organization confirms applicability and approves the instrument.
@@ -92,7 +96,7 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - CSM Administration is a generic placeholder unit. Each organization must configure its own organizational structure and staff membership.
 - Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
 - Respondents do not need staff accounts; survey response identity remains separate from answers by default.
-- The overview dashboard provides interactive reporting-period and service filters, six synthetic KPI measures, response-volume trends, rating distribution, service comparisons, action follow-up, and quality traceability. Its aggregates are reconciled to the demo campaign totals and must not be treated as real performance.
+- The overview dashboard provides interactive reporting-period and service filters, six synthetic KPI measures, response-volume trends, SQD0 and SQD1–SQD8 scoring, service comparisons, action follow-up, and quality traceability. Its aggregates use synthetic data and must not be treated as actual institutional performance.
 - The Organization Setup wizard is a browser-local configuration preview; no organization provisioning, domain activation, staff invitation, or database mutation is performed.
 - Tenant lifecycle and exact-hostname resolution rules are documented in docs/TENANT-LIFECYCLE-DESIGN.md. Pure hostname resolution and organization/domain lifecycle policy helpers are unit-tested, but none is connected to request routing, provisioning APIs, or database writes. The public service catalogue now receives a branded, server-loaded active organization scope; the current provider resolves only the configured DEMO tenant and is not a multi-tenant host resolver.
 - Public demo includes a Quality & ISO module: standards-edition register, illustrative clause-family crosswalk, interested-party register, process/provider oversight, measurable objectives, risks/opportunities, complaints and appeals, internal audits, nonconformity/CAPA, management review, and controlled-document examples.

@@ -11,7 +11,7 @@ export default function LoginPage() {
       <header className="content-topbar">
         <Link className="brand" href="/" aria-label="CSM Portal home">
           <span className="brand-mark">C</span>
-          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span>
+          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MEASUREMENT</small></span>
         </Link>
         <Link className="text-link" href="/workspace">Explore demo</Link>
       </header>
@@ -23,7 +23,7 @@ export default function LoginPage() {
           <p>Once institutional approval is completed, authorized personnel will use this page to access the CSM administration workspace.</p>
           <div className="auth-benefits">
             <div><span>01</span><p>Centralized service and questionnaire management</p></div>
-            <div><span>02</span><p>Campaign monitoring and client feedback insights</p></div>
+            <div><span>02</span><p>Measurement-period oversight and service feedback insights</p></div>
             <div><span>03</span><p>Role-based access for assigned offices and units</p></div>
           </div>
         </section>
@@ -47,7 +47,7 @@ export default function LoginPage() {
           <Link className="auth-demo-link" href="/workspace">Continue exploring the public demo <span aria-hidden="true">→</span></Link>
         </section>
       </div>
-      <footer className="footer"><span>CSM Portal · Client Satisfaction & Quality Management</span><span>Authentication pending approval.</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span>Authentication pending approval.</span></footer>
     </main>
   );
 }

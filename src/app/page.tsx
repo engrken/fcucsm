@@ -2,8 +2,8 @@ import Link from "next/link";
 
 const modules = [
   { number: "01", title: "Service catalogue", description: "Explore sample services and see how units can organize their service directory.", href: "/workspace/services" },
-  { number: "02", title: "Questionnaire builder", description: "Edit a sample satisfaction instrument and preview its rating questions.", href: "/workspace/questionnaires" },
-  { number: "03", title: "Campaign management", description: "Explore campaign setup, distribution status, and survey progress.", href: "/workspace/campaigns" },
+  { number: "02", title: "CSM questionnaire", description: "Review the harmonized or education-institution CSM profile and its SQD statements.", href: "/workspace/questionnaires" },
+  { number: "03", title: "CSM administration", description: "Monitor measurement periods, completed service transactions, and feedback coverage.", href: "/workspace/administration" },
   { number: "04", title: "Feedback and reports", description: "Review synthetic responses, sample analytics, and service-improvement actions.", href: "/workspace/responses" },
 ] as const;
 
@@ -13,7 +13,7 @@ export default function Home() {
       <header className="topbar">
         <Link className="brand" href="/" aria-label="CSM Portal home">
           <span className="brand-mark">C</span>
-          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MANAGEMENT</small></span>
+          <span className="brand-copy"><strong>CSM Portal</strong><small>CLIENT SATISFACTION MEASUREMENT</small></span>
         </Link>
         <nav className="topbar-actions" aria-label="Main navigation">
           <Link href="/workspace">Explore system</Link>
@@ -31,10 +31,9 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">LISTEN · MEASURE · IMPROVE</p>
-          <h1 id="hero-title">Client Satisfaction Measurement</h1>
+          <h1 id="hero-title">Client Satisfaction Measurement System</h1>
           <p className="hero-description">
-            A configurable platform for understanding client experiences across organizational
-            services and turning feedback into measurable service improvements.
+            An institutional system for measuring satisfaction after completed services, reporting by office and service, and tracking service improvements.
           </p>
           <div className="hero-meta"><span className="status-dot" /><span>System preview is open for evaluation</span></div>
           <div className="hero-actions">
@@ -65,10 +64,10 @@ export default function Home() {
         </div>
       </section>
       <section className="home-bottom-cta">
-        <div><p className="eyebrow">RESPONDENT EXPERIENCE</p><h2>Preview a sample satisfaction survey</h2><p>Try the mobile-friendly feedback journey without sending a real response.</p></div>
+        <div><p className="eyebrow">RESPONDENT EXPERIENCE</p><h2>Preview the CSM feedback form</h2><p>Try a post-transaction CSM form without sending a real response.</p></div>
         <Link className="primary-action" href="/survey/demo">Open survey preview <span aria-hidden="true">→</span></Link>
       </section>
-      <footer className="footer"><span>CSM Portal · Client Satisfaction & Quality Management</span><span>Public demonstration · v0.2.0-demo</span></footer>
+      <footer className="footer"><span>CSM Portal · Client Satisfaction Measurement</span><span>Public demonstration · v0.3.0-demo</span></footer>
     </main>
   );
 }

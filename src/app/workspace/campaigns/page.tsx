@@ -1,7 +1,5 @@
-import DemoWorkspace from "../workspace-demo";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Campaigns Demo | CSM Portal" };
-
-export default function WorkspaceCampaignsPage() {
-  return <DemoWorkspace section="campaigns" />;
+export default function LegacyCampaignsPage() {
+  redirect("/workspace/administration");
 }

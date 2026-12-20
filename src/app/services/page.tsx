@@ -28,7 +28,7 @@ export default async function ServicesPage() {
           <span className="brand-mark">C</span>
           <span className="brand-copy">
             <strong>CSM Portal</strong>
-            <small>CLIENT SATISFACTION MANAGEMENT</small>
+            <small>CLIENT SATISFACTION MEASUREMENT</small>
           </span>
         </Link>
         <Link className="text-link" href="/">Home</Link>
@@ -71,7 +71,7 @@ export default async function ServicesPage() {
       )}
 
       <footer className="footer">
-        <span>CSM Portal · Client Satisfaction & Quality Management</span>
+        <span>CSM Portal · Client Satisfaction Measurement</span>
         <span>Only approved public service information is displayed.</span>
       </footer>
     </main>

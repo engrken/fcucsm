@@ -4,7 +4,7 @@ import { STAFF_ROLE_DEFINITIONS } from "@/server/access-control/roles";
 
 export const metadata = {
   title: "Staff Workspace | CSM Portal",
-  description: "Staff access and role overview for the Client Satisfaction Management Portal.",
+  description: "Staff access and role overview for the Client Satisfaction Measurement Portal.",
 };
 
 export default function StaffWorkspacePage() {
@@ -15,7 +15,7 @@ export default function StaffWorkspacePage() {
           <span className="brand-mark">C</span>
           <span className="brand-copy">
             <strong>CSM Portal</strong>
-            <small>CLIENT SATISFACTION MANAGEMENT</small>
+            <small>CLIENT SATISFACTION MEASUREMENT</small>
           </span>
         </Link>
         <Link className="text-link" href="/">Home</Link>
@@ -65,11 +65,11 @@ export default function StaffWorkspacePage() {
 
       <p className="respondent-note">
         Respondents do not need staff accounts. Their survey access will use an approved
-        campaign link and will keep respondent identity separate from answers by default.
+        service-specific QR code or post-transaction link and will keep respondent identity separate from answers by default.
       </p>
 
       <footer className="footer">
-        <span>CSM Portal · Client Satisfaction & Quality Management</span>
+        <span>CSM Portal · Client Satisfaction Measurement</span>
         <span>Staff access is not active.</span>
       </footer>
     </main>
