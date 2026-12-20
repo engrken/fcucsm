@@ -1,4 +1,4 @@
-import DemoWorkspace from "./workspace-demo";
+import DemoWorkspace from "../workspace-demo";
 
 export const metadata = {
   title: "System Demonstration | FCUCSM",
