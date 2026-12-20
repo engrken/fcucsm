@@ -5,7 +5,7 @@ import {
   calculateCsmResponseRate,
   calculateCsmScores,
   getCsmInstrument,
-  type CsmSqdId,
+  interpretCsmPercentage,
 } from "@/lib/csm-model";
 import { shouldSuppressCsmReport, CSM_MINIMUM_REPORT_GROUP_SIZE } from "@/lib/csm-privacy";
 import {
@@ -25,6 +25,15 @@ const services = uniqueSorted(csmDemoCoverageRows.map((row) => row.service));
 function channelLabel(channel: string) {
   return channel === "online" ? "Online / digital" : "On-site / face-to-face";
 }
+
+function protectedCount(value: number): string {
+  return value < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Withheld" : value.toLocaleString();
+}
+
+function filterDescription(value: string, allLabel: string): string {
+  return value === ALL_CSM_DEMO_FILTER ? allLabel : value;
+}
+
 
 type CsmReportAnswerState = 1 | 2 | 3 | 4 | 5 | "NA" | "INVALID" | "UNANSWERED";
 type CsmReportQuestion = ReturnType<typeof getCsmInstrument>["questions"][number];
@@ -119,6 +128,13 @@ export default function CsmReportDemo() {
     .sort((a, b) => (b.percentage ?? -1) - (a.percentage ?? -1));
   const strongestDimension = reportableDimensions[0] ?? null;
   const lowestDimension = reportableDimensions.at(-1) ?? null;
+  const reportScope = [
+    ["Period", filterDescription(filters.period, "All available periods")],
+    ["Office", filterDescription(filters.office, "All offices")],
+    ["Service", filterDescription(filters.service, "All services")],
+    ["Client population", filterDescription(filters.population, "All populations")],
+    ["Collection channel", filterDescription(filters.channel, "All channels")],
+  ] as const;
 
   function updateFilter(key: keyof CsmDemoFilters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -132,7 +148,13 @@ export default function CsmReportDemo() {
       </div>
 
       <article className="demo-panel csm-report-filter-panel">
-        <div className="demo-panel-heading"><div><h2>Report scope</h2><p>Filter the same synthetic records used by the feedback register and administration preview.</p></div><button className="demo-button" type="button" onClick={() => setFilters({ ...DEFAULT_CSM_DEMO_FILTERS })}>Reset filters</button></div>
+        <div className="demo-panel-heading">
+          <div><h2>Report scope</h2><p>Filter the same synthetic records used by the feedback register and administration preview.</p></div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <button className="demo-button" type="button" onClick={() => setFilters({ ...DEFAULT_CSM_DEMO_FILTERS })}>Reset filters</button>
+            <button className="demo-button demo-button-primary" type="button" onClick={() => window.print()} disabled={suppressed || responses.length === 0}>Print / Save as PDF</button>
+          </div>
+        </div>
         <div className="csm-report-filters">
           <label><span>Measurement period</span><select value={filters.period} onChange={(event) => updateFilter("period", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All periods</option>{periods.map((period) => <option key={period}>{period}</option>)}</select></label>
           <label><span>Responsible office</span><select value={filters.office} onChange={(event) => updateFilter("office", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All offices</option>{offices.map((office) => <option key={office}>{office}</option>)}</select></label>
@@ -164,13 +186,13 @@ export default function CsmReportDemo() {
           <div className="demo-panel-heading"><div><h2>SQD0 · Overall satisfaction</h2><p>Reported independently</p></div></div>
           <strong>{scores.sqd0.percentage === null ? "—" : scores.sqd0.percentage.toFixed(1) + "%"}</strong>
           <span>{scores.sqd0.interpretation ?? "No valid score"}</span>
-          <small>{scores.sqd0.positive} positive · {scores.sqd0.valid} valid · {scores.sqd0.notApplicable} N/A · {scores.sqd0.invalid} invalid</small>
+          <small>{protectedCount(scores.sqd0.positive)} positive · {protectedCount(scores.sqd0.valid)} valid · {protectedCount(scores.sqd0.notApplicable)} N/A · {protectedCount(scores.sqd0.invalid)} invalid</small>
         </article>
         <article className="demo-panel csm-report-highlight">
           <div className="demo-panel-heading"><div><h2>SQD1–SQD8 · Combined</h2><p>Pooled positive responses ÷ valid answers</p></div></div>
           <strong>{scores.overallPercentage === null ? "—" : scores.overallPercentage.toFixed(1) + "%"}</strong>
           <span>{scores.overallInterpretation ?? "No valid score"}</span>
-          <small>{scores.overallPositive} positive · {scores.overallValid} valid · {scores.overallNotApplicable} N/A · {scores.overallInvalid} invalid · {scores.overallUnanswered} unanswered</small>
+          <small>{protectedCount(scores.overallPositive)} positive · {protectedCount(scores.overallValid)} valid · {protectedCount(scores.overallNotApplicable)} N/A · {protectedCount(scores.overallInvalid)} invalid · {protectedCount(scores.overallUnanswered)} unanswered</small>
         </article>
       </div>
 
@@ -229,8 +251,8 @@ export default function CsmReportDemo() {
           {itemAnalysis.map((item) => {
             const reportable = item.valid >= CSM_MINIMUM_REPORT_GROUP_SIZE && item.percentage !== null;
             const excluded = item.notApplicable + item.invalid + item.unanswered;
-            const excludedLabel = excluded > 0 && excluded < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Withheld (<" + CSM_MINIMUM_REPORT_GROUP_SIZE + ")" : excluded.toLocaleString();
-            const positiveLabel = item.positive > 0 && item.positive < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Positive count withheld" : item.positive + "/" + item.valid + " positive";
+            const excludedLabel = excluded < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Withheld" : excluded.toLocaleString();
+            const positiveLabel = item.positive < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Positive count withheld" : item.positive + "/" + item.valid + " positive";
             return (
               <section key={item.question.id} style={{ minWidth: 0, display: "grid", gap: 8, padding: 12, border: "1px solid #e8edf2", borderRadius: 8, background: "#fff" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
@@ -272,9 +294,163 @@ export default function CsmReportDemo() {
           <li>N/A is excluded. Multiple marks are invalid. Unanswered items are reported separately.</li>
           <li>Response rates use the matching channel-level completed-transaction denominator and actual response records.</li>
           <li>Results for groups below {CSM_MINIMUM_REPORT_GROUP_SIZE} responses are suppressed by this demonstration privacy safeguard. The threshold is configurable and requires institutional approval before live use.</li>
-          <li>ARTA MC 2023-05 reference bands: Poor below 60%; Fair 60–79.9%; Satisfactory 80–94.9%; Outstanding 95–100%.</li>
+          <li>The demonstration scoring engine currently uses these interpretation bands: Poor below 60%; Fair 60–79.9%; Satisfactory 80–94.9%; Outstanding 95–100%. Confirm the adopting organization’s approved interpretation policy before operational reporting.</li>
         </ul>
       </article>
+
+      {!suppressed ? (
+        <article className="csm-report-print-only" aria-hidden="true">
+          <header className="csm-print-header">
+            <p className="csm-print-brand">CSM PORTAL · CLIENT SATISFACTION MEASUREMENT</p>
+            <h1>CSM Evaluation Report</h1>
+            <p className="csm-print-subtitle">Executive evaluation and service quality results</p>
+            <div className="csm-print-status">SYNTHETIC DEMONSTRATION REPORT · NOT FOR OFFICIAL OR OPERATIONAL USE</div>
+          </header>
+
+          <section className="csm-print-section">
+            <h2>1. Report profile and scope</h2>
+            <div className="csm-print-meta-grid">
+              <div><span>Organization</span><strong>Demo Organization</strong></div>
+              <div><span>Measurement period</span><strong>{filterDescription(filters.period, "All available periods")}</strong></div>
+              <div><span>Report type</span><strong>Client satisfaction evaluation</strong></div>
+              <div><span>Instrument</span><strong>Institutional CSM — Education</strong></div>
+            </div>
+            <table className="csm-print-scope-table">
+              <tbody>{reportScope.map(([label, value]) => <tr key={label}><th>{label}</th><td>{value}</td></tr>)}</tbody>
+            </table>
+          </section>
+
+          <section className="csm-print-section">
+            <h2>2. Executive summary</h2>
+            <p>
+              This evaluation summarizes {responses.length.toLocaleString()} synthetic feedback records for the selected reporting scope. The matching coverage register contains {totals.transactions.toLocaleString()} completed transactions.
+              {responseRate === null ? " A response rate is not available because the filtered coverage denominator is zero or inconsistent." : ` The calculated feedback response rate is ${responseRate.toFixed(1)}%.`}
+              {scores.overallPercentage === null ? " A combined SQD1–SQD8 score is not available for this scope." : ` The pooled SQD1–SQD8 positive-response result is ${scores.overallPercentage.toFixed(1)}% (${scores.overallInterpretation ?? "unclassified"} under the current demonstration bands).`}
+            </p>
+            <div className="csm-print-kpis">
+              <div><span>Completed transactions</span><strong>{totals.transactions.toLocaleString()}</strong></div>
+              <div><span>Feedback responses</span><strong>{responses.length.toLocaleString()}</strong></div>
+              <div><span>Response rate</span><strong>{responseRate === null ? "—" : responseRate.toFixed(1) + "%"}</strong></div>
+              <div><span>Combined SQD1–SQD8</span><strong>{scores.overallPercentage === null ? "—" : scores.overallPercentage.toFixed(1) + "%"}</strong></div>
+            </div>
+          </section>
+
+          <section className="csm-print-section">
+            <h2>3. Overall satisfaction and service quality dimensions</h2>
+            <table className="csm-print-table">
+              <thead><tr><th>Code</th><th>Dimension</th><th>Positive response rate</th><th>Valid answers</th><th>Interpretation</th></tr></thead>
+              <tbody>
+                {itemAnalysis.map((item) => {
+                  const reportable = item.valid >= CSM_MINIMUM_REPORT_GROUP_SIZE && item.percentage !== null;
+                  return (
+                    <tr key={item.question.id}>
+                      <td>{item.question.code}</td>
+                      <td>{item.question.dimension}</td>
+                      <td>{reportable ? item.percentage?.toFixed(1) + "%" : "Withheld"}</td>
+                      <td>{reportable ? item.valid.toLocaleString() : "Withheld"}</td>
+                      <td>{reportable ? interpretCsmPercentage(item.percentage) ?? "—" : "Below privacy threshold"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="csm-print-note">SQD0 is reported separately. SQD1–SQD8 are calculated individually; the combined result pools positive answers and valid answers across those eight dimensions. Per-item results are withheld when fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} valid answers are available.</p>
+          </section>
+
+          <section className="csm-print-section">
+            <h2>4. Service coverage and response participation</h2>
+            {coverageBreakdownAvailable ? (
+              <table className="csm-print-table">
+                <thead><tr><th>Responsible office</th><th>Service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Rate</th></tr></thead>
+                <tbody>{coverage.map((row) => {
+                  const count = responses.filter((response) =>
+                    response.period === row.period &&
+                    response.office === row.office &&
+                    response.service === row.service &&
+                    response.population === row.population &&
+                    response.channel === row.channel,
+                  ).length;
+                  const rate = calculateCsmResponseRate(row.transactions, count);
+                  return <tr key={row.id}>
+                    <td>{row.office}</td><td>{row.service}</td><td>{row.population}</td>
+                    <td>{channelLabel(row.channel)}</td><td>{row.transactions}</td><td>{count}</td>
+                    <td>{rate === null ? "—" : rate.toFixed(1) + "%"}</td>
+                  </tr>;
+                })}</tbody>
+              </table>
+            ) : (
+              <p>Service-level figures are withheld because at least one displayed subgroup has fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} responses. The full breakdown is omitted to reduce direct and complementary disclosure.</p>
+            )}
+          </section>
+
+          <section className="csm-print-section">
+            <h2>5. Evaluation findings and management considerations</h2>
+            {strongestDimension && lowestDimension ? (
+              <ul>
+                <li>The strongest reportable dimension in this filtered sample is {strongestDimension.question.code} — {strongestDimension.question.dimension} ({strongestDimension.percentage?.toFixed(1)}% positive).</li>
+                <li>The lowest reportable dimension in this filtered sample is {lowestDimension.question.code} — {lowestDimension.question.dimension} ({lowestDimension.percentage?.toFixed(1)}% positive).</li>
+                <li>Management should review the underlying service process, client-facing instructions, and available evidence before determining the cause of any lower-rated dimension.</li>
+              </ul>
+            ) : (
+              <p>There are not enough reportable item-level results in the selected scope to identify relative strengths or improvement priorities. Broaden the reporting period or collect more responses before drawing dimension-level conclusions.</p>
+            )}
+            <p>These are descriptive results from synthetic records. They do not establish causation, staff performance, regulatory compliance, or service effectiveness outside the selected demonstration dataset.</p>
+          </section>
+
+          <section className="csm-print-section">
+            <h2>6. Methodology, limitations, and privacy</h2>
+            <ul>
+              <li>Positive responses are Agree (4) and Strongly Agree (5); each dimension percentage uses its valid numeric responses as the denominator.</li>
+              <li>N/A is excluded from valid answers. Multiple marks are invalid. Unanswered answers are tracked separately.</li>
+              <li>The response rate is actual filtered response records divided by the matching completed-transaction denominator. Coverage totals must be reconciled before operational use.</li>
+              <li>Small groups below {CSM_MINIMUM_REPORT_GROUP_SIZE} responses are suppressed. This is a configurable demonstration safeguard, not a legal threshold; the adopting organization must approve its disclosure-control policy.</li>
+              <li>Current interpretation bands are Poor below 60%, Fair 60–79.9%, Satisfactory 80–94.9%, and Outstanding 95–100%. Confirm the governing instrument and approved policy before use.</li>
+              <li>This portal currently uses synthetic, non-persistent sample data. It is not connected to live response collection or institutional records.</li>
+            </ul>
+          </section>
+
+          <section className="csm-print-section">
+            <h2>7. Review and approval</h2>
+            <div className="csm-print-signatures">
+              <div><span>Prepared by</span><strong>CSM Portal demonstration</strong></div>
+              <div><span>Reviewed by</span><strong>________________________________</strong></div>
+              <div><span>Approved by</span><strong>________________________________</strong></div>
+              <div><span>Date</span><strong>________________________________</strong></div>
+            </div>
+          </section>
+          <footer className="csm-print-footer">CSM Portal · Client Satisfaction Measurement · Demonstration report only</footer>
+        </article>
+      ) : null}
+<style jsx global>{`
+.csm-report-print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 13mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .csm-report-print-only, .csm-report-print-only * { visibility: visible !important; }
+  .csm-report-print-only { display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 0 !important; color: #263b4d !important; background: #fff !important; font: 10pt/1.5 Arial, sans-serif !important; }
+  .csm-print-header { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid #244d70; }
+  .csm-print-brand { margin: 0 0 7px; color: #92783e !important; font-size: 8pt; font-weight: 700; letter-spacing: .1em; }
+  .csm-print-header h1 { margin: 0; color: #244d70 !important; font: 24pt Georgia, serif; }
+  .csm-print-subtitle { margin: 5px 0 10px; color: #71869a !important; font-size: 11pt; }
+  .csm-print-status { display: inline-block; padding: 5px 8px; border: 1px solid #e0d4b5; color: #806d43 !important; font-size: 7pt; font-weight: 700; }
+  .csm-print-section { margin: 0 0 16px; break-inside: avoid-page; }
+  .csm-print-section h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid #dce4eb; color: #31546f !important; font: 15pt Georgia, serif; }
+  .csm-print-section p, .csm-print-section li { color: #52697d !important; font-size: 8.5pt; line-height: 1.5; }
+  .csm-print-section ul { margin: 6px 0; padding-left: 18px; }
+  .csm-print-meta-grid, .csm-print-kpis, .csm-print-signatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+  .csm-print-meta-grid > div, .csm-print-kpis > div, .csm-print-signatures > div { display: grid; gap: 3px; padding: 8px; border: 1px solid #e1e7ec; break-inside: avoid; }
+  .csm-print-meta-grid span, .csm-print-kpis span, .csm-print-signatures span { color: #7c8e9e !important; font-size: 7pt; }
+  .csm-print-meta-grid strong, .csm-print-signatures strong { color: #345a79 !important; font-size: 8pt; }
+  .csm-print-kpis strong { color: #244d70 !important; font-size: 17pt; }
+  .csm-print-scope-table, .csm-print-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 7.5pt; }
+  .csm-print-scope-table th, .csm-print-scope-table td, .csm-print-table th, .csm-print-table td { padding: 6px; border: 1px solid #dfe6ec; text-align: left; vertical-align: top; }
+  .csm-print-scope-table th, .csm-print-table th { background: #f1f5f8 !important; color: #345a79 !important; font-weight: 700; }
+  .csm-print-note { color: #7c8e9e !important; font-size: 7.5pt !important; }
+  .csm-print-footer { margin-top: 20px; padding-top: 8px; border-top: 1px solid #dce4eb; color: #8494a2 !important; font-size: 7pt; }
+  tr, td, th { break-inside: avoid; }
+}
+`}</style>
       </>
       )}
     </section>
