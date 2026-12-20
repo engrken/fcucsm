@@ -16,7 +16,8 @@ Use explicit server-controlled states:
 |---|---|---|
 | draft | Internal onboarding record, incomplete | pending_approval, archived |
 | pending_approval | Organization identity, authority, and terms awaiting review | provisioning, rejected, draft |
-| provisioning | Approved request; database records and initial domain are being established | active, provisioning_failed, suspended |
+| rejected | Request declined with an auditable decision | draft, archived |
+| provisioning | Approved request; database records and initial domain are being established | active, provisioning_failed |
 | provisioning_failed | Provisioning transaction or verification failed | provisioning, archived |
 | active | Approved tenant, active domain, and required controls configured | suspended, offboarding |
 | suspended | Access blocked pending security, billing, legal, or governance resolution | active, offboarding |
@@ -24,6 +25,10 @@ Use explicit server-controlled states:
 | archived | Tenant closed; data retained or disposed under approved schedule | No ordinary transition |
 
 The transition service must enforce an explicit transition matrix. Clients must never submit an arbitrary new lifecycle state. Suspension and offboarding must invalidate active sessions and prevent new writes before any cleanup begins.
+
+The pure policy implementation in `src/lib/organization-lifecycle.ts` now evaluates organization and domain state changes without persisting them. It requires a complete onboarding profile and verified requester authority before approval review; a recorded operator decision and all platform readiness controls before provisioning; complete organization, unit, configuration, and verified-domain setup before activation; explicit approval for retries and reactivation; and an approved retention/export/disposal disposition before archival. Provisioning failures can be recorded only by the trusted system actor. Domain activation requires current proof of control and an approved organization in `provisioning`; domain reactivation requires the parent organization to remain suspended until routing is restored.
+
+These pure functions do not authenticate actors, load evidence from trusted stores, enforce database concurrency, or persist audit events. They are unit-tested policy primitives only. Live handlers must independently authenticate the operator, retrieve evidence server-side, lock/check current state in a transaction, write an append-oriented audit event, and invoke the policy with trusted facts.
 
 ## 3. Domain mapping
 

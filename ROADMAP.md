@@ -25,6 +25,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add a guided, browser-local organization setup preview for profile, governance ownership, organizational units, service definitions, standards applicability, and readiness validation.
 - [x] Replace the overview with an advanced interactive dashboard featuring reconciled synthetic KPIs, date/service filters, response trends, rating distribution, service comparisons, action follow-up, and quality traceability.
 - [x] Specify tenant lifecycle, exact-hostname resolution, domain verification, provisioning, suspension/offboarding, and tenant isolation gates; add a fail-closed hostname resolver helper with unit tests.
+- [x] Add pure organization and domain lifecycle transition guards for approval, provisioning, activation, suspension, reactivation, rejection, retry, and retention-controlled archival; keep them disconnected from live routes.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
