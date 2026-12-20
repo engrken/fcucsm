@@ -283,7 +283,7 @@ export default function QualityAssuranceDemo() {
           <QualityPanelHeading title="Interested parties and needs register" description="Record relevant groups, their needs and expectations, how the institution monitors them, and when the needs are reviewed." trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => setShowPartyForm((value) => !value)}>+ Add sample group</button>} />
           {showPartyForm ? <form className="qa-inline-form" onSubmit={addParty}><label htmlFor="qa-party-name">Group name</label><input id="qa-party-name" value={partyName} onChange={(event) => setPartyName(event.target.value)} maxLength={90} required placeholder="Example: Industry partners" /><label htmlFor="qa-party-needs">Needs / expectations</label><input id="qa-party-needs" value={partyNeed} onChange={(event) => setPartyNeed(event.target.value)} maxLength={220} required placeholder="Describe the needs to evaluate" /><button type="submit" className="qa-button qa-button-primary">Add to demo</button></form> : null}
           <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Interested party</th><th>Example needs / expectations</th><th>Monitoring method</th><th>Priority</th></tr></thead><tbody>{parties.map((party) => <tr key={party.id}><td><strong>{party.group}</strong></td><td>{party.needs}</td><td>{party.channel}</td><td>{party.priority}</td></tr>)}</tbody></table></div>
-          <p className="qa-footnote">Identify only groups relevant to FCU's approved scope and context. Do not treat this example list as a final stakeholder analysis.</p>
+          <p className="qa-footnote">Identify only groups relevant to FCU&apos;s approved scope and context. Do not treat this example list as a final stakeholder analysis.</p>
         </article>
       ) : null}
 
@@ -297,7 +297,7 @@ export default function QualityAssuranceDemo() {
             <article className="qa-card"><QualityPanelHeading title="External provider controls" description="Evaluate externally provided products and services that affect educational or support service conformity." /><ul className="qa-check-list"><li>Define service requirements and acceptance criteria.</li><li>Assess provider capability and performance.</li><li>Monitor service-level issues and recurring failures.</li><li>Retain evaluation and follow-up evidence.</li></ul></article>
             <article className="qa-card"><QualityPanelHeading title="Educational-service lifecycle" description="Suggested areas for process owners to map." /><ul className="qa-check-list"><li>Understand learner and beneficiary requirements.</li><li>Design and review programmes or service changes.</li><li>Deliver, support, and evaluate services.</li><li>Address nonconforming outputs and improvement needs.</li></ul></article>
           </div>
-          <p className="qa-footnote">The sample processes and providers are not FCU's verified process inventory. Confirm which academic, administrative, digital, and outsourced services fall within the approved system scope.</p>
+          <p className="qa-footnote">The sample processes and providers are not FCU&apos;s verified process inventory. Confirm which academic, administrative, digital, and outsourced services fall within the approved system scope.</p>
         </>
       ) : null}
 
