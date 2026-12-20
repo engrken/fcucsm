@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "settings";
+type WorkspaceHref = "/workspace/overview" | "/workspace/services" | "/workspace/questionnaires" | "/workspace/campaigns" | "/workspace/responses" | "/workspace/reports" | "/workspace/improvements" | "/workspace/settings";
 type DemoStatus = "Draft" | "Active" | "Paused" | "Closed" | "In progress" | "Completed";
 
-const navigation: { key: SectionKey; label: string; short: string; href: `/workspace/${SectionKey}` }[] = [
+const navigation: { key: SectionKey; label: string; short: string; href: WorkspaceHref }[] = [
   { key: "overview", label: "Overview", short: "OV", href: "/workspace/overview" },
   { key: "services", label: "Service catalogue", short: "SV", href: "/workspace/services" },
   { key: "questionnaires", label: "Questionnaires", short: "QU", href: "/workspace/questionnaires" },
