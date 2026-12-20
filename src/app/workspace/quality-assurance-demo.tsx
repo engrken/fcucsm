@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import QualityEvidenceDemo from "./quality-evidence-demo";
 import ManagementReviewDemo from "./management-review-demo";
 import ManagementActionFollowUpDemo from "./management-action-follow-up-demo";
@@ -9,12 +9,17 @@ import {
   nextManagementActionId,
   transitionManagementAction as applyManagementActionTransition,
   validateManagementActionDraft,
+  parseSupportingUnits,
   type ManagementAction,
+  type ManagementActionAccountability,
   type ManagementActionDraft,
+  type ManagementActionSourceOption,
   type ManagementActionStatus,
   type ManagementActionUpdates,
 } from "@/lib/management-action";
 import { CSM_DEMO_MANAGEMENT_ACTIONS } from "@/lib/management-action-demo-data";
+import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
+import { ORGANIZATION_FUNCTIONAL_AREAS } from "@/lib/organization-setup";
 
 type QualityTab =
   | "overview"
@@ -68,34 +73,34 @@ const initialProcesses = [
 ];
 
 const initialObjectives = [
-  { id: 1, reference: "DEMO-OBJ-01", objective: "Improve client satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", owner: "Sample service owners", status: "Needs attention" as ItemStatus },
-  { id: 2, reference: "DEMO-OBJ-02", objective: "Improve timely handling of complaints and appeals", measure: "Cases handled within approved service time", target: "≥ 90%", actual: "88%", owner: "Sample CSM coordinator", status: "Needs attention" as ItemStatus },
-  { id: 3, reference: "DEMO-OBJ-03", objective: "Complete agreed corrective actions effectively", measure: "Actions closed after effectiveness check", target: "≥ 90%", actual: "75%", owner: "Sample process owners", status: "In progress" as ItemStatus },
-  { id: 4, reference: "DEMO-OBJ-04", objective: "Improve accessibility of feedback channels", measure: "Channels with accessibility review", target: "3 channels", actual: "2 channels", owner: "Sample quality team", status: "In progress" as ItemStatus },
+  { id: 1, reference: "DEMO-OBJ-01", objective: "Improve client satisfaction with support services", measure: "Average satisfaction score", target: "≥ 4.50 / 5", actual: "4.42 / 5", functionalArea: "Student Affairs & Services", accountableUnit: "Client Services Office", supportingUnits: ["ICT Office"], status: "Needs attention" as ItemStatus },
+  { id: 2, reference: "DEMO-OBJ-02", objective: "Improve timely handling of complaints and appeals", measure: "Cases handled within approved service time", target: "≥ 90%", actual: "88%", functionalArea: "Administration", accountableUnit: "CSM Administration", supportingUnits: ["Registrar’s Office"], status: "Needs attention" as ItemStatus },
+  { id: 3, reference: "DEMO-OBJ-03", objective: "Complete agreed corrective actions effectively", measure: "Actions closed after effectiveness check", target: "≥ 90%", actual: "75%", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Quality Assurance Office", supportingUnits: ["Process owners"], status: "In progress" as ItemStatus },
+  { id: 4, reference: "DEMO-OBJ-04", objective: "Improve accessibility of feedback channels", measure: "Channels with accessibility review", target: "3 channels", actual: "2 channels", functionalArea: "ICT & Digital Services", accountableUnit: "ICT Office", supportingUnits: ["Quality Assurance Office", "Student Affairs Office"], status: "In progress" as ItemStatus },
 ];
 
 const initialRisks = [
-  { id: 1, reference: "DEMO-RISK-01", kind: "Risk", title: "Respondent identity exposed through free-text feedback", impact: "High", treatment: "Separate identity from answers; redact personal details; restrict case access", status: "Under review" as ItemStatus },
-  { id: 2, reference: "DEMO-RISK-02", kind: "Risk", title: "Feedback results under-represent users with access barriers", impact: "High", treatment: "Offer accessible formats and assisted / alternative channels", status: "In progress" as ItemStatus },
-  { id: 3, reference: "DEMO-RISK-03", kind: "Risk", title: "Low response rate creates misleading comparisons", impact: "Medium", treatment: "Show response counts, coverage, period, and suppression warnings", status: "Open" as ItemStatus },
-  { id: 4, reference: "DEMO-RISK-04", kind: "Opportunity", title: "Use QR and service-link feedback at the point of service", impact: "Medium", treatment: "Pilot optional, accessible feedback invitations", status: "In progress" as ItemStatus },
+  { id: 1, reference: "DEMO-RISK-01", kind: "Risk", title: "Respondent identity exposed through free-text feedback", impact: "High", treatment: "Separate identity from answers; redact personal details; restrict case access", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Data Protection and Privacy Office", supportingUnits: ["ICT Office", "CSM Administration"], status: "Under review" as ItemStatus },
+  { id: 2, reference: "DEMO-RISK-02", kind: "Risk", title: "Feedback results under-represent users with access barriers", impact: "High", treatment: "Offer accessible formats and assisted / alternative channels", functionalArea: "Student Affairs & Services", accountableUnit: "Student Affairs Office", supportingUnits: ["Facilities Office", "ICT Office"], status: "In progress" as ItemStatus },
+  { id: 3, reference: "DEMO-RISK-03", kind: "Risk", title: "Low response rate creates misleading comparisons", impact: "Medium", treatment: "Show response counts, coverage, period, and suppression warnings", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "CSM Administration", supportingUnits: ["Service owners"], status: "Open" as ItemStatus },
+  { id: 4, reference: "DEMO-RISK-04", kind: "Opportunity", title: "Use QR and service-link feedback at the point of service", impact: "Medium", treatment: "Pilot optional, accessible feedback invitations", functionalArea: "ICT & Digital Services", accountableUnit: "ICT Office", supportingUnits: ["CSM Administration"], status: "In progress" as ItemStatus },
 ];
 
 const initialCases = [
-  { id: "DEMO-C-001", type: "Complaint", topic: "Delayed service response", service: "Sample records request", received: "Dec 12, 2026", due: "Dec 22, 2026", stage: "Investigation" },
-  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", service: "Sample customer support", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged" },
-  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful assistance", service: "Sample client inquiry", received: "Dec 16, 2026", due: "—", stage: "Recorded" },
+  { id: "DEMO-C-001", type: "Complaint", topic: "Delayed service response", service: "Sample records request", received: "Dec 12, 2026", due: "Dec 22, 2026", stage: "Investigation", functionalArea: "Administration", accountableUnit: "Registrar’s Office", supportingUnits: ["CSM Administration"] },
+  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", service: "Sample customer support", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged", functionalArea: "Student Affairs & Services", accountableUnit: "Student Affairs Office", supportingUnits: ["CSM Administration"] },
+  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful assistance", service: "Sample client inquiry", received: "Dec 16, 2026", due: "—", stage: "Recorded", functionalArea: "Administration", accountableUnit: "Client Services Office", supportingUnits: [] },
 ];
 
 const initialAudits = [
-  { id: "DEMO-AUD-01", process: "Feedback and complaints handling", criteria: "Approved internal procedure; applicable ISO requirements", date: "Jan 12, 2027", auditor: "Sample internal auditor", status: "Planned" },
-  { id: "DEMO-AUD-02", process: "Service catalogue and service standards", criteria: "Documented process and service commitments", date: "Jan 19, 2027", auditor: "Sample internal auditor", status: "Planned" },
-  { id: "DEMO-AUD-03", process: "Corrective-action effectiveness", criteria: "Corrective-action procedure and records", date: "Feb 02, 2027", auditor: "Sample follow-up auditor", status: "Follow-up" },
+  { id: "DEMO-AUD-01", process: "Feedback and complaints handling", criteria: "Approved internal procedure; applicable ISO requirements", date: "Jan 12, 2027", auditor: "Sample internal auditor", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Internal Audit Office", supportingUnits: ["CSM Administration", "Registrar’s Office"], status: "Planned" },
+  { id: "DEMO-AUD-02", process: "Service catalogue and service standards", criteria: "Documented process and service commitments", date: "Jan 19, 2027", auditor: "Sample internal auditor", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Internal Audit Office", supportingUnits: ["Service catalogue owners"], status: "Planned" },
+  { id: "DEMO-AUD-03", process: "Corrective-action effectiveness", criteria: "Corrective-action procedure and records", date: "Feb 02, 2027", auditor: "Sample follow-up auditor", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Internal Audit Office", supportingUnits: ["Quality Assurance Office", "Process owners"], status: "Follow-up" },
 ];
 
 const initialFindings = [
-  { id: "DEMO-NC-01", source: "Sample internal audit", finding: "Closure evidence is incomplete in a sample complaint record.", cause: "Cause analysis not yet completed", action: "Revise closure checklist and coach process personnel", effectiveness: "Pending sample check", status: "In progress" as ItemStatus },
-  { id: "DEMO-NC-02", source: "Sample process review", finding: "A sample service standard has no recorded review date.", cause: "Review ownership was not assigned", action: "Assign document owner and review cycle", effectiveness: "Not yet verified", status: "Open" as ItemStatus },
+  { id: "DEMO-NC-01", source: "Sample internal audit", finding: "Closure evidence is incomplete in a sample complaint record.", cause: "Cause analysis not yet completed", action: "Revise closure checklist and coach process personnel", effectiveness: "Pending sample check", functionalArea: "Administration", accountableUnit: "Registrar’s Office", supportingUnits: ["Quality Assurance Office"], status: "In progress" as ItemStatus },
+  { id: "DEMO-NC-02", source: "Sample process review", finding: "A sample service standard has no recorded review date.", cause: "Review ownership was not assigned", action: "Assign document owner and review cycle", effectiveness: "Not yet verified", functionalArea: "Quality Assurance & Institutional Planning", accountableUnit: "Quality Assurance Office", supportingUnits: ["Document control function"], status: "Open" as ItemStatus },
 ];
 
 const documents = [
@@ -128,6 +133,21 @@ function QualityPanelHeading({ title, description, trailing }: { title: string; 
   return <div className="qa-panel-heading"><div><h2>{title}</h2><p>{description}</p></div>{trailing}</div>;
 }
 
+function AccountabilityEditor({ value, onChange }: {
+  value: ManagementActionAccountability;
+  onChange: (updates: Partial<ManagementActionAccountability>) => void;
+}) {
+  const isStandardArea = ORGANIZATION_FUNCTIONAL_AREAS.some((area) => area === value.functionalArea);
+  return <div className="qa-accountability-editor">
+    <label><span>Functional area</span><select value={value.functionalArea} onChange={(event) => onChange({ functionalArea: event.target.value })}>
+      {!isStandardArea ? <option value={value.functionalArea}>{value.functionalArea}</option> : null}
+      {ORGANIZATION_FUNCTIONAL_AREAS.map((area) => <option key={area}>{area}</option>)}
+    </select></label>
+    <label><span>Accountable unit</span><input value={value.accountableUnit} maxLength={120} onChange={(event) => onChange({ accountableUnit: event.target.value })} /></label>
+    <label><span>Supporting units · comma-separated</span><input value={value.supportingUnits.join(", ")} maxLength={360} onChange={(event) => onChange({ supportingUnits: parseSupportingUnits(event.target.value) })} /></label>
+  </div>;
+}
+
 export default function QualityAssuranceDemo() {
   const [activeTab, setActiveTab] = useState<QualityTab>("overview");
   const [parties, setParties] = useState(initialParties);
@@ -139,6 +159,7 @@ export default function QualityAssuranceDemo() {
   const [riskTitle, setRiskTitle] = useState("");
   const [showRiskForm, setShowRiskForm] = useState(false);
   const [cases, setCases] = useState(initialCases);
+  const [audits, setAudits] = useState(initialAudits);
   const [findings, setFindings] = useState(initialFindings);
   const [managementActions, setManagementActions] = useState<ManagementAction[]>(() => CSM_DEMO_MANAGEMENT_ACTIONS.map((item) => ({ ...item })));
   const [notice, setNotice] = useState("");
@@ -186,25 +207,57 @@ export default function QualityAssuranceDemo() {
     setObjectives((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     setNotice("Objective status changed in this browser session only.");
   }
+  function updateObjectiveAccountability(id: number, updates: Partial<ManagementActionAccountability>) {
+    setObjectives((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
+  }
 
   function updateRisk(id: number, status: ItemStatus) {
     setRisks((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     setNotice("Risk status changed in this browser session only.");
+  }
+  function updateRiskAccountability(id: number, updates: Partial<ManagementActionAccountability>) {
+    setRisks((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
   }
 
   function updateCase(id: string, stage: string) {
     setCases((current) => current.map((item) => item.id === id ? { ...item, stage } : item));
     setNotice("Case stage changed in this browser session only.");
   }
+  function updateCaseAccountability(id: string, updates: Partial<ManagementActionAccountability>) {
+    setCases((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
+  }
+  function updateAuditAccountability(id: string, updates: Partial<ManagementActionAccountability>) {
+    setAudits((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
+  }
 
   function updateFinding(id: string, status: ItemStatus) {
     setFindings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     setNotice("Corrective-action status changed in this browser session only.");
   }
+  function updateFindingAccountability(id: string, updates: Partial<ManagementActionAccountability>) {
+    setFindings((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
+  }
+
+  const sourceOptions = useMemo<ManagementActionSourceOption[]>(() => [
+    { sourceType: "Management review", sourceRef: "MR-2026-DEMO", label: "CSM and quality management review", functionalArea: "Institutional Leadership & Governance", accountableUnit: "Top Management", supportingUnits: ["CSM Administration"] },
+    ...objectives.map((item) => ({ sourceType: "Quality objective" as const, sourceRef: item.reference, label: item.objective, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...risks.map((item) => ({ sourceType: "Risk" as const, sourceRef: item.reference, label: item.title, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...cases.filter((item) => item.type === "Complaint" || item.type === "Appeal").map((item) => ({ sourceType: "Complaint / appeal" as const, sourceRef: item.id, label: item.type + " · " + item.topic, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...audits.map((item) => ({ sourceType: "Internal audit" as const, sourceRef: item.id, label: item.process, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...findings.map((item) => ({ sourceType: "CAPA finding" as const, sourceRef: item.id, label: item.finding, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => ({
+      sourceType: "CSM improvement" as const,
+      sourceRef: "CSM-IMP-" + String(item.id).padStart(3, "0"),
+      label: item.service + " · " + item.sqdCode,
+      functionalArea: item.service === "Library Borrowing and Assistance" ? "Library & Learning Resources" : item.service === "Assessment and Payment" ? "Finance & Auxiliary Services" : "Administration",
+      accountableUnit: item.owner,
+      supportingUnits: [],
+    })),
+  ], [objectives, risks, cases, audits, findings]);
 
   function addManagementAction(draft: ManagementActionDraft) {
-    if (validateManagementActionDraft(draft).length > 0) return;
-    const action = createManagementAction(draft, nextManagementActionId(managementActions));
+    if (validateManagementActionDraft(draft, sourceOptions).length > 0) return;
+    const action = createManagementAction(draft, nextManagementActionId(managementActions), sourceOptions);
     if (action) setManagementActions((current) => [...current, action]);
   }
 
@@ -349,7 +402,7 @@ export default function QualityAssuranceDemo() {
       {activeTab === "objectives" ? (
         <article className="qa-card">
           <QualityPanelHeading title="Quality objectives and performance measures" description="Each objective needs a target, measure, owner, review frequency, result, and action when performance is off target." />
-          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Objective</th><th>Measure</th><th>Illustrative target</th><th>Illustrative actual</th><th>Owner</th><th>Demo status</th></tr></thead><tbody>{objectives.map((item) => <tr key={item.id}><td><code>{item.reference}</code><strong>{item.objective}</strong></td><td>{item.measure}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.owner}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateObjective(item.id, event.target.value as ItemStatus)} aria-label={`Status for ${item.objective}`}><option>On track</option><option>Needs attention</option><option>In progress</option><option>Open</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
+          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Objective</th><th>Measure</th><th>Illustrative target</th><th>Illustrative actual</th><th>Accountability</th><th>Demo status</th></tr></thead><tbody>{objectives.map((item) => <tr key={item.id}><td><code>{item.reference}</code><strong>{item.objective}</strong></td><td>{item.measure}</td><td>{item.target}</td><td>{item.actual}</td><td><AccountabilityEditor value={item} onChange={(updates) => updateObjectiveAccountability(item.id, updates)} /></td><td><select className="qa-select" value={item.status} onChange={(event) => updateObjective(item.id, event.target.value as ItemStatus)} aria-label={`Status for ${item.objective}`}><option>On track</option><option>Needs attention</option><option>In progress</option><option>Open</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
           <p className="qa-footnote">All thresholds and actual values are invented for interface testing. The organization must approve measurable objectives, data sources, denominators, owners, review frequency, and reporting thresholds.</p>
         </article>
       ) : null}
@@ -358,7 +411,7 @@ export default function QualityAssuranceDemo() {
         <article className="qa-card">
           <QualityPanelHeading title="Risk and opportunity register" description="Capture causes, potential effects, existing controls, treatment, ownership, and periodic reassessment." trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => setShowRiskForm((value) => !value)}>+ Add sample risk</button>} />
           {showRiskForm ? <form className="qa-inline-form" onSubmit={addRisk}><label htmlFor="qa-risk-title">Risk / opportunity statement</label><input id="qa-risk-title" value={riskTitle} onChange={(event) => setRiskTitle(event.target.value)} maxLength={160} placeholder="Describe a sample risk or opportunity" required /><button type="submit" className="qa-button qa-button-primary">Add to demo</button></form> : null}
-          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Type</th><th>Risk / opportunity</th><th>Impact</th><th>Example treatment / control</th><th>Status</th></tr></thead><tbody>{risks.map((risk) => <tr key={risk.id}><td><QualityStatus value={risk.kind} /></td><td>{risk.reference ? <code>{risk.reference}</code> : null}<strong>{risk.title}</strong></td><td>{risk.impact}</td><td>{risk.treatment}</td><td><select className="qa-select" value={risk.status} onChange={(event) => updateRisk(risk.id, event.target.value as ItemStatus)} aria-label={`Status for ${risk.title}`}><option>Open</option><option>Under review</option><option>In progress</option><option>On track</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
+          <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Type</th><th>Risk / opportunity</th><th>Impact</th><th>Example treatment / control</th><th>Accountability</th><th>Status</th></tr></thead><tbody>{risks.map((risk) => <tr key={risk.id}><td><QualityStatus value={risk.kind} /></td><td>{risk.reference ? <code>{risk.reference}</code> : null}<strong>{risk.title}</strong></td><td>{risk.impact}</td><td>{risk.treatment}</td><td><AccountabilityEditor value={risk} onChange={(updates) => updateRiskAccountability(risk.id, updates)} /></td><td><select className="qa-select" value={risk.status} onChange={(event) => updateRisk(risk.id, event.target.value as ItemStatus)} aria-label={`Status for ${risk.title}`}><option>Open</option><option>Under review</option><option>In progress</option><option>On track</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
           <p className="qa-footnote">Use the institution-approved risk evaluation method. A simple severity label is not a complete risk analysis or proof that a risk has been treated.</p>
         </article>
       ) : null}
@@ -368,7 +421,7 @@ export default function QualityAssuranceDemo() {
           <article className="qa-card">
             <QualityPanelHeading title="Complaints, appeals, compliments, and suggestions" description="A survey rating is not a substitute for a traceable complaint or appeal handling process." />
             <div className="qa-case-flow">{["Received","Acknowledged","Assigned","Investigated","Response issued","Closed / appealed"].map((item,index) => <div key={item}><span>{index+1}</span><strong>{item}</strong></div>)}</div>
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Demo reference</th><th>Type</th><th>Topic</th><th>Service</th><th>Received</th><th>Target response</th><th>Stage</th></tr></thead><tbody>{cases.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td>{item.type}</td><td><strong>{item.topic}</strong></td><td>{item.service}</td><td>{item.received}</td><td>{item.due}</td><td><select className="qa-select" value={item.stage} onChange={(event) => updateCase(item.id,event.target.value)} aria-label={`Stage for ${item.id}`}><option>Received</option><option>Acknowledged</option><option>Investigation</option><option>Response issued</option><option>Closed</option><option>Appealed</option><option>Recorded</option></select></td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Demo reference</th><th>Type</th><th>Topic</th><th>Service</th><th>Accountability</th><th>Received</th><th>Target response</th><th>Stage</th></tr></thead><tbody>{cases.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td>{item.type}</td><td><strong>{item.topic}</strong></td><td>{item.service}</td><td><AccountabilityEditor value={item} onChange={(updates) => updateCaseAccountability(item.id, updates)} /></td><td>{item.received}</td><td>{item.due}</td><td><select className="qa-select" value={item.stage} onChange={(event) => updateCase(item.id,event.target.value)} aria-label={`Stage for ${item.id}`}><option>Received</option><option>Acknowledged</option><option>Investigation</option><option>Response issued</option><option>Closed</option><option>Appealed</option><option>Recorded</option></select></td></tr>)}</tbody></table></div>
           </article>
           <div className="qa-content-grid">
             <article className="qa-card"><QualityPanelHeading title="Required workflow design" description="Recommended operational fields to approve." /><ul className="qa-check-list"><li>Unique case reference and date received.</li><li>Complaint, appeal, compliment, or suggestion classification.</li><li>Service, responsible unit, urgency, and impact.</li><li>Acknowledgement, investigation, response, escalation, and appeal history.</li><li>Resolution, closure rationale, and effectiveness / satisfaction follow-up.</li></ul></article>
@@ -381,7 +434,7 @@ export default function QualityAssuranceDemo() {
         <>
           <article className="qa-card">
             <QualityPanelHeading title="Internal audit programme" description="Schedule independent, risk-informed audits and track criteria, scope, evidence references, findings, and follow-up." />
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Audit reference</th><th>Process / scope</th><th>Criteria (summary)</th><th>Planned date</th><th>Assigned auditor (sample)</th><th>Status</th></tr></thead><tbody>{initialAudits.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td><strong>{item.process}</strong></td><td>{item.criteria}</td><td>{item.date}</td><td>{item.auditor}</td><td><QualityStatus value={item.status} /></td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Audit reference</th><th>Process / scope</th><th>Criteria (summary)</th><th>Planned date</th><th>Assigned auditor (sample)</th><th>Accountability</th><th>Status</th></tr></thead><tbody>{audits.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td><strong>{item.process}</strong></td><td>{item.criteria}</td><td>{item.date}</td><td>{item.auditor}</td><td><AccountabilityEditor value={item} onChange={(updates) => updateAuditAccountability(item.id, updates)} /></td><td><QualityStatus value={item.status} /></td></tr>)}</tbody></table></div>
           </article>
           <article className="qa-card"><QualityPanelHeading title="Audit record should retain" description="Evidence references need to be traceable, protected, and appropriate to the audit scope." /><div className="qa-scope-grid">{["Audit objectives and scope","Applicable criteria and version","Auditor competence and impartiality","Sampling approach and audit trail","Objective evidence references","Findings and conclusions","Corrective-action follow-up","Audit report approval"].map((item) => <span key={item}>{item}</span>)}</div></article>
           <p className="qa-footnote">Auditors must be competent and the audit process must preserve impartiality. The public demo contains no actual audit evidence or certification-body findings.</p>
@@ -393,7 +446,7 @@ export default function QualityAssuranceDemo() {
           <article className="qa-card">
             <QualityPanelHeading title="Nonconformity and corrective-action register" description="Capture the issue, correction or containment, root cause, planned action, implementation evidence, and effectiveness verification." />
             <div className="qa-capa-steps">{["Identify","Contain / correct","Analyse root cause","Implement action","Verify effectiveness","Close / learn"].map((item,index) => <div key={item}><span>{index+1}</span><strong>{item}</strong></div>)}</div>
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Reference</th><th>Source and finding</th><th>Root cause</th><th>Corrective action</th><th>Effectiveness evidence</th><th>Status</th></tr></thead><tbody>{findings.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td><strong>{item.source}</strong><p className="qa-cell-note">{item.finding}</p></td><td>{item.cause}</td><td>{item.action}</td><td>{item.effectiveness}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateFinding(item.id,event.target.value as ItemStatus)} aria-label={`Corrective action status for ${item.id}`}><option>Open</option><option>In progress</option><option>Needs attention</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Reference</th><th>Source and finding</th><th>Root cause</th><th>Corrective action</th><th>Accountability</th><th>Effectiveness evidence</th><th>Status</th></tr></thead><tbody>{findings.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td><strong>{item.source}</strong><p className="qa-cell-note">{item.finding}</p></td><td>{item.cause}</td><td>{item.action}</td><td><AccountabilityEditor value={item} onChange={(updates) => updateFindingAccountability(item.id, updates)} /></td><td>{item.effectiveness}</td><td><select className="qa-select" value={item.status} onChange={(event) => updateFinding(item.id,event.target.value as ItemStatus)} aria-label={`Corrective action status for ${item.id}`}><option>Open</option><option>In progress</option><option>Needs attention</option><option>Closed</option></select></td></tr>)}</tbody></table></div>
           </article>
           <div className="qa-content-grid">
             <article className="qa-card"><QualityPanelHeading title="Root-cause tools" description="The system should support structured analysis without prescribing one tool for every case." /><div className="qa-scope-grid">{["Five Whys","Fishbone / cause-and-effect","Process mapping","Pareto analysis","Failure mode review","Trend and recurrence analysis"].map((item) => <span key={item}>{item}</span>)}</div></article>
@@ -407,9 +460,10 @@ export default function QualityAssuranceDemo() {
           objectives={objectives}
           risks={risks}
           cases={cases}
-          audits={initialAudits}
+          audits={audits}
           findings={findings}
           actions={managementActions}
+          sourceOptions={sourceOptions}
           onAddAction={addManagementAction}
         />
       ) : null}
@@ -417,6 +471,7 @@ export default function QualityAssuranceDemo() {
       {activeTab === "actions" ? (
         <ManagementActionFollowUpDemo
           actions={managementActions}
+          sourceOptions={sourceOptions}
           onAddAction={addManagementAction}
           onUpdateAction={updateManagementAction}
           onTransitionAction={transitionManagementAction}

@@ -78,6 +78,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 - [x] Add a browser-only Management Review & Evaluation Center summarizing synthetic CSM scores, service coverage, objectives, risks, complaints/appeals, audits, corrective actions, evidence readiness, and draft decisions; add print-to-PDF review records without server-side file storage.
 - [x] Add a shared browser-session Management Decision & Corrective Action Follow-up Center with source references, approval lifecycle, ownership, target dates, effectiveness notes, and evidence-gated closure; keep it disconnected from live records and persistence.
+- [x] Align quality objectives, risks, complaints / appeals, internal audits, and CAPA findings with shared functional-area, accountable-unit, and supporting-unit assignments; require action proposals to select a source from an existing register and inherit that source's accountability defaults in the browser-only workspace.
 - [ ] Implement aggregate dashboards and documented scoring formulas.
 - [ ] Implement report exports and access logging.
 - [ ] Implement free-text moderation/access controls.

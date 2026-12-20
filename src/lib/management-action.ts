@@ -5,6 +5,7 @@ export const MANAGEMENT_ACTION_ORIGINS = [
   "Risk",
   "Quality objective",
   "Complaint / appeal",
+  "Internal audit",
 ] as const;
 
 export type ManagementActionOrigin = (typeof MANAGEMENT_ACTION_ORIGINS)[number];
@@ -18,13 +19,37 @@ export type ManagementActionStatus =
   | "Deferred";
 export type ManagementVerificationResult = "Not assessed" | "Effective" | "Not effective";
 
-export interface ManagementActionDraft {
+export interface ManagementActionAccountability {
+  functionalArea: string;
+  accountableUnit: string;
+  supportingUnits: string[];
+}
+
+export interface ManagementActionSourceOption extends ManagementActionAccountability {
+  sourceType: ManagementActionOrigin;
+  sourceRef: string;
+  label: string;
+}
+
+export interface ManagementActionDraft extends ManagementActionAccountability {
   sourceType: ManagementActionOrigin;
   sourceRef: string;
   action: string;
-  owner: string;
   dueDate: string;
   priority: ManagementActionPriority;
+}
+
+export function managementActionSourceKey(source: Pick<ManagementActionSourceOption, "sourceType" | "sourceRef">): string {
+  return source.sourceType + "::" + source.sourceRef;
+}
+
+export function parseSupportingUnits(value: string): string[] {
+  const unique = new Map<string, string>();
+  for (const item of value.split(",")) {
+    const label = item.trim();
+    if (label) unique.set(label.toLocaleLowerCase(), label);
+  }
+  return [...unique.values()];
 }
 
 export interface ManagementAction extends ManagementActionDraft {
@@ -38,7 +63,9 @@ export interface ManagementAction extends ManagementActionDraft {
 export type ManagementActionUpdates = Partial<
   Pick<
     ManagementAction,
-    | "owner"
+    | "functionalArea"
+    | "accountableUnit"
+    | "supportingUnits"
     | "dueDate"
     | "priority"
     | "verificationResult"
@@ -60,12 +87,23 @@ function isValidDate(value: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-export function validateManagementActionDraft(draft: ManagementActionDraft): string[] {
+export function validateManagementActionDraft(
+  draft: ManagementActionDraft,
+  sourceOptions?: readonly ManagementActionSourceOption[],
+): string[] {
   const errors: string[] = [];
   if (!validOrigins.has(draft.sourceType)) errors.push("Select a valid source category.");
-  if (draft.sourceRef.trim().length < 3) errors.push("Enter a source reference of at least 3 characters.");
+  if (draft.sourceRef.trim().length < 3) errors.push("Select a valid source reference.");
+  if (sourceOptions && !sourceOptions.some((source) => source.sourceType === draft.sourceType && source.sourceRef === draft.sourceRef)) {
+    errors.push("Select an existing source record from the linked registers.");
+  }
+  if (draft.functionalArea.trim().length < 2) errors.push("Assign a functional area.");
   if (draft.action.trim().length < 10) errors.push("Describe the decision or action in at least 10 characters.");
-  if (draft.owner.trim().length < 2) errors.push("Assign a responsible owner or function.");
+  if (draft.accountableUnit.trim().length < 2) errors.push("Assign an accountable organizational unit.");
+  const supporting = draft.supportingUnits.map((unit) => unit.trim()).filter(Boolean);
+  const normalizedSupporting = supporting.map((unit) => unit.toLocaleLowerCase());
+  if (new Set(normalizedSupporting).size !== normalizedSupporting.length) errors.push("Supporting units must not contain duplicates.");
+  if (normalizedSupporting.includes(draft.accountableUnit.trim().toLocaleLowerCase())) errors.push("The accountable unit must not be repeated as a supporting unit.");
   if (!isValidDate(draft.dueDate)) errors.push("Enter a valid target completion date.");
   if (!validPriorities.has(draft.priority)) errors.push("Select a valid priority.");
   return errors;
@@ -74,14 +112,17 @@ export function validateManagementActionDraft(draft: ManagementActionDraft): str
 export function createManagementAction(
   draft: ManagementActionDraft,
   id: string,
+  sourceOptions?: readonly ManagementActionSourceOption[],
 ): ManagementAction | null {
-  if (!/^MRA-\d{3,}$/.test(id) || validateManagementActionDraft(draft).length > 0) return null;
+  if (!/^MRA-\d{3,}$/.test(id) || validateManagementActionDraft(draft, sourceOptions).length > 0) return null;
   return {
     ...draft,
     id,
     sourceRef: draft.sourceRef.trim(),
+    functionalArea: draft.functionalArea.trim(),
     action: draft.action.trim(),
-    owner: draft.owner.trim(),
+    accountableUnit: draft.accountableUnit.trim(),
+    supportingUnits: parseSupportingUnits(draft.supportingUnits.join(",")),
     status: "Proposed",
     verificationResult: "Not assessed",
     evidenceReference: "",

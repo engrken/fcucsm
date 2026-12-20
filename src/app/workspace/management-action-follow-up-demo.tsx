@@ -2,13 +2,15 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import {
-  MANAGEMENT_ACTION_ORIGINS,
+  managementActionSourceKey,
+  parseSupportingUnits,
   allowedManagementActionTransitions,
   createManagementAction,
   nextManagementActionId,
   validateManagementActionDraft,
   type ManagementAction,
   type ManagementActionDraft,
+  type ManagementActionSourceOption,
   type ManagementActionPriority,
   type ManagementActionStatus,
   type ManagementActionUpdates,
@@ -17,6 +19,7 @@ import {
 
 interface ManagementActionFollowUpDemoProps {
   actions: readonly ManagementAction[];
+  sourceOptions: readonly ManagementActionSourceOption[];
   onAddAction: (draft: ManagementActionDraft) => void;
   onUpdateAction: (id: string, updates: ManagementActionUpdates) => void;
   onTransitionAction: (id: string, next: ManagementActionStatus) => string | null;
@@ -27,8 +30,10 @@ type ActionFilter = "All" | ManagementActionStatus;
 const emptyDraft: ManagementActionDraft = {
   sourceType: "Management review",
   sourceRef: "MR-2026-DEMO",
+  functionalArea: "Institutional Leadership & Governance",
   action: "",
-  owner: "",
+  accountableUnit: "Top Management",
+  supportingUnits: ["CSM Administration"],
   dueDate: "",
   priority: "Medium",
 };
@@ -41,6 +46,7 @@ const verificationOptions: ManagementVerificationResult[] = [
 
 export default function ManagementActionFollowUpDemo({
   actions,
+  sourceOptions,
   onAddAction,
   onUpdateAction,
   onTransitionAction,
@@ -53,6 +59,19 @@ export default function ManagementActionFollowUpDemo({
     () => filter === "All" ? actions : actions.filter((action) => action.status === filter),
     [actions, filter],
   );
+  const selectedSourceKey = managementActionSourceKey(draft);
+  function chooseSource(key: string) {
+    const source = sourceOptions.find((item) => managementActionSourceKey(item) === key);
+    if (!source) return;
+    setDraft((current) => ({
+      ...current,
+      sourceType: source.sourceType,
+      sourceRef: source.sourceRef,
+      functionalArea: source.functionalArea,
+      accountableUnit: source.accountableUnit,
+      supportingUnits: [...source.supportingUnits],
+    }));
+  }
 
   const counts = useMemo(() => ({
     proposed: actions.filter((action) => action.status === "Proposed").length,
@@ -62,13 +81,16 @@ export default function ManagementActionFollowUpDemo({
     deferred: actions.filter((action) => action.status === "Deferred").length,
   }), [actions]);
 
-  function updateDraft(field: keyof ManagementActionDraft, value: string) {
+  function updateDraft<K extends "action" | "functionalArea" | "accountableUnit" | "dueDate">(
+    field: K,
+    value: ManagementActionDraft[K],
+  ) {
     setDraft((current) => ({ ...current, [field]: value }));
   }
 
   function addAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validateManagementActionDraft(draft);
+    const errors = validateManagementActionDraft(draft, sourceOptions);
     if (errors.length > 0) {
       setNotice(errors.join(" "));
       return;
@@ -87,7 +109,7 @@ export default function ManagementActionFollowUpDemo({
     <section className="csm-action-followup">
       <div className="csm-demo-boundary">
         <strong>MANAGEMENT DECISION & CORRECTIVE ACTION FOLLOW-UP</strong>
-        <span>One shared session register for management-review decisions and linked CSM, CAPA, risk, objective, and case references. It contains synthetic data only and is not a live institutional record.</span>
+        <span>One shared session register linked to existing management-review, CSM, CAPA, risk, objective, complaint / appeal, and internal-audit records, each with an accountable unit and optional supporting units. Synthetic data only.</span>
       </div>
 
       <div className="csm-af-kpis">
@@ -122,12 +144,15 @@ export default function ManagementActionFollowUpDemo({
             return (
               <article className="csm-af-card" key={action.id}>
                 <div className="csm-af-card-heading">
-                  <div><span className="csm-af-id">{action.id}</span><strong>{action.sourceType} · {action.sourceRef}</strong></div>
+                  <div><span className="csm-af-id">{action.id}</span><strong>{action.sourceType} · {action.sourceRef}</strong><small>{sourceOptions.find((source) => managementActionSourceKey(source) === managementActionSourceKey(action))?.label ?? "Linked source record"}</small></div>
                   <span className={"csm-af-status status-" + action.status.toLowerCase().replaceAll(" ", "-")}>{action.status}</span>
                 </div>
                 <p className="csm-af-action">{action.action}</p>
+                <div className="csm-af-accountability"><span>{action.functionalArea}</span><strong>{action.accountableUnit}</strong>{action.supportingUnits.length ? <small>Supporting units: {action.supportingUnits.join(", ")}</small> : <small>No supporting units recorded</small>}</div>
                 <div className="csm-af-meta">
-                  <label><span>Responsible owner / function</span><input value={action.owner} maxLength={120} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { owner: event.target.value })} /></label>
+                  <label><span>Functional area</span><input value={action.functionalArea} maxLength={100} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { functionalArea: event.target.value })} /></label>
+                  <label><span>Accountable organizational unit</span><input value={action.accountableUnit} maxLength={120} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { accountableUnit: event.target.value })} /></label>
+                  <label><span>Supporting units · comma-separated</span><input value={action.supportingUnits.join(", ")} maxLength={360} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { supportingUnits: parseSupportingUnits(event.target.value) })} /></label>
                   <label><span>Target completion date</span><input type="date" value={action.dueDate} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { dueDate: event.target.value })} /></label>
                   <label><span>Priority</span><select value={action.priority} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { priority: event.target.value as ManagementActionPriority })}><option>High</option><option>Medium</option><option>Low</option></select></label>
                   <label><span>Verification result</span><select value={action.verificationResult} disabled={isClosed} onChange={(event) => onUpdateAction(action.id, { verificationResult: event.target.value as ManagementVerificationResult })}>{verificationOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
@@ -150,12 +175,13 @@ export default function ManagementActionFollowUpDemo({
       <article className="demo-panel">
         <div className="demo-panel-heading"><div><h2>Record a proposed action</h2><p>Link the action to a source record so follow-up can be traced to the original issue or decision.</p></div></div>
         <form className="csm-af-form" onSubmit={addAction}>
-          <label><span>Source category</span><select value={draft.sourceType} onChange={(event) => updateDraft("sourceType", event.target.value as ManagementActionDraft["sourceType"])}>{MANAGEMENT_ACTION_ORIGINS.map((origin) => <option key={origin}>{origin}</option>)}</select></label>
-          <label><span>Source reference</span><input value={draft.sourceRef} onChange={(event) => updateDraft("sourceRef", event.target.value)} maxLength={80} required placeholder="e.g. DEMO-NC-01 or DEMO-OBJ-02" /></label>
+          <label className="csm-af-wide"><span>Linked source record</span><select value={selectedSourceKey} onChange={(event) => chooseSource(event.target.value)} required>{sourceOptions.map((source) => <option key={managementActionSourceKey(source)} value={managementActionSourceKey(source)}>{source.sourceType} · {source.sourceRef} — {source.label}</option>)}</select></label>
+          <label><span>Functional area</span><input value={draft.functionalArea} onChange={(event) => updateDraft("functionalArea", event.target.value)} maxLength={100} required /></label>
+          <label><span>Accountable organizational unit</span><input value={draft.accountableUnit} onChange={(event) => updateDraft("accountableUnit", event.target.value)} maxLength={120} required /></label>
+          <label className="csm-af-wide"><span>Supporting units · comma-separated</span><input value={draft.supportingUnits.join(", ")} onChange={(event) => setDraft((current) => ({ ...current, supportingUnits: parseSupportingUnits(event.target.value) }))} maxLength={360} /></label>
           <label className="csm-af-wide"><span>Decision / action required</span><textarea rows={2} value={draft.action} onChange={(event) => updateDraft("action", event.target.value)} maxLength={700} required placeholder="Describe the decision, intended outcome, and required action." /></label>
-          <label><span>Responsible owner / function</span><input value={draft.owner} onChange={(event) => updateDraft("owner", event.target.value)} maxLength={120} required placeholder="Responsible office or role" /></label>
           <label><span>Target completion date</span><input type="date" value={draft.dueDate} onChange={(event) => updateDraft("dueDate", event.target.value)} required /></label>
-          <label><span>Priority</span><select value={draft.priority} onChange={(event) => updateDraft("priority", event.target.value as ManagementActionPriority)}><option>High</option><option>Medium</option><option>Low</option></select></label>
+          <label><span>Priority</span><select value={draft.priority} onChange={(event) => setDraft((current) => ({ ...current, priority: event.target.value as ManagementActionPriority }))}><option>High</option><option>Medium</option><option>Low</option></select></label>
           <button type="submit" className="demo-button demo-button-primary">Add proposed action</button>
         </form>
       </article>

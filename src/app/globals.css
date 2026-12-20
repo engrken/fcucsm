@@ -1036,3 +1036,16 @@ a { color: inherit; text-decoration: none; }
 .csm-coverage-form{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:860px){.csm-report-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.org-setup-unit-form,.demo-service-form,.csm-coverage-form{grid-template-columns:1fr}.org-setup-supporting-units{grid-column:auto}.demo-service-form button{width:100%}}
+
+
+/* Shared accountability editors across quality and action registers */
+.qa-accountability-editor{min-width:205px;display:grid;gap:6px}
+.qa-accountability-editor label{display:grid;gap:3px;color:#8392a0;font-size:7px;font-weight:700}
+.qa-accountability-editor input,.qa-accountability-editor select{width:100%;min-width:0;min-height:30px;padding:5px 7px;border:1px solid #dfe5ec;border-radius:5px;background:#fff;color:#526b82;font:inherit;font-size:8px;font-weight:400}
+.qa-accountability-editor input:focus,.qa-accountability-editor select:focus{outline:2px solid rgba(41,91,133,.18);border-color:#7a9bb9}
+.csm-af-accountability{display:grid;gap:4px;padding:10px 12px;border:1px solid #e7ecf1;border-radius:8px;background:#fafbfc}
+.csm-af-accountability span{color:#92783e;font-size:8px;font-weight:700}
+.csm-af-accountability strong{color:#405d76;font-size:10px}
+.csm-af-accountability small,.csm-af-card-heading small{color:#8795a3;font-size:8px;line-height:1.5}
+.csm-af-card-heading>div{display:grid;gap:4px}
+@media(max-width:680px){.qa-accountability-editor{min-width:180px}}
