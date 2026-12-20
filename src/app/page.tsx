@@ -16,7 +16,7 @@ export default function Home() {
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
         </Link>
         <nav className="topbar-actions" aria-label="Main navigation">
-          <Link href="/workspace/overview">Explore system</Link>
+          <Link href="/workspace">Explore system</Link>
           <Link href="/services">Public services</Link>
           <Link href="/login">Staff sign in</Link>
           <span className="environment-label">PUBLIC DEMO</span>
