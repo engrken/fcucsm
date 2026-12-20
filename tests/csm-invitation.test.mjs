@@ -70,7 +70,7 @@ test("revokes an unused invitation and refuses later redemption", () => {
 });
 
 test("does not allow revoking an already redeemed invitation", () => {
-  assert.deepEqual(revokeCsmInvitation(makeRecord({ redeemedAt: "2026-12-20T12:02:00.000Z" }), "2026-12-20T12:03:00.000Z"), { ok: false, reason: "already_redeemed" });
+  assert.deepEqual(revokeCsmInvitation({ ...makeRecord(), redeemedAt: "2026-12-20T12:02:00.000Z" }, "2026-12-20T12:03:00.000Z"), { ok: false, reason: "already_redeemed" });
 });
 
 test("rejects each mismatched binding dimension", () => {

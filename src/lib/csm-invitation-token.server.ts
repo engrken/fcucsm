@@ -4,7 +4,7 @@ import {
   CSM_INVITATION_DEFAULT_TTL_SECONDS,
   type CsmInvitationContext,
   type CsmInvitationRecord,
-} from "./csm-invitation";
+} from "./csm-invitation.ts";
 
 /**
  * SERVER-ONLY MODULE. Never import into a Client Component or browser bundle.
