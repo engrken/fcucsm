@@ -66,7 +66,9 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Implement production CSM questionnaire governance with approved profile applicability, localized wording, supplementary items, immutable versions, and role-based review.
 - [ ] Implement production measurement-period administration, office/service coverage, and transaction-source reconciliation.
 - [x] Implement testable one-time invitation lifecycle and server-side opaque-token issuance primitives bound to tenant, service, immutable questionnaire version, profile, and channel; keep endpoint, persistence, delivery, and live capture disabled.
-- [ ] Implement production respondent capture, one-time token consumption, multiple-mark rejection, and duplicate/replay protection.
+- [x] Define the server-side response-submission coordinator and repository port; validate invitation-bound tenant/service/questionnaire context and respondent payload before an atomic repository operation. Add a concurrency contract test double; keep the database adapter, migration, route, and live capture disabled.
+- [ ] Implement the PostgreSQL repository adapter and approved response/invitation schema with atomic redemption + response insertion, unique invitation linkage, tenant-safe constraints, and isolated database concurrency/rollback tests.
+- [ ] Implement production respondent capture, one-time token consumption, multiple-mark rejection, and duplicate/replay protection after the repository, privacy, identity, and operational gates are approved.
 - [ ] Implement production analytics, exports, access logging, and improvement workflows.
 - [ ] Implement the approved organization-scoped evidence register with typed relationships, version history, private-file references, retention controls, and append-oriented audit events after authentication and records governance are approved.
 - [ ] Validate the standards crosswalk against organization-controlled copies of ISO 21001:2025 and the applicable ISO 9001 transition edition; record certificate scopes and transition decisions only from approved evidence.
