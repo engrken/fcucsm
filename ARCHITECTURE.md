@@ -66,6 +66,7 @@ Platform
 - Numbered migrations 0001 and 0002 establish the institution, organizational units, services, role definitions, staff identity references, scoped role assignments, and audit events.
 - A generic demo organization and provisional CSM Administration unit are seeded. No staff identity or role assignment is seeded.
 - The public service API returns only active records explicitly marked for public listing; the page remains empty until the organization configures and publishes its service catalogue.
+- The public service API resolves the configured DEMO organization from a server-only database query, creates a branded immutable organization scope, and requires that scope in the service repository. The repository also rechecks organization ID, code, and active status in the SQL query. This is a single-tenant provider only; it does not trust request headers or support custom-domain routing.
 - The `/staff` page is an informational role overview only. The `/login` page is a static inactive sign-in preview. Authentication and protected staff routes are not active.
 - Questionnaire, campaign, invitation, response, answer, and improvement tables remain deferred until the related institutional and privacy decisions are approved.
 

@@ -1,3 +1,4 @@
+import { getConfiguredOrganizationScope } from "@/server/tenant/organization-context";
 import { listPublicServices } from "@/server/repositories/service-catalogue";
 
 export const runtime = "nodejs";
@@ -9,7 +10,8 @@ const headers = {
 
 export async function GET() {
   try {
-    const services = await listPublicServices();
+    const organization = await getConfiguredOrganizationScope();
+    const services = await listPublicServices(organization);
 
     return Response.json(
       { status: "ok", services, count: services.length },

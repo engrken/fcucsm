@@ -26,6 +26,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Replace the overview with an advanced interactive dashboard featuring reconciled synthetic KPIs, date/service filters, response trends, rating distribution, service comparisons, action follow-up, and quality traceability.
 - [x] Specify tenant lifecycle, exact-hostname resolution, domain verification, provisioning, suspension/offboarding, and tenant isolation gates; add a fail-closed hostname resolver helper with unit tests.
 - [x] Add pure organization and domain lifecycle transition guards for approval, provisioning, activation, suspension, reactivation, rejection, retry, and retention-controlled archival; keep them disconnected from live routes.
+- [x] Add a branded server-created organization scope and require it at the public service repository boundary; keep the provider restricted to the configured demo tenant until verified domain routing is approved.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -49,6 +50,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
 - [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
 - [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
+- [x] Require explicit server-created tenant scope for public service-catalogue reads; keep the current scope provider single-tenant and configuration-bound.
 - [ ] Implement organization-domain records, verified request-host middleware, tenant lifecycle transitions, unique code/domain reservations, and controlled provisioning after security and privacy approvals; do not expose public self-registration.
 - [ ] Implement approved protected organization profile, unit, and service create/update/archive operations after authentication and tenant-onboarding approvals are enabled.
 - [ ] Implement production questionnaire builder, versioning, and approval after content and governance requirements are approved.

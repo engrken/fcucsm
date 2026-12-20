@@ -30,6 +30,12 @@ The demo CSM Administration unit is marked provisional. No staff account or role
 
 These are starting defaults, not an approved institutional organization chart. The identity provider, named staff, role assignments, and final scope matrix remain subject to organization approval. Respondents are not staff identities and do not need staff accounts.
 
+## Organization scope in server-side data access
+
+The server now creates an immutable, branded `ActiveOrganizationScope` only from exactly one active database row whose organization code matches trusted server configuration. It rejects missing/duplicate rows, inactive organizations, invalid identifiers, and mismatched codes. The public service-catalogue repository requires this scope and repeats the organization ID, code, and active-status checks in SQL.
+
+The current provider resolves only `application.initialInstitutionCode` (the DEMO placeholder). It is a single-tenant compatibility provider, not a request-host resolver or an authentication mechanism. Never construct a scope from a request body, query string, cookie, or browser-provided tenant identifier. Before enabling multiple organizations, replace the configured provider with a trusted exact-domain resolver, authenticated request context, lifecycle-state check, and transactionally enforced tenant scope for every protected repository.
+
 ## Public service catalogue
 
 A service becomes visible to respondents only when all of these conditions hold:
