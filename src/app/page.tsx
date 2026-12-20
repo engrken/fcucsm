@@ -5,7 +5,7 @@ const modules = [
   { number: "02", title: "Questionnaire builder", description: "Edit a sample satisfaction instrument and preview its rating questions.", href: "/workspace/questionnaires" },
   { number: "03", title: "Campaign management", description: "Explore campaign setup, distribution status, and survey progress.", href: "/workspace/campaigns" },
   { number: "04", title: "Feedback and reports", description: "Review synthetic responses, sample analytics, and service-improvement actions.", href: "/workspace/responses" },
-];
+] as const;
 
 export default function Home() {
   return (
@@ -16,7 +16,7 @@ export default function Home() {
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
         </Link>
         <nav className="topbar-actions" aria-label="Main navigation">
-          <Link href="/workspace">Explore system</Link>
+          <Link href="/workspace/overview">Explore system</Link>
           <Link href="/services">Public services</Link>
           <Link href="/login">Staff sign in</Link>
           <span className="environment-label">PUBLIC DEMO</span>
