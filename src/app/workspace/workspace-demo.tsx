@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import QualityAssuranceDemo from "./quality-assurance-demo";
+import OrganizationSetupDemo from "./organization-setup-demo";
 import { useMemo, useState, type FormEvent } from "react";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "campaigns" | "responses" | "reports" | "improvements" | "quality" | "settings";
@@ -17,7 +18,7 @@ const navigation: { key: SectionKey; label: string; short: string; href: Workspa
   { key: "reports", label: "Reports & analytics", short: "RA", href: "/workspace/reports" },
   { key: "improvements", label: "Improvement actions", short: "IA", href: "/workspace/improvements" },
   { key: "quality", label: "Quality & ISO", short: "QI", href: "/workspace/quality" },
-  { key: "settings", label: "System settings", short: "SE", href: "/workspace/settings" },
+  { key: "settings", label: "Organization setup", short: "OR", href: "/workspace/settings" },
 ];
 
 const initialServices = [
@@ -74,8 +75,6 @@ export default function DemoWorkspace({ section }: { section: string }) {
   const [newCampaignName, setNewCampaignName] = useState("");
   const [showCampaignForm, setShowCampaignForm] = useState(false);
   const [responseFilter, setResponseFilter] = useState("All");
-  const [anonymousDefault, setAnonymousDefault] = useState(true);
-  const [smallGroupSuppression, setSmallGroupSuppression] = useState(true);
   const [demoNotice, setDemoNotice] = useState("");
 
   const filteredResponses = useMemo(
@@ -145,7 +144,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
     reports: { eyebrow: "QUALITY INSIGHTS", title: "Reports & analytics", description: "Explore sample indicators and a reporting layout. Values on this page are illustrative only." },
     improvements: { eyebrow: "CONTINUOUS IMPROVEMENT", title: "Improvement actions", description: "Track sample corrective and improvement actions from findings to completion." },
     quality: { eyebrow: "INTEGRATED QUALITY MANAGEMENT", title: "Quality & ISO", description: "Explore how satisfaction evidence links to educational quality, QMS objectives, audits, corrective action, and management review." },
-    settings: { eyebrow: "PLATFORM CONFIGURATION", title: "System settings preview", description: "Review example privacy and platform defaults. Changes on this page are temporary and do not change institution settings." },
+    settings: { eyebrow: "ORGANIZATION CONFIGURATION", title: "Organization setup", description: "Preview the profile, governance, structure, services, and standards decisions a new organization would configure before activation." },
   };
 
   return (
@@ -277,13 +276,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
 
           {activeSection === "quality" ? <QualityAssuranceDemo /> : null}
 
-          {activeSection === "settings" ? (
-            <div className="demo-content-grid"><article className="demo-panel demo-panel-wide"><div className="demo-panel-heading"><div><h2>Privacy and reporting defaults</h2><p>Temporary UI settings for this session</p></div><StatusPill status="Draft" /></div>
-              <div className="demo-setting-row"><div><strong>Keep respondent identity separate</strong><p>Do not attach direct identity details to survey answers by default.</p></div><button type="button" className={anonymousDefault ? "demo-toggle on" : "demo-toggle"} onClick={() => { setAnonymousDefault((value) => !value); setDemoNotice("Demo preference changed locally only."); }} aria-pressed={anonymousDefault}><span /></button></div>
-              <div className="demo-setting-row"><div><strong>Suppress small reporting groups</strong><p>Reduce re-identification risk when the number of responses is too small.</p></div><button type="button" className={smallGroupSuppression ? "demo-toggle on" : "demo-toggle"} onClick={() => { setSmallGroupSuppression((value) => !value); setDemoNotice("Demo preference changed locally only."); }} aria-pressed={smallGroupSuppression}><span /></button></div>
-              <p className="demo-note">These toggles illustrate future settings only. They do not change database, security, retention, or institution-wide configuration.</p>
-            </article><article className="demo-panel"><div className="demo-panel-heading"><div><h2>Platform readiness</h2><p>Current demonstration boundaries</p></div></div><ul className="demo-readiness-list"><li><span className="ready-dot" /> Public demo workspace</li><li><span className="ready-dot" /> Illustrative modules and records</li><li><span className="pending-dot" /> Staff identity provider</li><li><span className="pending-dot" /> Approved role assignments</li><li><span className="pending-dot" /> Live survey data collection</li></ul><Link href="/login" className="demo-subtle-link">Open sign-in preview →</Link></article></div>
-          ) : null}
+          {activeSection === "settings" ? <OrganizationSetupDemo /> : null}
 
           <footer className="demo-main-footer"><span>CSM Portal · Public demonstration</span><span>Demonstration only · No data is persisted</span></footer>
         </section>

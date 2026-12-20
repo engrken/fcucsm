@@ -22,6 +22,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add an interactive evidence-traceability demonstration linking synthetic evidence references across service/process, satisfaction, stakeholder, risk, complaint, audit, CAPA, and management-review records.
 - [x] Replace institution-specific product branding and sample references with the generic CSM Portal identity; normalize the seeded tenant to Demo Organization.
 - [x] Specify the production Quality Evidence data model, tenant/FK integrity, typed relationships, private file-version metadata, access controls, and retention gates in the Quality Evidence Data Design document.
+- [x] Add a guided, browser-local organization setup preview for profile, governance ownership, organizational units, service definitions, standards applicability, and readiness validation.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -45,7 +46,8 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
 - [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
 - [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
-- [ ] Implement protected unit and service create/update/archive operations after authentication is enabled.
+- [ ] Define verified tenant-host resolution, organization provisioning, code uniqueness, and organization lifecycle controls; do not expose public self-registration.
+- [ ] Implement approved protected organization profile, unit, and service create/update/archive operations after authentication and tenant-onboarding approvals are enabled.
 - [ ] Implement production questionnaire builder, versioning, and approval after content and governance requirements are approved.
 - [ ] Implement production campaign lifecycle and distribution methods.
 - [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.

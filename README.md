@@ -10,7 +10,7 @@ It supports configurable service catalogues, versioned satisfaction questionnair
 
 - Landing page: `/`
 - Public workspace: `/workspace`
-- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, Quality & ISO, and settings
+- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, Quality & ISO, and guided Organization Setup
 - Respondent preview: `/survey/demo`
 - Staff sign-in preview: `/login`
 - Public service directory: `/services`
