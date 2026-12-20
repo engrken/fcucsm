@@ -22,11 +22,11 @@ export default function DemoSurveyPage() {
 
   return (
     <main className="survey-demo-page">
-      <header className="survey-demo-header"><Link className="brand" href="/"><span className="brand-mark">F</span><span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span></Link><Link href="/workspace" className="text-link">Workspace demo</Link></header>
+      <header className="survey-demo-header"><Link className="brand" href="/"><span className="brand-mark">F</span><span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span></Link><Link href="/workspace/overview" className="text-link">Workspace demo</Link></header>
       <div className="survey-demo-container">
         <div className="survey-demo-banner"><strong>SAMPLE SURVEY PREVIEW</strong><span>This is a demonstration, not an active university survey.</span></div>
         {submitted ? (
-          <section className="survey-success" role="status"><span className="survey-success-mark">✓</span><p className="eyebrow">DEMO COMPLETED</p><h1>Thank you for trying the survey.</h1><p>Your sample answers were processed only in this page session. They were not transmitted to the server or saved as a real response.</p><Link className="primary-action" href="/workspace">Return to workspace <span aria-hidden="true">→</span></Link></section>
+          <section className="survey-success" role="status"><span className="survey-success-mark">✓</span><p className="eyebrow">DEMO COMPLETED</p><h1>Thank you for trying the survey.</h1><p>Your sample answers were processed only in this page session. They were not transmitted to the server or saved as a real response.</p><Link className="primary-action" href="/workspace/overview">Return to workspace <span aria-hidden="true">→</span></Link></section>
         ) : (
           <>
             <section className="survey-heading"><p className="eyebrow">CLIENT SATISFACTION MEASUREMENT</p><h1>Share your service experience</h1><p>Help us demonstrate how a short satisfaction survey could look on a phone or computer.</p><div className="survey-progress"><span>Sample survey</span><span>3 questions · 1–5 rating</span></div></section>
