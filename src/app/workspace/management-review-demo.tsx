@@ -6,20 +6,25 @@ import {
   type CsmManagementReviewInputs,
 } from "@/lib/csm-management-review";
 import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
+import {
+  validateManagementActionDraft,
+  type ManagementAction,
+  type ManagementActionDraft,
+} from "@/lib/management-action";
 
-type ReviewDecisionStatus = "Proposed" | "Approved" | "In progress" | "Completed" | "Deferred";
-type ReviewPriority = "High" | "Medium" | "Low";
-
-interface ReviewDecision {
-  id: number;
-  decision: string;
-  owner: string;
-  dueDate: string;
-  priority: ReviewPriority;
-  status: ReviewDecisionStatus;
+interface ManagementReviewDemoProps extends CsmManagementReviewInputs {
+  actions: readonly ManagementAction[];
+  onAddAction: (draft: ManagementActionDraft) => void;
 }
 
-type ManagementReviewDemoProps = CsmManagementReviewInputs;
+const initialDecisionDraft: ManagementActionDraft = {
+  sourceType: "Management review",
+  sourceRef: "MR-2026-DEMO",
+  action: "",
+  owner: "",
+  dueDate: "",
+  priority: "Medium",
+};
 
 const agenda = [
   { number: "01", title: "Status of previous review actions", detail: "Review outstanding decisions, effectiveness, and overdue commitments." },
@@ -32,7 +37,7 @@ const agenda = [
   { number: "08", title: "Decisions, owners, and follow-up", detail: "Record decisions, resource needs, accountable owners, target dates, and verification." },
 ];
 
-export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
+export default function ManagementReviewDemo({ actions, onAddAction, ...props }: ManagementReviewDemoProps) {
   const snapshot = useMemo(() => calculateCsmManagementReviewSnapshot(props), [props]);
   const [reviewTitle, setReviewTitle] = useState("CSM and quality management review");
   const [reviewPeriod, setReviewPeriod] = useState("FY 2026 demonstration period");
@@ -40,13 +45,7 @@ export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
   const [chair, setChair] = useState("");
   const [participants, setParticipants] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [decisions, setDecisions] = useState<ReviewDecision[]>([]);
-  const [decisionDraft, setDecisionDraft] = useState({
-    decision: "",
-    owner: "",
-    dueDate: "",
-    priority: "Medium" as ReviewPriority,
-  });
+  const [decisionDraft, setDecisionDraft] = useState<ManagementActionDraft>(initialDecisionDraft);
   const [notice, setNotice] = useState("");
 
   const agendaStatus = [
@@ -57,35 +56,27 @@ export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
     { title: agenda[4].title, status: "Sample data available", note: snapshot.pendingAuditCount + " audit entries not marked closed or completed; " + snapshot.openQualityFindingCount + " quality findings remain open." },
     { title: agenda[5].title, status: "Management input required", note: snapshot.activeRiskCount + " active sample risks; resource and provider adequacy have not been assessed." },
     { title: agenda[6].title, status: "Sample data available", note: snapshot.csmActionsNeedingFollowUp + " CSM improvement actions still require follow-up." },
-    { title: agenda[7].title, status: decisions.length ? "Draft decisions recorded" : "Awaiting decisions", note: decisions.length + " review decisions currently recorded in this browser session." },
+    { title: agenda[7].title, status: actions.length ? "Actions recorded" : "Awaiting decisions", note: actions.length + " linked actions currently recorded in this browser session." },
   ];
 
   function addDecision(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const decision = decisionDraft.decision.trim();
-    const owner = decisionDraft.owner.trim();
-    if (decision.length < 10 || owner.length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(decisionDraft.dueDate)) {
-      setNotice("Enter a decision of at least 10 characters, a responsible owner, and a valid target date.");
+    const errors = validateManagementActionDraft(decisionDraft);
+    if (errors.length > 0) {
+      setNotice(errors.join(" "));
       return;
     }
-    setDecisions((current) => [...current, {
-      id: Math.max(0, ...current.map((item) => item.id)) + 1,
-      decision,
-      owner,
-      dueDate: decisionDraft.dueDate,
-      priority: decisionDraft.priority,
-      status: "Proposed",
-    }]);
-    setDecisionDraft({ decision: "", owner: "", dueDate: "", priority: "Medium" });
-    setNotice("Draft decision added in this browser session only.");
+    onAddAction({
+      ...decisionDraft,
+      action: decisionDraft.action.trim(),
+      owner: decisionDraft.owner.trim(),
+      sourceRef: decisionDraft.sourceRef.trim(),
+    });
+    setDecisionDraft(initialDecisionDraft);
+    setNotice("Proposed decision added to the shared action register for follow-up in this browser session.");
   }
 
-  function updateDecisionStatus(id: number, status: ReviewDecisionStatus) {
-    setDecisions((current) => current.map((item) => item.id === id ? { ...item, status } : item));
-    setNotice("Decision status changed in this browser session only.");
-  }
-
-  const pendingDecisionCount = decisions.filter((item) => item.status !== "Completed" && item.status !== "Deferred").length;
+  const pendingDecisionCount = actions.filter((item) => item.status !== "Closed" && item.status !== "Deferred").length;
 
   return (
     <section className="csm-management-review">
@@ -107,7 +98,7 @@ export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
           <label className="csm-mr-wide"><span>Participants / functions represented</span><input value={participants} onChange={(event) => setParticipants(event.target.value)} maxLength={300} placeholder="Enter roles or functions; avoid unnecessary personal details in the public demo" /></label>
           <label className="csm-mr-wide"><span>Draft minutes / discussion notes</span><textarea rows={3} value={minutes} onChange={(event) => setMinutes(event.target.value)} maxLength={2000} placeholder="Record discussion points, conclusions, resource needs, and reasons for each decision." /></label>
         </div>
-        <p className="demo-note">Meeting details and draft minutes remain in this page's browser memory. They are cleared when the page is refreshed or closed.</p>
+        <p className="demo-note">Meeting details and draft minutes remain in this page&apos;s browser memory. They are cleared when the page is refreshed or closed.</p>
       </article>
 
       <div className="csm-mr-kpis">
@@ -179,18 +170,16 @@ export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
         <div className="demo-panel-heading"><div><h2>Management decisions and follow-up actions</h2><p>Record proposed outputs from this review. Proposed does not mean approved.</p></div><span className="demo-count">{pendingDecisionCount} pending</span></div>
         {notice ? <div className="demo-feedback" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></div> : null}
         <form className="csm-mr-decision-form" onSubmit={addDecision}>
-          <label className="csm-mr-wide"><span>Decision / action</span><textarea rows={2} maxLength={500} required value={decisionDraft.decision} onChange={(event) => setDecisionDraft((current) => ({ ...current, decision: event.target.value }))} placeholder="Describe a clear decision, intended outcome, or action to be proposed." /></label>
+          <label className="csm-mr-wide"><span>Decision / action</span><textarea rows={2} maxLength={700} required value={decisionDraft.action} onChange={(event) => setDecisionDraft((current) => ({ ...current, action: event.target.value }))} placeholder="Describe a clear decision, intended outcome, or action to be proposed." /></label>
           <label><span>Responsible owner / function</span><input maxLength={120} required value={decisionDraft.owner} onChange={(event) => setDecisionDraft((current) => ({ ...current, owner: event.target.value }))} placeholder="Responsible office or role" /></label>
           <label><span>Target completion date</span><input type="date" required value={decisionDraft.dueDate} onChange={(event) => setDecisionDraft((current) => ({ ...current, dueDate: event.target.value }))} /></label>
-          <label><span>Priority</span><select value={decisionDraft.priority} onChange={(event) => setDecisionDraft((current) => ({ ...current, priority: event.target.value as ReviewPriority }))}><option>High</option><option>Medium</option><option>Low</option></select></label>
+          <label><span>Priority</span><select value={decisionDraft.priority} onChange={(event) => setDecisionDraft((current) => ({ ...current, priority: event.target.value as ManagementActionDraft["priority"] }))}><option>High</option><option>Medium</option><option>Low</option></select></label>
           <button className="demo-button demo-button-primary" type="submit">Add proposed decision</button>
         </form>
-        {decisions.length ? (
-          <div className="csm-mr-decision-list">{decisions.map((item) => <section key={item.id}>
-            <div><strong>{item.decision}</strong><small>{item.owner} · Due {item.dueDate} · {item.priority} priority</small></div>
-            <select aria-label={"Decision status " + item.id} value={item.status} onChange={(event) => updateDecisionStatus(item.id, event.target.value as ReviewDecisionStatus)}>
-              <option>Proposed</option><option>Approved</option><option>In progress</option><option>Completed</option><option>Deferred</option>
-            </select>
+        {actions.length ? (
+          <div className="csm-mr-decision-list">{actions.map((item) => <section key={item.id}>
+            <div><strong>{item.action}</strong><small>{item.id} · {item.sourceType} / {item.sourceRef} · {item.owner} · Due {item.dueDate} · {item.priority} priority</small></div>
+            <span className={"csm-af-status status-" + item.status.toLowerCase().replaceAll(" ", "-")}>{item.status}</span>
           </section>)}</div>
         ) : <p className="demo-note">No decisions have been entered. The review does not invent approvals or meeting outcomes.</p>}
       </article>
@@ -211,7 +200,7 @@ export default function ManagementReviewDemo(props: ManagementReviewDemoProps) {
         <section><h2>Management review agenda inputs</h2><ol>{agenda.map((item,index) => <li key={item.number}><b>{item.title}:</b> {agendaStatus[index].note}</li>)}</ol></section>
         <section><h2>Quality objectives</h2><table><thead><tr><th>Objective</th><th>Target</th><th>Actual</th><th>Status</th></tr></thead><tbody>{props.objectives.map((item) => <tr key={item.reference}><td>{item.objective}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.status}</td></tr>)}</tbody></table></section>
         <section><h2>CSM improvement actions</h2><table><thead><tr><th>Service / dimension</th><th>Action</th><th>Owner</th><th>Status / effectiveness</th></tr></thead><tbody>{CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => <tr key={item.id}><td>{item.service} · {item.sqdCode}</td><td>{item.action}</td><td>{item.owner}</td><td>{item.status} · {item.effectiveness}</td></tr>)}</tbody></table></section>
-        <section><h2>Decisions and follow-up</h2>{decisions.length ? <table><thead><tr><th>Decision</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{decisions.map((item) => <tr key={item.id}><td>{item.decision}</td><td>{item.owner}</td><td>{item.dueDate}</td><td>{item.status}</td></tr>)}</tbody></table> : <p>No decisions have been entered in this draft.</p>}</section>
+        <section><h2>Decisions and follow-up</h2>{actions.length ? <table><thead><tr><th>Decision / action</th><th>Source</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>{actions.map((item) => <tr key={item.id}><td>{item.action}</td><td>{item.sourceType} · {item.sourceRef}</td><td>{item.owner}</td><td>{item.dueDate}</td><td>{item.status}</td></tr>)}</tbody></table> : <p>No decisions have been entered in this draft.</p>}</section>
         <section><h2>Discussion notes</h2><p>{minutes || "No discussion notes have been entered."}</p></section>
         <section><h2>Review and approval</h2><p>Prepared by: CSM Portal demonstration</p><p>Reviewed by: ___________________________</p><p>Approved by: __________________________</p><p>Date: __________________</p></section>
         <footer>CSM Portal · Demonstration only · All dashboard and register entries are synthetic and non-persistent.</footer>

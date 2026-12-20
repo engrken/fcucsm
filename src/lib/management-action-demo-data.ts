@@ -1,0 +1,43 @@
+import type { ManagementAction } from "./management-action";
+
+export const CSM_DEMO_MANAGEMENT_ACTIONS: ManagementAction[] = [
+  {
+    id: "MRA-001",
+    sourceType: "CAPA finding",
+    sourceRef: "DEMO-NC-01",
+    action: "Complete the cause analysis and validate the revised complaint-closure checklist against a sample workflow.",
+    owner: "CSM coordination function",
+    dueDate: "2027-01-15",
+    priority: "High",
+    status: "In progress",
+    verificationResult: "Not assessed",
+    evidenceReference: "",
+    verificationNotes: "",
+  },
+  {
+    id: "MRA-002",
+    sourceType: "Quality objective",
+    sourceRef: "DEMO-OBJ-02",
+    action: "Verify the complaint and appeal handling turnaround against the approved service-time target.",
+    owner: "Sample CSM coordinator",
+    dueDate: "2027-02-15",
+    priority: "Medium",
+    status: "For verification",
+    verificationResult: "Not assessed",
+    evidenceReference: "",
+    verificationNotes: "",
+  },
+  {
+    id: "MRA-003",
+    sourceType: "CSM improvement",
+    sourceRef: "CSM-IMP-003",
+    action: "Confirm updated library wayfinding signs and review the service route with a small user sample.",
+    owner: "Library",
+    dueDate: "2027-01-10",
+    priority: "Low",
+    status: "Closed",
+    verificationResult: "Effective",
+    evidenceReference: "DEMO-EVD-03",
+    verificationNotes: "The synthetic follow-up example records an effective result after the revised route was checked.",
+  },
+];

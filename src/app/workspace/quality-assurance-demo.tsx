@@ -3,6 +3,18 @@
 import { useState, type FormEvent } from "react";
 import QualityEvidenceDemo from "./quality-evidence-demo";
 import ManagementReviewDemo from "./management-review-demo";
+import ManagementActionFollowUpDemo from "./management-action-follow-up-demo";
+import {
+  createManagementAction,
+  nextManagementActionId,
+  transitionManagementAction as applyManagementActionTransition,
+  validateManagementActionDraft,
+  type ManagementAction,
+  type ManagementActionDraft,
+  type ManagementActionStatus,
+  type ManagementActionUpdates,
+} from "@/lib/management-action";
+import { CSM_DEMO_MANAGEMENT_ACTIONS } from "@/lib/management-action-demo-data";
 
 type QualityTab =
   | "overview"
@@ -15,6 +27,7 @@ type QualityTab =
   | "audits"
   | "capa"
   | "reviews"
+  | "actions"
   | "documents"
   | "evidence";
 
@@ -31,6 +44,7 @@ const tabs: { id: QualityTab; label: string; short: string }[] = [
   { id: "audits", label: "Internal audits", short: "AU" },
   { id: "capa", label: "Nonconformity & CAPA", short: "NC" },
   { id: "reviews", label: "Management review", short: "MR" },
+  { id: "actions", label: "Action follow-up", short: "AF" },
   { id: "documents", label: "Controlled documents", short: "DC" },
   { id: "evidence", label: "Evidence traceability", short: "EV" },
 ];
@@ -126,6 +140,7 @@ export default function QualityAssuranceDemo() {
   const [showRiskForm, setShowRiskForm] = useState(false);
   const [cases, setCases] = useState(initialCases);
   const [findings, setFindings] = useState(initialFindings);
+  const [managementActions, setManagementActions] = useState<ManagementAction[]>(() => CSM_DEMO_MANAGEMENT_ACTIONS.map((item) => ({ ...item })));
   const [notice, setNotice] = useState("");
 
   function addParty(event: FormEvent<HTMLFormElement>) {
@@ -185,6 +200,27 @@ export default function QualityAssuranceDemo() {
   function updateFinding(id: string, status: ItemStatus) {
     setFindings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     setNotice("Corrective-action status changed in this browser session only.");
+  }
+
+  function addManagementAction(draft: ManagementActionDraft) {
+    if (validateManagementActionDraft(draft).length > 0) return;
+    const action = createManagementAction(draft, nextManagementActionId(managementActions));
+    if (action) setManagementActions((current) => [...current, action]);
+  }
+
+  function updateManagementAction(id: string, updates: ManagementActionUpdates) {
+    setManagementActions((current) => current.map((item) =>
+      item.id === id && item.status !== "Closed" ? { ...item, ...updates } : item,
+    ));
+  }
+
+  function transitionManagementAction(id: string, next: ManagementActionStatus): string | null {
+    const action = managementActions.find((item) => item.id === id);
+    if (!action) return "The selected action could not be found.";
+    const result = applyManagementActionTransition(action, next);
+    if (!result.ok) return result.message;
+    setManagementActions((current) => current.map((item) => item.id === id ? result.action : item));
+    return null;
   }
 
   return (
@@ -373,6 +409,17 @@ export default function QualityAssuranceDemo() {
           cases={cases}
           audits={initialAudits}
           findings={findings}
+          actions={managementActions}
+          onAddAction={addManagementAction}
+        />
+      ) : null}
+
+      {activeTab === "actions" ? (
+        <ManagementActionFollowUpDemo
+          actions={managementActions}
+          onAddAction={addManagementAction}
+          onUpdateAction={updateManagementAction}
+          onTransitionAction={transitionManagementAction}
         />
       ) : null}
 
