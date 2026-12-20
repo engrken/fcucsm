@@ -26,6 +26,75 @@ function channelLabel(channel: string) {
   return channel === "online" ? "Online / digital" : "On-site / face-to-face";
 }
 
+type CsmReportAnswerState = 1 | 2 | 3 | 4 | 5 | "NA" | "INVALID" | "UNANSWERED";
+type CsmReportQuestion = ReturnType<typeof getCsmInstrument>["questions"][number];
+type CsmReportResponse = ReturnType<typeof filterCsmDemoResponses>[number];
+
+function classifyReportAnswer(value: unknown): CsmReportAnswerState {
+  if (value === null || value === undefined || value === "") return "UNANSWERED";
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "UNANSWERED";
+    if (value.length > 1) return "INVALID";
+    return classifyReportAnswer(value[0]);
+  }
+  if (value === "NA") return "NA";
+  if (value === 1 || value === 2 || value === 3 || value === 4 || value === 5) return value;
+  return "INVALID";
+}
+
+function calculateItemAnalysis(responses: readonly CsmReportResponse[], questions: readonly CsmReportQuestion[]) {
+  return questions.map((question) => {
+    let valid = 0;
+    let positive = 0;
+    let notApplicable = 0;
+    let invalid = 0;
+    let unanswered = 0;
+
+    for (const response of responses) {
+      const answer = classifyReportAnswer(response.answers[question.id]);
+      if (answer === "NA") notApplicable += 1;
+      else if (answer === "INVALID") invalid += 1;
+      else if (answer === "UNANSWERED") unanswered += 1;
+      else {
+        valid += 1;
+        if (answer === 4 || answer === 5) positive += 1;
+      }
+    }
+
+    return {
+      question,
+      valid,
+      positive,
+      notApplicable,
+      invalid,
+      unanswered,
+      percentage: valid > 0 ? (positive / valid) * 100 : null,
+    };
+  });
+}
+
+/**
+ * Hide the whole service table if any row would expose a small response group.
+ * Whole-table suppression also prevents complementary disclosure by subtracting
+ * visible rows from an otherwise visible overall total.
+ */
+function canDisplayCoverageBreakdown(
+  coverageRows: ReturnType<typeof filterCsmDemoCoverage>,
+  responseRows: readonly CsmReportResponse[],
+): boolean {
+  if (!coverageRows.length) return false;
+  return coverageRows.every((row) => {
+    const count = responseRows.filter((response) =>
+      response.period === row.period &&
+      response.office === row.office &&
+      response.service === row.service &&
+      response.population === row.population &&
+      response.channel === row.channel,
+    ).length;
+    return count >= CSM_MINIMUM_REPORT_GROUP_SIZE;
+  });
+}
+
 export default function CsmReportDemo() {
   const [filters, setFilters] = useState<CsmDemoFilters>(() => ({ ...DEFAULT_CSM_DEMO_FILTERS }));
   const coverage = useMemo(() => filterCsmDemoCoverage(filters), [filters]);
@@ -39,6 +108,17 @@ export default function CsmReportDemo() {
   const responseRate = calculateCsmResponseRate(totals.transactions, responses.length);
   const responseMismatch = totals.reportedResponses !== responses.length;
   const dimensions = getCsmInstrument("institutional_education", "on_site").questions;
+  const itemAnalysis = useMemo(() => calculateItemAnalysis(responses, dimensions), [responses, dimensions]);
+  const coverageBreakdownAvailable = useMemo(
+    () => canDisplayCoverageBreakdown(coverage, responses),
+    [coverage, responses],
+  );
+  const reportableDimensions = itemAnalysis
+    .filter((item) => item.question.id !== "sqd0" && item.valid >= CSM_MINIMUM_REPORT_GROUP_SIZE && item.percentage !== null)
+    .slice()
+    .sort((a, b) => (b.percentage ?? -1) - (a.percentage ?? -1));
+  const strongestDimension = reportableDimensions[0] ?? null;
+  const lowestDimension = reportableDimensions.at(-1) ?? null;
 
   function updateFilter(key: keyof CsmDemoFilters, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -97,6 +177,7 @@ export default function CsmReportDemo() {
       <article className="demo-panel">
         <div className="demo-panel-heading"><div><h2>Service coverage in current scope</h2><p>Completed transactions and actual sample responses by office, service, and channel</p></div><span className="demo-count">{coverage.length} rows</span></div>
         {coverage.length ? (
+          coverageBreakdownAvailable ? (
           <div className="demo-table-wrap">
             <table className="demo-table csm-report-coverage-table">
               <thead><tr><th>Office / service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
@@ -114,25 +195,72 @@ export default function CsmReportDemo() {
               })}</tbody>
             </table>
           </div>
+          ) : (
+            <p className="demo-note">
+              Service-level figures are withheld because at least one office, service, population, or channel group has fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} responses. The entire breakdown is hidden to prevent small-group and complementary disclosure. Broaden the filters or report when every displayed group meets the minimum.
+            </p>
+          )
         ) : <p className="demo-note">No service coverage matches the selected filters.</p>}
       </article>
 
       <article className="demo-panel">
-        <div className="demo-panel-heading"><div><h2>Service Quality Dimension results</h2><p>Positive-response percentage by dimension for the filtered response set</p></div><span className="demo-count">8 dimensions</span></div>
-        <div className="csm-dimension-list">
-          {dimensions.filter((question) => question.id !== "sqd0").map((question) => {
-            const result = scores.dimensions[question.id as Exclude<CsmSqdId, "sqd0">];
+        <div className="demo-panel-heading">
+          <div><h2>Executive evaluation infographic</h2><p>Question-level results for SQD0–SQD8, based on the same filtered response records</p></div>
+          <span className="demo-count">9 items</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 9, marginBottom: 14 }}>
+          <div style={{ padding: 13, border: "1px solid #e5eaf0", borderRadius: 8, background: "#fafbfc" }}>
+            <small style={{ display: "block", color: "#8795a3", fontSize: 8 }}>Highest reported dimension</small>
+            <strong style={{ display: "block", marginTop: 5, color: "#244d70", fontSize: 17 }}>{strongestDimension ? strongestDimension.question.code : "—"}</strong>
+            <span style={{ color: "#71869a", fontSize: 9 }}>{strongestDimension?.percentage === null || !strongestDimension ? "Not reportable in this scope" : strongestDimension.percentage.toFixed(1) + "% positive"}</span>
+          </div>
+          <div style={{ padding: 13, border: "1px solid #e5eaf0", borderRadius: 8, background: "#fafbfc" }}>
+            <small style={{ display: "block", color: "#8795a3", fontSize: 8 }}>Lowest reported dimension</small>
+            <strong style={{ display: "block", marginTop: 5, color: "#244d70", fontSize: 17 }}>{lowestDimension ? lowestDimension.question.code : "—"}</strong>
+            <span style={{ color: "#71869a", fontSize: 9 }}>{lowestDimension?.percentage === null || !lowestDimension ? "Not reportable in this scope" : lowestDimension.percentage.toFixed(1) + "% positive"}</span>
+          </div>
+          <div style={{ padding: 13, border: "1px solid #e5eaf0", borderRadius: 8, background: "#fafbfc" }}>
+            <small style={{ display: "block", color: "#8795a3", fontSize: 8 }}>Items meeting report threshold</small>
+            <strong style={{ display: "block", marginTop: 5, color: "#244d70", fontSize: 17 }}>{itemAnalysis.filter((item) => item.valid >= CSM_MINIMUM_REPORT_GROUP_SIZE).length}/9</strong>
+            <span style={{ color: "#71869a", fontSize: 9 }}>At least {CSM_MINIMUM_REPORT_GROUP_SIZE} valid answers per item</span>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(245px, 1fr))", gap: 10 }}>
+          {itemAnalysis.map((item) => {
+            const reportable = item.valid >= CSM_MINIMUM_REPORT_GROUP_SIZE && item.percentage !== null;
+            const excluded = item.notApplicable + item.invalid + item.unanswered;
+            const excludedLabel = excluded > 0 && excluded < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Withheld (<" + CSM_MINIMUM_REPORT_GROUP_SIZE + ")" : excluded.toLocaleString();
+            const positiveLabel = item.positive > 0 && item.positive < CSM_MINIMUM_REPORT_GROUP_SIZE ? "Positive count withheld" : item.positive + "/" + item.valid + " positive";
             return (
-              <div className="csm-dimension-row" key={question.id}>
-                <div className="csm-dimension-label"><strong>{question.code}</strong><span>{question.dimension}</span></div>
-                <div className="csm-dimension-track" role="img" aria-label={question.code + " positive responses " + (result.percentage === null ? "not available" : result.percentage.toFixed(1) + " percent")}><i style={{ width: (result.percentage ?? 0) + "%" }} /></div>
-                <div className="csm-dimension-result"><strong>{result.percentage === null ? "—" : result.percentage.toFixed(1) + "%"}</strong><small>{result.positive}/{result.valid} positive</small></div>
-                <small className="csm-dimension-na">{result.notApplicable} N/A · {result.invalid} invalid · {result.unanswered} unanswered</small>
-              </div>
+              <section key={item.question.id} style={{ minWidth: 0, display: "grid", gap: 8, padding: 12, border: "1px solid #e8edf2", borderRadius: 8, background: "#fff" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <strong style={{ color: "#92783e", fontSize: 9 }}>{item.question.code}</strong>
+                  <span style={{ color: "#8795a3", fontSize: 8 }}>{item.question.dimension}</span>
+                </div>
+                <p style={{ minHeight: 52, margin: 0, color: "#536c83", fontSize: 9, lineHeight: 1.55 }}>{item.question.statement}</p>
+                {reportable ? (
+                  <>
+                    <div role="img" aria-label={item.question.code + " positive response rate " + item.percentage?.toFixed(1) + " percent"} style={{ height: 9, overflow: "hidden", borderRadius: 99, background: "#eff3f6" }}>
+                      <i style={{ display: "block", width: (item.percentage ?? 0) + "%", height: "100%", borderRadius: 99, background: "#6f8c9d" }} />
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                      <strong style={{ color: "#244d70", fontSize: 16, fontVariantNumeric: "tabular-nums" }}>{item.percentage?.toFixed(1)}%</strong>
+                      <small style={{ color: "#8795a3", fontSize: 8, textAlign: "right" }}>{positiveLabel}</small>
+                    </div>
+                    <small style={{ color: "#98a4af", fontSize: 8 }}>Valid: {item.valid} · Excluded: {excludedLabel}</small>
+                  </>
+                ) : (
+                  <p style={{ margin: 0, padding: 9, borderRadius: 6, background: "#fbf8ef", color: "#806d43", fontSize: 8, lineHeight: 1.5 }}>
+                    Result withheld: fewer than {CSM_MINIMUM_REPORT_GROUP_SIZE} valid answers for this item.
+                  </p>
+                )}
+              </section>
             );
           })}
         </div>
-        {!responses.length ? <p className="demo-note">No response records match this scope. Dimension scores are unavailable.</p> : null}
+        <p className="demo-note" style={{ marginTop: 12 }}>
+          Positive responses are Agree and Strongly Agree. Each item uses its valid numeric answers as the denominator; N/A, invalid multi-marks, and unanswered items are excluded. Small item counts are withheld. The highest and lowest results are descriptive signals, not causal findings. This infographic uses synthetic demonstration data only.
+        </p>
       </article>
 
       <article className="demo-panel csm-report-method">
