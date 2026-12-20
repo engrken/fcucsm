@@ -43,7 +43,7 @@ export function normalizeOrganizationHostname(value: string): string | null {
   if (typeof value !== "string") return null;
 
   const raw = value.trim();
-  if (!raw || /[\\/\\?#@\\s]/.test(raw) || raw.includes("://")) return null;
+  if (!raw || /[\/\\?#@\s]/.test(raw) || raw.includes("://")) return null;
 
   try {
     const parsed = new URL("http://" + raw);

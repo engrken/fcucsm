@@ -30,7 +30,7 @@ export function createOrganizationDomainChallenge(
 ): OrganizationDomainChallenge {
   if (
     typeof hostnameInput !== "string" ||
-    /[:/\\?#@\\s]/.test(hostnameInput) ||
+    /[:\/\\?#@\s]/.test(hostnameInput) ||
     hostnameInput.includes("://")
   ) {
     throw new Error("A bare DNS hostname is required for domain verification.");
