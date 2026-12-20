@@ -4,7 +4,32 @@
 
 FCUCSM is a privacy-first platform foundation for configuring university services, publishing versioned satisfaction questionnaires, collecting client feedback, and turning results into documented service-improvement actions.
 
-> **Foundation status:** the Next.js application and Neon PostgreSQL connection foundation are in place. Staff authentication, institution-approved questionnaires, live survey campaigns, response storage, and institutional policy configuration are not yet enabled. Do not collect real respondent data in this foundation build.
+> **Public demonstration status:** visitors can explore the sample workspace and respondent survey preview without signing in. Demonstration records are synthetic, browser-local, and not saved. The staff sign-in page is a prepared interface only; it does not accept credentials. Do not use the demo for real university operations or respondent data collection.
+
+## Current public demonstration
+
+- Landing page: `/`
+- Public workspace: `/workspace`
+- Sample modules: services, questionnaires, campaigns, feedback responses, reports, improvement actions, and settings
+- Respondent preview: `/survey/demo`
+- Staff sign-in preview: `/login`
+- Public service directory: `/services`
+- Provisional staff-role reference: `/staff`
+
+All demo module records are illustrative. Buttons and forms update browser-local component state only; refresh the page to reset them. The demo does not call database mutation endpoints, create survey invitations, deliver notifications, or save feedback.
+
+## Sign-in and authorization activation
+
+Staff authentication remains disabled until the administrator approves the institutional identity provider and staff role matrix. The sign-in page does not transmit, store, or validate credentials.
+
+After approval, implementation must include:
+1. Institutional identity provider and secure session policy.
+2. Final staff roles, capability matrix, scope rules, and account assignments.
+3. Server-side authorization for every protected read and write.
+4. Audit events for security-sensitive operations.
+5. Privacy review, security tests, and release verification.
+
+The public demo is not an authorization boundary for live institutional workflows. Real operational mutations and respondent collection must not be added to these public demo routes.
 
 ## Initial product boundaries
 
@@ -26,8 +51,8 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 | Source control | GitHub, `main` as the production branch |
 | Database | Neon PostgreSQL 18 through the Vercel Marketplace integration, AWS Singapore region |
 | Database driver | `@neondatabase/serverless` over HTTP using the pooled `DATABASE_URL` |
-| Authentication | Disabled until FCU's staff identity provider and access model are approved |
-| Access model | Provisional Research Office-led CSM role registry with institution/unit/service scopes |
+| Authentication | Disabled pending administrator approval |
+| Access model | Provisional Research Office-led role registry with institution/unit/service scopes |
 
 ## Local setup
 
@@ -50,6 +75,7 @@ FCUCSM is a privacy-first platform foundation for configuring university service
 
    ```bash
    npm run typecheck
+   npm test
    npm run lint
    npm run build
    ```
@@ -59,8 +85,8 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 ## Institution and staff foundations
 
 - The initial FCU institution record and a provisional Research Office organizational-unit record are present in Neon.
-- The service catalogue supports draft, active, and archived services. Only active services explicitly marked for public listing are returned by the public service API and the /services page.
-- The /staff page describes the provisional role model but does not expose protected staff data or management actions.
+- The service catalogue supports draft, active, and archived services. Only active services explicitly marked for public listing are returned by the public service API and the `/services` page.
+- The `/staff` page describes the provisional role model but does not expose protected staff data or management actions.
 - Default roles: Platform Owner, Institution Administrator, Research Office / CSM Administrator, Unit / Service Coordinator, Quality / Research Analyst, and Auditor / Read-only Reviewer.
 - Research Office is the provisional operational owner of CSM. Its official hierarchy and staff membership must still be confirmed by FCU.
 - Role definitions do not create staff accounts or assign permissions. No person has been assigned a role by the initial migrations.
@@ -77,28 +103,3 @@ A committed npm lockfile remains a foundation release task. Until it is added, C
 - GitHub currently reports the repository visibility as **public**. Confirm that this is intentional; switch it to private if the source is not intended to be public.
 - The Vercel project is `fcucsm`, connected to `engrken/fcucsm`, with production domain [`https://fcucsm.vercel.app`](https://fcucsm.vercel.app).
 - Routine Preview deployments are disabled. Verified changes are bundled on `main` for production.
-- Neon project `fcucsm-db` is provisioned in `aws-ap-southeast-1` (Singapore), PostgreSQL 18. The default production branch is `main`; its database is named `neondb`.
-- The Vercel Neon integration supplies the database environment variables. Application code uses only the pooled `DATABASE_URL`; direct connection variables are reserved for controlled migration or administration tasks.
-- Neon Auth was provisioned by an integration default but has been disabled. Its empty schema is retained; no sign-in method or public registration flow is active. The Data API and Realtime are also disabled.
-- No FCUCSM business tables or respondent records have been created yet. Database migrations must wait for the approved questionnaire, organizational structure, privacy model, identity plan, and retention schedule.
-- Never commit secrets, environment files, respondent records, survey exports, or production data.
-
-## Documentation map
-
-- Staff roles decision: docs/decisions/ADR-0004-staff-roles.md
-- Database migrations: db/README.md
-
-
-- [Product scope](docs/PRODUCT-SCOPE.md)
-- [Architecture](ARCHITECTURE.md)
-- [Conceptual data model](DATA_MODEL.md)
-- [Security baseline](SECURITY.md)
-- [Privacy and governance](GOVERNANCE.md)
-- [Roadmap](ROADMAP.md)
-- [Architecture decisions](docs/decisions/)
-- [Release checklist](docs/checklists/RELEASE-CHECKLIST.md)
-- [Security review checklist](docs/checklists/SECURITY-REVIEW-CHECKLIST.md)
-
-## Ownership and approval gates
-
-The designated repository currently belongs to the GitHub user account `engrken`, not a confirmed institution-owned GitHub organization. Its current visibility is public. Infrastructure ownership, institutional approval, questionnaire, retention schedule, and staff identity provider must be confirmed before production data is introduced.

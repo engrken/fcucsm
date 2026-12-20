@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const modules = [
-  { number: "01", title: "Service catalogue", description: "Organize university services and their responsible units." },
-  { number: "02", title: "Questionnaire governance", description: "Build, review, approve, and version satisfaction questionnaires." },
-  { number: "03", title: "Feedback and insights", description: "Collect responses and review properly scoped aggregate results." },
-  { number: "04", title: "Service improvement", description: "Turn findings into assigned actions and measurable follow-through." },
+  { number: "01", title: "Service catalogue", description: "Explore sample services and see how units can organize their service directory.", href: "/workspace/services" },
+  { number: "02", title: "Questionnaire builder", description: "Edit a sample satisfaction instrument and preview its rating questions.", href: "/workspace/questionnaires" },
+  { number: "03", title: "Campaign management", description: "Explore campaign setup, distribution status, and survey progress.", href: "/workspace/campaigns" },
+  { number: "04", title: "Feedback and reports", description: "Review synthetic responses, sample analytics, and service-improvement actions.", href: "/workspace/responses" },
 ];
 
 export default function Home() {
@@ -16,21 +16,31 @@ export default function Home() {
           <span className="brand-copy"><strong>FCUCSM</strong><small>FILAMER CHRISTIAN UNIVERSITY</small></span>
         </Link>
         <nav className="topbar-actions" aria-label="Main navigation">
-          <Link href="/services">Services</Link>
-          <Link href="/staff">Staff workspace</Link>
-          <span className="environment-label">FOUNDATION BUILD</span>
+          <Link href="/workspace">Explore system</Link>
+          <Link href="/services">Public services</Link>
+          <Link href="/login">Staff sign in</Link>
+          <span className="environment-label">PUBLIC DEMO</span>
         </nav>
       </header>
+
+      <section className="demo-banner" role="status">
+        <span className="demo-banner-dot" />
+        <div><strong>Public demonstration mode</strong><span>Explore the system using illustrative sample records. Demo changes are not saved.</span></div>
+      </section>
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">LISTEN · MEASURE · IMPROVE</p>
           <h1 id="hero-title">Client Satisfaction Measurement</h1>
           <p className="hero-description">
-            A centralized platform for understanding client experiences across university services
-            and turning feedback into meaningful service improvements.
+            A centralized platform concept for understanding client experiences across university
+            services and turning feedback into meaningful service improvements.
           </p>
-          <div className="hero-meta"><span className="status-dot" /><span>Institution and service structure prepared</span></div>
+          <div className="hero-meta"><span className="status-dot" /><span>System preview is open for evaluation</span></div>
+          <div className="hero-actions">
+            <Link className="primary-action" href="/workspace">Explore the system <span aria-hidden="true">→</span></Link>
+            <Link className="secondary-action" href="/login">Staff sign-in preview</Link>
+          </div>
         </div>
         <div className="hero-aside" aria-hidden="true">
           <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
@@ -40,20 +50,25 @@ export default function Home() {
 
       <section className="modules" aria-labelledby="modules-title">
         <div className="section-heading">
-          <div><p className="eyebrow">PLATFORM BLUEPRINT</p><h2 id="modules-title">A connected feedback cycle</h2></div>
-          <p className="section-note">Planned core modules for the initial institutional release.</p>
+          <div><p className="eyebrow">EXPLORE THE PLATFORM</p><h2 id="modules-title">A connected feedback cycle</h2></div>
+          <p className="section-note">Open each module to explore its current demonstration workflow.</p>
         </div>
         <div className="module-grid">
           {modules.map((module) => (
-            <article className="module-card" key={module.number}>
+            <Link className="module-card module-card-link" href={module.href} key={module.number}>
               <span className="module-number">{module.number}</span>
               <h3>{module.title}</h3>
               <p>{module.description}</p>
-            </article>
+              <span className="module-open">Open module <span aria-hidden="true">↗</span></span>
+            </Link>
           ))}
         </div>
       </section>
-      <footer className="footer"><span>FCUCSM · Filamer Christian University</span><span>Initial foundation · v0.1.0</span></footer>
+      <section className="home-bottom-cta">
+        <div><p className="eyebrow">RESPONDENT EXPERIENCE</p><h2>Preview a sample satisfaction survey</h2><p>Try the mobile-friendly feedback journey without sending a real response.</p></div>
+        <Link className="primary-action" href="/survey/demo">Open survey preview <span aria-hidden="true">→</span></Link>
+      </section>
+      <footer className="footer"><span>FCUCSM · Filamer Christian University</span><span>Public demonstration · v0.2.0-demo</span></footer>
     </main>
   );
 }

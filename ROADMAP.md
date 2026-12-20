@@ -16,6 +16,7 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [x] Seed the FCU institution, provisional Research Office unit, and conventional staff-role definitions without assigning individual users.
 - [x] Add a public read-only service catalogue endpoint and page that expose only approved, active, publicly listed services.
 - [x] Add an informational staff-role page; protected staff operations remain disabled until authentication is enabled.
+- [x] Add a public demonstration workspace and inactive staff sign-in interface; demo records are synthetic and edits are not persisted.
 - [ ] Confirm whether public repository visibility is intentional and confirm institutional source-code ownership.
 - [ ] Generate and commit `package-lock.json` using Node.js 26.x.
 - [ ] Establish main-branch protection and required checks.
@@ -37,13 +38,13 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 
 - [x] Implement initial institution, unit, service, identity-reference, role-assignment, and audit schema migrations.
 - [x] Add and unit-test the fail-closed capability/scope policy evaluator; keep it disconnected from routes until the staff identity provider is approved.
-- [ ] Implement staff authentication and activate scoped authorization after the identity-provider decision.
-- [x] Implement initial institution, unit, and service catalogue data foundation.
+- [x] Provide public, non-persistent interface demonstrations for service, questionnaire, campaign, feedback, reporting, improvement, settings, and respondent flows.
+- [ ] Implement staff authentication and activate scoped authorization after the identity-provider and role policy decisions are approved.
 - [ ] Implement protected unit and service create/update/archive operations after authentication is enabled.
-- [ ] Implement questionnaire builder, versioning, and approval.
-- [ ] Implement campaign lifecycle and distribution methods.
-- [ ] Implement mobile-first respondent experience.
-- [ ] Implement one-time token consumption and duplicate/replay protection.
+- [ ] Implement production questionnaire builder, versioning, and approval after content and governance requirements are approved.
+- [ ] Implement production campaign lifecycle and distribution methods.
+- [ ] Implement production respondent capture, one-time token consumption, and duplicate/replay protection.
+- [ ] Implement production analytics, exports, access logging, and improvement workflows.
 
 ## Phase 3 — Analysis and action
 
@@ -62,6 +63,14 @@ Statuses: `Not started` · `In progress` · `Blocked` · `Done`
 - [ ] Complete developer QA during implementation.
 - [ ] Schedule formal institutional acceptance testing after the planned implementation is complete.
 - [ ] Release to production only after checks and approvals.
+
+## Public demonstration safety boundary
+
+- `/workspace` and `/survey/demo` are intentionally public, read-only from the server's perspective, and use only in-memory client-side sample state.
+- Demo form interactions do not call mutation APIs or write to Neon.
+- `/login` is a static inactive sign-in preview. It has no credential submission handler, identity provider, or session creation.
+- Do not use the demonstration mode for real university business, staff accounts, live survey invitations, actual respondent feedback, or confidential information.
+- Live operations require administrator approval, an approved identity provider and role matrix, protected server-side handlers, privacy notices, and release review.
 
 ## Release rule
 

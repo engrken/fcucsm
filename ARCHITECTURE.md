@@ -8,9 +8,10 @@ Start with a **modular monolith** in one Next.js App Router application. Keep mo
 
 ```text
 Experience layer
-  ├─ Respondent survey (public, mobile-first)
-  ├─ Staff workspace
-  └─ Institution administration
+  ├─ Public demonstration workspace (sample data only)
+  ├─ Staff sign-in preview (inactive)
+  ├─ Respondent survey preview (no transmission)
+  └─ Public service directory
 
 Application layer
   ├─ Institution & organization
@@ -32,6 +33,15 @@ Platform
   └─ Vercel: production hosting, environment configuration, deployment logs
 ```
 
+## Public demonstration boundary
+
+- `/workspace` and `/survey/demo` are public preview routes.
+- Sample services, questions, campaigns, responses, metrics, and improvement actions are hard-coded illustrative records, not records read from Neon.
+- Additions and status changes stay in local React component state and reset on page refresh.
+- Demo routes do not call mutation APIs and do not write to the database.
+- The sign-in page at `/login` is UI-only, has disabled credential fields and no form submission/session handler.
+- No production API should accept anonymous writes. Do not reuse demo state for actual university records.
+
 ## Application conventions
 
 - Server Components by default; use Client Components only for interactive controls.
@@ -47,68 +57,47 @@ Platform
 
 ## Current database connectivity
 
-- `src/lib/db.ts` creates a server-only Neon HTTP client from `DATABASE_URL`.
+- `src/lib/db.ts` creates the pooled server-side Neon HTTP client from `DATABASE_URL`.
 - `GET /api/health/ready` is a read-only readiness check and intentionally returns no infrastructure detail.
-- The project has a Neon PostgreSQL 18 database in AWS Singapore (`aws-ap-southeast-1`), using the default `main` branch and `neondb` database.
-- The Data API and Realtime are not enabled. Neon Auth is disabled pending the institutional identity decision.
+- Neon PostgreSQL 18 is hosted in AWS Singapore (`aws-ap-southeast-1`), default branch `main`, database `neondb`.
+- Neon Auth, the Data API, and Realtime remain disabled pending institutional identity and product decisions.
 - Numbered migrations 0001 and 0002 establish the institution, organizational units, services, role definitions, staff identity references, scoped role assignments, and audit events.
-- The initial FCU institution and a provisional Research Office unit are seeded. No staff identity or role assignment is seeded.
-- The public service API and /services page expose only active services explicitly marked for public listing; internal service notes and staff records are excluded.
-- The /staff page is an informational role overview only. Authentication is disabled, and no staff-management mutation is exposed.
-- The Data API and Realtime are not enabled. Neon Auth is disabled pending the institutional identity decision.
-- Questionnaire, campaign, invitation, response, answer, and improvement tables are intentionally deferred until related institutional and privacy decisions are approved.
+- The initial FCU institution and provisional Research Office unit are seeded. No staff identity or role assignment is seeded.
+- The public service API returns only active records explicitly marked for public listing; the page remains empty until FCU's real service catalogue is approved and entered.
+- The `/staff` page is an informational role overview only. The `/login` page is a static inactive sign-in preview. Authentication and protected staff routes are not active.
+- Questionnaire, campaign, invitation, response, answer, and improvement tables remain deferred until the related institutional and privacy decisions are approved.
 
 ## Proposed source layout
 
 ```text
 src/
   app/
-    (public)/survey/[token]/
-    (workspace)/
     api/health/
-  features/
-    institution/
-    organization/
+    login/
+    survey/demo/
+    workspace/[[...section]]/
     services/
-    questionnaires/
-    campaigns/
-    responses/
-    analytics/
-    improvement-plans/
-    access-control/
-    audit/
+    staff/
   lib/
     db.ts
   server/
-    auth/
-    security/
-  shared/
-    schemas/
-    types/
-    ui/
+    access-control/
+    repositories/
 ```
 
-The folders are a target structure, not a claim that the modules are already implemented.
+The current folder tree also includes the access-control policy evaluator and role registry. Future protected modules remain gated by authentication and approval.
 
 ## Platform topology
 
 - One Vercel project: `fcucsm`, connected to [`engrken/fcucsm`](https://github.com/engrken/fcucsm).
 - Production URL: [`https://fcucsm.vercel.app`](https://fcucsm.vercel.app).
-- Source repository: `engrken/fcucsm`.
 - One production branch: `main`; routine Preview deployments are disabled.
-- Neon project: `fcucsm-db`, AWS Singapore, PostgreSQL 18, default branch `main`.
-- Staff authentication, schema migrations, and real data collection remain gated by institutional approval.
+- Neon project `fcucsm-db`, AWS Singapore, PostgreSQL 18, default branch `main`.
+- The staff identity provider, real data collection, and protected administration remain gated by institutional approval.
 
-## Observability
+## Observability and scaling
 
 - Record request correlation IDs and security-relevant audit events.
 - Do not log respondent answers, free-text comments, invitation secrets, access tokens, or environment values.
 - Track operational metrics without exposing respondent-level content.
-- Establish alert thresholds after baseline traffic is known.
-
-## Scaling principles
-
-1. Start with indexed PostgreSQL queries and server-side pagination.
-2. Precompute expensive aggregate reports only when query measurements justify them.
-3. Add background jobs only when execution time and reliability require them.
-4. Do not add Redis, message queues, microservices, or a separate analytics warehouse at foundation stage.
+- Start with indexed PostgreSQL queries and server-side pagination. Add caches, queues, or separate services only when measured requirements justify them.
