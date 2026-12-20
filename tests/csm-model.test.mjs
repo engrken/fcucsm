@@ -30,9 +30,9 @@ test("ARTA reference includes CC1–CC3 and all SQD0–SQD8 items", () => {
 
 test("online profile uses the online-specific SQD4, SQD6, and SQD7 wording", () => {
   const instrument = getCsmInstrument("arta_harmonized", "online");
-  assert.match(instrument.questions.find((question) => question.id === "sqd4")!.statement, /website/i);
-  assert.match(instrument.questions.find((question) => question.id === "sqd6")!.statement, /online transaction was secure/i);
-  assert.match(instrument.questions.find((question) => question.id === "sqd7")!.statement, /online support/i);
+  assert.match(instrument.questions.find((question) => question.id === "sqd4")?.statement ?? "", /website/i);
+  assert.match(instrument.questions.find((question) => question.id === "sqd6")?.statement ?? "", /online transaction was secure/i);
+  assert.match(instrument.questions.find((question) => question.id === "sqd7")?.statement ?? "", /online support/i);
 });
 
 test("education profile is explicitly separate from Citizen's Charter", () => {
