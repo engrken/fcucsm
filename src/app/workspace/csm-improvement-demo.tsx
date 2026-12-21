@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import {
   allowedCsmImprovementTransitions,
   canTransitionCsmImprovement,
@@ -15,7 +16,7 @@ import {
 
 
 const emptyDraft: CsmImprovementDraft = {
-  service: "Request for Academic Records",
+  serviceRef: "DEMO-SVC-01",
   sqdCode: "SQD1",
   finding: "",
   rootCause: "",
@@ -27,6 +28,9 @@ const emptyDraft: CsmImprovementDraft = {
 const statusOptions: CsmImprovementStatus[] = ["Open", "In progress", "For verification", "Closed"];
 
 export default function CsmImprovementDemo() {
+  const { services } = useDemoServiceRegister();
+  const activeServices = services.filter((service) => service.status === "Active");
+  const serviceRefs = activeServices.map((service) => service.code);
   const [records, setRecords] = useState<CsmImprovementRecord[]>(() => CSM_DEMO_IMPROVEMENT_RECORDS.map((record) => ({ ...record })));
   const [draft, setDraft] = useState<CsmImprovementDraft>(emptyDraft);
   const [filter, setFilter] = useState<"All" | CsmImprovementStatus>("All");
@@ -49,7 +53,7 @@ export default function CsmImprovementDemo() {
 
   function addAction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validateCsmImprovementDraft(draft);
+    const errors = validateCsmImprovementDraft(draft, serviceRefs);
     if (errors.length > 0) {
       setNotice(errors.join(" "));
       return;
@@ -112,7 +116,7 @@ export default function CsmImprovementDemo() {
             return (
               <article className="csm-improvement-card" key={record.id}>
                 <div className="csm-improvement-heading">
-                  <div><span className="csm-improvement-dimension">{record.sqdCode}</span><strong>{record.service}</strong></div>
+                  <div><span className="csm-improvement-dimension">{record.sqdCode}</span><strong>{services.find((service) => service.code === record.serviceRef)?.name ?? record.serviceRef}</strong></div>
                   <span className={"status-pill status-" + record.status.toLowerCase().replaceAll(" ", "-")}>{record.status}</span>
                 </div>
                 <div className="csm-improvement-grid">
@@ -147,7 +151,10 @@ export default function CsmImprovementDemo() {
       <article className="demo-panel">
         <div className="demo-panel-heading"><div><h2>Record a new improvement item</h2><p>Capture a finding and define an accountable response</p></div></div>
         <form className="csm-improvement-form" onSubmit={addAction}>
-          <label><span>Service</span><select value={draft.service} onChange={(event) => updateDraft("service", event.target.value)}>{["Request for Academic Records","Assessment and Payment","Library Borrowing and Assistance","Internal IT Service Request"].map((service) => <option key={service}>{service}</option>)}</select></label>
+          <label><span>Linked service register entry</span><select value={draft.serviceRef} onChange={(event) => {
+            const service = activeServices.find((item) => item.code === event.target.value);
+            setDraft((current) => ({ ...current, serviceRef: event.target.value, owner: service?.unit ?? current.owner }));
+          }} required>{activeServices.map((service) => <option key={service.code} value={service.code}>{service.code} · {service.name}</option>)}</select></label>
           <label><span>Related dimension</span><select value={draft.sqdCode} onChange={(event) => updateDraft("sqdCode", event.target.value)}>{["SQD0","SQD1","SQD2","SQD3","SQD4","SQD5","SQD6","SQD7","SQD8"].map((code) => <option key={code}>{code}</option>)}</select></label>
           <label className="csm-improvement-wide"><span>Observed finding</span><textarea rows={2} maxLength={500} value={draft.finding} onChange={(event) => updateDraft("finding", event.target.value)} placeholder="Describe the measured service gap…" required /></label>
           <label className="csm-improvement-wide"><span>Likely root cause</span><textarea rows={2} maxLength={500} value={draft.rootCause} onChange={(event) => updateDraft("rootCause", event.target.value)} placeholder="Describe the cause that the organization needs to address…" required /></label>
@@ -156,7 +163,7 @@ export default function CsmImprovementDemo() {
           <label><span>Target completion date</span><input type="date" value={draft.dueDate} onChange={(event) => updateDraft("dueDate", event.target.value)} required /></label>
           <button className="demo-button demo-button-primary" type="submit">Add improvement item</button>
         </form>
-        <p className="demo-note">The register is browser-local. In production, action assignment, evidence attachment, approval, and verification must be restricted to approved staff roles and tenant/service scope.</p>
+        <p className="demo-note">Each item is linked by canonical service reference from the shared Service Register. New entries are browser-local. In production, action assignment, evidence attachment, approval, and verification must be restricted to approved staff roles and tenant/service scope.</p>
       </article>
     </section>
   );

@@ -6,6 +6,7 @@ import {
   type CsmManagementReviewInputs,
 } from "@/lib/csm-management-review";
 import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import {
   validateManagementActionDraft,
   managementActionSourceKey,
@@ -44,6 +45,7 @@ const agenda = [
 ];
 
 export default function ManagementReviewDemo({ actions, sourceOptions, onAddAction, ...props }: ManagementReviewDemoProps) {
+  const { services } = useDemoServiceRegister();
   const snapshot = useMemo(() => calculateCsmManagementReviewSnapshot(props), [props]);
   const [reviewTitle, setReviewTitle] = useState("CSM and quality management review");
   const [reviewPeriod, setReviewPeriod] = useState("FY 2026 demonstration period");
@@ -173,7 +175,7 @@ export default function ManagementReviewDemo({ actions, sourceOptions, onAddActi
         <div className="csm-mr-action-list">
           {CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => <div key={item.id}>
             <span className="csm-improvement-dimension">{item.sqdCode}</span>
-            <div><strong>{item.service}</strong><p>{item.action}</p><small>{item.owner} · Due {item.dueDate} · {item.effectiveness}</small></div>
+            <div><strong>{services.find((service) => service.code === item.serviceRef)?.name ?? item.serviceRef}</strong><p>{item.action}</p><small>{item.owner} · Due {item.dueDate} · {item.effectiveness}</small></div>
             <em>{item.status}</em>
           </div>)}
         </div>
@@ -216,7 +218,7 @@ export default function ManagementReviewDemo({ actions, sourceOptions, onAddActi
         <section><h2>Executive performance summary</h2><p>{snapshot.responseCount} synthetic CSM responses against {snapshot.transactionCount} completed transactions; response rate {snapshot.responseRate === null ? "not available" : snapshot.responseRate.toFixed(1) + "%"}. SQD0 {snapshot.sqd0.percentage === null ? "not available" : snapshot.sqd0.percentage.toFixed(1) + "%"}. Combined SQD1–SQD8 {snapshot.overallPercentage === null ? "not available" : snapshot.overallPercentage.toFixed(1) + "%"}.</p><p>{snapshot.objectivesNeedingAttention} objectives need attention; {snapshot.openComplaintAppealCount} complaints / appeals remain open; {snapshot.activeRiskCount} active risks; {snapshot.openQualityFindingCount} open quality findings; {snapshot.pendingAuditCount} audits not closed / completed.</p></section>
         <section><h2>Management review agenda inputs</h2><ol>{agenda.map((item,index) => <li key={item.number}><b>{item.title}:</b> {agendaStatus[index].note}</li>)}</ol></section>
         <section><h2>Quality objectives</h2><table><thead><tr><th>Objective</th><th>Target</th><th>Actual</th><th>Status</th></tr></thead><tbody>{props.objectives.map((item) => <tr key={item.reference}><td>{item.objective}</td><td>{item.target}</td><td>{item.actual}</td><td>{item.status}</td></tr>)}</tbody></table></section>
-        <section><h2>CSM improvement actions</h2><table><thead><tr><th>Service / dimension</th><th>Action</th><th>Owner</th><th>Status / effectiveness</th></tr></thead><tbody>{CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => <tr key={item.id}><td>{item.service} · {item.sqdCode}</td><td>{item.action}</td><td>{item.owner}</td><td>{item.status} · {item.effectiveness}</td></tr>)}</tbody></table></section>
+        <section><h2>CSM improvement actions</h2><table><thead><tr><th>Service / dimension</th><th>Action</th><th>Owner</th><th>Status / effectiveness</th></tr></thead><tbody>{CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => <tr key={item.id}><td>{services.find((service) => service.code === item.serviceRef)?.name ?? item.serviceRef} · {item.sqdCode}</td><td>{item.action}</td><td>{item.owner}</td><td>{item.status} · {item.effectiveness}</td></tr>)}</tbody></table></section>
         <section><h2>Decisions and follow-up</h2>{actions.length ? <table><thead><tr><th>Decision / action</th><th>Source</th><th>Functional area</th><th>Accountable unit</th><th>Due</th><th>Status</th></tr></thead><tbody>{actions.map((item) => <tr key={item.id}><td>{item.action}</td><td>{item.sourceType} · {item.sourceRef}</td><td>{item.functionalArea}</td><td>{item.accountableUnit}</td><td>{item.dueDate}</td><td>{item.status}</td></tr>)}</tbody></table> : <p>No decisions have been entered in this draft.</p>}</section>
         <section><h2>Discussion notes</h2><p>{minutes || "No discussion notes have been entered."}</p></section>
         <section><h2>Review and approval</h2><p>Prepared by: CSM Portal demonstration</p><p>Reviewed by: ___________________________</p><p>Approved by: __________________________</p><p>Date: __________________</p></section>
