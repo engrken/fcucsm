@@ -149,7 +149,7 @@ export function validateQualityProviderDraft(
   if (draft.kind !== "Internal unit" && draft.reviewFrequency.trim().length < 2) {
     errors.push("Set a review frequency for this external or shared provider.");
   }
-  if (draft.nextReviewDate && !isCalendarDate(draft.nextReviewDate)) errors.push("Enter a valid next provider review date.");
+  if (draft.nextReviewDate && !isCalendarDate(draft.nextReviewDate)) errors.push("Enter a valid next review date for this provider.");
   if (draft.evaluationStatus === "Acceptable" || draft.evaluationStatus === "Conditionally accepted") {
     if (draft.evidenceReference.trim().length < 3) errors.push("Record an evaluation evidence reference before accepting a provider.");
     if (!isCalendarDate(draft.nextReviewDate)) errors.push("Set the next review date before accepting a provider.");
