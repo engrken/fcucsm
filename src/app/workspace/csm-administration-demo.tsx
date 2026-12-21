@@ -3,20 +3,20 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { calculateCsmResponseRate } from "@/lib/csm-model";
 import { csmDemoCoverageRows } from "@/lib/csm-demo-data";
-import { ORGANIZATION_FUNCTIONAL_AREAS, DEFAULT_ORGANIZATION_FUNCTIONAL_AREA } from "@/lib/organization-setup";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 
 type ServiceCoverage = {
   id: number;
   functionalArea: string;
   office: string;
-  service: string;
+  serviceRef: string;
   population: "External" | "Internal";
   transactions: number;
   responses: number;
 };
 
 const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCoverage[]>((groups, row) => {
-  const existing = groups.find((item) => item.functionalArea === row.functionalArea && item.office === row.office && item.service === row.service);
+  const existing = groups.find((item) => item.serviceRef === row.serviceRef && item.population === row.population);
   if (existing) {
     existing.transactions += row.transactions;
     existing.responses += row.responses;
@@ -26,7 +26,7 @@ const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCov
     id: groups.length + 1,
     functionalArea: row.functionalArea,
     office: row.office,
-    service: row.service,
+    serviceRef: row.serviceRef,
     population: row.population,
     transactions: row.transactions,
     responses: row.responses,
@@ -35,14 +35,15 @@ const initialCoverage: ServiceCoverage[] = csmDemoCoverageRows.reduce<ServiceCov
 }, []);
 
 export default function CsmAdministrationDemo() {
+  const { services } = useDemoServiceRegister();
+  const activeServices = services.filter((service) => service.status === "Active");
   const [rows, setRows] = useState(initialCoverage);
   const [periodName, setPeriodName] = useState("FY 2026 Client Satisfaction Measurement");
   const [startDate, setStartDate] = useState("2026-01-01");
   const [endDate, setEndDate] = useState("2026-12-31");
   const [closed, setClosed] = useState(false);
-  const [functionalArea, setFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
-  const [office, setOffice] = useState("");
-  const [service, setService] = useState("");
+  const [serviceRef, setServiceRef] = useState("DEMO-SVC-01");
+  const selectedService = activeServices.find((service) => service.code === serviceRef) ?? activeServices[0] ?? null;
   const [population, setPopulation] = useState<"External" | "Internal">("External");
   const [transactions, setTransactions] = useState("0");
   const [responses, setResponses] = useState("0");
@@ -59,23 +60,21 @@ export default function CsmAdministrationDemo() {
     event.preventDefault();
     const transactionCount = Number(transactions);
     const responseCount = Number(responses);
-    if (closed || !dateRangeValid || !functionalArea.trim() || !office.trim() || !service.trim() ||
+    if (closed || !dateRangeValid || !selectedService ||
       !Number.isSafeInteger(transactionCount) || !Number.isSafeInteger(responseCount) ||
       transactionCount < 0 || responseCount < 0 || responseCount > transactionCount) {
-      setNotice("Check the period dates, office/service details, and counts. Responses cannot exceed completed transactions.");
+      setNotice("Select an active service, check the period dates and counts. Responses cannot exceed completed transactions.");
       return;
     }
     setRows((current) => [...current, {
       id: Math.max(0, ...current.map((row) => row.id)) + 1,
-      functionalArea,
-      office: office.trim(),
-      service: service.trim(),
+      functionalArea: selectedService.functionalArea,
+      office: selectedService.unit,
+      serviceRef: selectedService.code,
       population,
       transactions: transactionCount,
       responses: responseCount,
     }]);
-    setOffice("");
-    setService("");
     setTransactions("0");
     setResponses("0");
     setNotice("Sample service coverage was added in this browser session only.");
@@ -119,7 +118,7 @@ export default function CsmAdministrationDemo() {
                 const rate = calculateCsmResponseRate(row.transactions, row.responses);
                 return <tr key={row.id}>
                   <td>{row.functionalArea}</td>
-                  <td><strong>{row.office}</strong><small>{row.service}</small></td>
+                  <td><strong>{row.office}</strong><small>{services.find((service) => service.code === row.serviceRef)?.name ?? row.serviceRef}</small></td>
                   <td>{row.population}</td>
                   <td>{row.transactions.toLocaleString()}</td>
                   <td>{row.responses.toLocaleString()}</td>
@@ -145,14 +144,13 @@ export default function CsmAdministrationDemo() {
         <div className="demo-panel-heading"><div><h2>Add service coverage</h2><p>Enter completed service transactions and received responses</p></div><span className={"status-pill " + (closed ? "status-closed" : "status-active")}>{closed ? "Closed" : "Open"}</span></div>
         {notice ? <div className="demo-feedback" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></div> : null}
         <form className="csm-coverage-form" onSubmit={addCoverage}>
-          <label><span>Functional area</span><select value={functionalArea} onChange={(event) => setFunctionalArea(event.target.value)} disabled={closed}>{ORGANIZATION_FUNCTIONAL_AREAS.map((area) => <option key={area}>{area}</option>)}</select></label>
-          <label><span>Accountable organizational unit</span><input value={office} onChange={(event) => setOffice(event.target.value)} maxLength={100} placeholder="e.g. Admissions Office" required disabled={closed} /></label>
-          <label><span>Service name</span><input value={service} onChange={(event) => setService(event.target.value)} maxLength={120} placeholder="e.g. New student application" required disabled={closed} /></label>
+          <label className="csm-coverage-form-wide"><span>Service catalogue entry</span><select value={selectedService?.code ?? ""} onChange={(event) => setServiceRef(event.target.value)} required disabled={closed || activeServices.length === 0}>{activeServices.map((service) => <option key={service.code} value={service.code}>{service.code} · {service.name}</option>)}</select><small>{selectedService ? selectedService.functionalArea + " · " + selectedService.unit : "Add or activate a service in the Service Catalogue first."}</small></label>
           <label><span>Client population</span><select value={population} onChange={(event) => setPopulation(event.target.value as "External" | "Internal")} disabled={closed}><option value="External">External</option><option value="Internal">Internal</option></select></label>
           <label><span>Completed transactions</span><input type="number" min="0" step="1" value={transactions} onChange={(event) => setTransactions(event.target.value)} required disabled={closed} /></label>
           <label><span>Feedback responses</span><input type="number" min="0" step="1" value={responses} onChange={(event) => setResponses(event.target.value)} required disabled={closed} /></label>
           <button className="demo-button demo-button-primary" type="submit" disabled={closed || !dateRangeValid}>Add sample coverage</button>
         </form>
+        {!closed && activeServices.length === 0 ? <p className="demo-note">No active services are available. Add or activate a service in the Service Catalogue first.</p> : null}
         {closed ? <p className="demo-note">The measurement period is closed. Its sample service coverage is read-only.</p> : null}
       </article>
     </section>

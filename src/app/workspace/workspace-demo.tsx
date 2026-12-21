@@ -188,7 +188,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
                 const transactionDate = new Date(response.transactionDate + "T00:00:00");
                 return (
                   <article className="demo-response-card" key={response.id}>
-                    <div className="demo-response-meta"><code>{response.id}</code><span>{response.service}</span><time dateTime={response.transactionDate}>{transactionDate.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</time></div>
+                    <div className="demo-response-meta"><code>{response.id}</code><span>{services.find((service) => service.code === response.serviceRef)?.name ?? response.serviceRef}</span><time dateTime={response.transactionDate}>{transactionDate.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</time></div>
                     <div className="demo-rating" aria-label={"SQD0 response " + (rating === null ? "not rated" : rating + " out of 5")}>SQD0 <b>{rating === null ? "Not rated" : rating + "/5"}</b></div>
                     <p>{response.functionalArea} · {response.office} · {response.population} client · {response.channel === "online" ? "Online / digital" : "On-site / face-to-face"}</p>
                   </article>

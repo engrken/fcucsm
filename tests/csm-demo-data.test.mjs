@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { CSM_DEMO_SERVICE_REGISTER } from "../src/lib/csm-service-register.ts";
 import {
   DEFAULT_CSM_DEMO_FILTERS,
   csmDemoCoverageRows,
@@ -25,7 +26,7 @@ test("each channel-level coverage row reconciles to matching answer records", ()
       response.period === coverage.period
       && response.functionalArea === coverage.functionalArea
       && response.office === coverage.office
-      && response.service === coverage.service
+      && response.serviceRef === coverage.serviceRef
       && response.population === coverage.population
       && response.channel === coverage.channel,
     );
@@ -57,7 +58,7 @@ test("functional-area, office, service, population, and period filters compose",
     period: "FY 2026",
     functionalArea: "Administration",
     office: "Registrar’s Office",
-    service: "Request for Academic Records",
+    serviceRef: "DEMO-SVC-01",
     population: "External",
     channel: "online",
   };
@@ -90,8 +91,22 @@ test("impossible filter combinations return an empty scope without leaking rows"
   const filters = {
     ...DEFAULT_CSM_DEMO_FILTERS,
     office: "Registrar’s Office",
-    service: "Internal IT Service Request",
+    serviceRef: "DEMO-SVC-04",
   };
   assert.equal(filterCsmDemoCoverage(filters).length, 0);
   assert.equal(filterCsmDemoResponses(filters).length, 0);
+});
+
+test("all coverage and response records reference existing canonical services", () => {
+  const known = new Set(CSM_DEMO_SERVICE_REGISTER.map((service) => service.code));
+  for (const row of [...csmDemoCoverageRows, ...csmDemoResponses]) {
+    assert.ok(known.has(row.serviceRef), row.id + " references an unknown service");
+  }
+  assert.equal(new Set(csmDemoCoverageRows.map((row) => row.serviceRef)).size, 4);
+});
+
+test("service filters use canonical references rather than display-name strings", () => {
+  const filters = { ...DEFAULT_CSM_DEMO_FILTERS, serviceRef: "DEMO-SVC-01" };
+  assert.deepEqual(filterCsmDemoResponses(filters).map((row) => row.id), ["DEMO-001", "DEMO-002", "DEMO-003"]);
+  assert.equal(total(filterCsmDemoCoverage(filters), "transactions"), 5);
 });

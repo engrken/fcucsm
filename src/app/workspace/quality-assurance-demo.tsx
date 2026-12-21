@@ -361,11 +361,11 @@ export default function QualityAssuranceDemo() {
     ...audits.map((item) => ({ sourceType: "Internal audit" as const, sourceRef: item.id, label: item.process, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
     ...findings.map((item) => ({ sourceType: "CAPA finding" as const, sourceRef: item.id, label: item.finding, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
     ...CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => {
-      const service = services.find((entry) => entry.name === item.service);
+      const service = services.find((entry) => entry.code === item.serviceRef);
       return {
         sourceType: "CSM improvement" as const,
         sourceRef: "CSM-IMP-" + String(item.id).padStart(3, "0"),
-        label: (service?.name ?? item.service) + " · " + item.sqdCode,
+        label: (service?.name ?? item.serviceRef) + " · " + item.sqdCode,
         functionalArea: service?.functionalArea ?? "Administration",
         accountableUnit: service?.unit ?? item.owner,
         supportingUnits: [],

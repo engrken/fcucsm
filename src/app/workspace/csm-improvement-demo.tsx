@@ -20,7 +20,7 @@ const emptyDraft: CsmImprovementDraft = {
   finding: "",
   rootCause: "",
   action: "",
-  owner: "",
+  owner: "Registrar’s Office",
   dueDate: "",
 };
 

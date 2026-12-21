@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import {
   calculateCsmResponseRate,
   calculateCsmScores,
@@ -21,7 +22,7 @@ const uniqueSorted = (values: string[]) => [...new Set(values)].sort((a, b) => a
 const periods = uniqueSorted(csmDemoCoverageRows.map((row) => row.period));
 const functionalAreas = uniqueSorted(csmDemoCoverageRows.map((row) => row.functionalArea));
 const offices = uniqueSorted(csmDemoCoverageRows.map((row) => row.office));
-const services = uniqueSorted(csmDemoCoverageRows.map((row) => row.service));
+const serviceRefs = uniqueSorted(csmDemoCoverageRows.map((row) => row.serviceRef));
 
 function channelLabel(channel: string) {
   return channel === "online" ? "Online / digital" : "On-site / face-to-face";
@@ -98,7 +99,7 @@ function canDisplayCoverageBreakdown(
       response.period === row.period &&
       response.functionalArea === row.functionalArea &&
       response.office === row.office &&
-      response.service === row.service &&
+      response.serviceRef === row.serviceRef &&
       response.population === row.population &&
       response.channel === row.channel,
     ).length;
@@ -107,6 +108,7 @@ function canDisplayCoverageBreakdown(
 }
 
 export default function CsmReportDemo() {
+  const { services } = useDemoServiceRegister();
   const [filters, setFilters] = useState<CsmDemoFilters>(() => ({ ...DEFAULT_CSM_DEMO_FILTERS }));
   const coverage = useMemo(() => filterCsmDemoCoverage(filters), [filters]);
   const responses = useMemo(() => filterCsmDemoResponses(filters), [filters]);
@@ -134,7 +136,7 @@ export default function CsmReportDemo() {
     ["Period", filterDescription(filters.period, "All available periods")],
     ["Functional area", filterDescription(filters.functionalArea, "All functional areas")],
     ["Accountable unit", filterDescription(filters.office, "All organizational units")],
-    ["Service", filterDescription(filters.service, "All services")],
+    ["Service", filters.serviceRef === ALL_CSM_DEMO_FILTER ? "All services" : services.find((service) => service.code === filters.serviceRef)?.name ?? filters.serviceRef],
     ["Client population", filterDescription(filters.population, "All populations")],
     ["Collection channel", filterDescription(filters.channel, "All channels")],
   ] as const;
@@ -162,7 +164,7 @@ export default function CsmReportDemo() {
           <label><span>Measurement period</span><select value={filters.period} onChange={(event) => updateFilter("period", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All periods</option>{periods.map((period) => <option key={period}>{period}</option>)}</select></label>
           <label><span>Functional area</span><select value={filters.functionalArea} onChange={(event) => updateFilter("functionalArea", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All functional areas</option>{functionalAreas.map((area) => <option key={area}>{area}</option>)}</select></label>
           <label><span>Accountable organizational unit</span><select value={filters.office} onChange={(event) => updateFilter("office", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All offices</option>{offices.map((office) => <option key={office}>{office}</option>)}</select></label>
-          <label><span>Service</span><select value={filters.service} onChange={(event) => updateFilter("service", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All services</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
+          <label><span>Service</span><select value={filters.serviceRef} onChange={(event) => updateFilter("serviceRef", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All services</option>{serviceRefs.map((serviceRef) => { const service = services.find((item) => item.code === serviceRef); return <option key={serviceRef} value={serviceRef}>{service?.name ?? serviceRef}</option>; })}</select></label>
           <label><span>Client population</span><select value={filters.population} onChange={(event) => updateFilter("population", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All populations</option><option value="External">External</option><option value="Internal">Internal</option></select></label>
           <label><span>Collection channel</span><select value={filters.channel} onChange={(event) => updateFilter("channel", event.target.value)}><option value={ALL_CSM_DEMO_FILTER}>All channels</option><option value="on_site">On-site / face-to-face</option><option value="online">Online / digital</option></select></label>
         </div>
@@ -208,12 +210,12 @@ export default function CsmReportDemo() {
             <table className="demo-table csm-report-coverage-table">
               <thead><tr><th>Functional area</th><th>Accountable unit</th><th>Service</th><th>Population</th><th>Channel</th><th>Transactions</th><th>Responses</th><th>Response rate</th></tr></thead>
               <tbody>{coverage.map((row) => {
-                const matchingResponses = responses.filter((response) => response.period === row.period && response.functionalArea === row.functionalArea && response.office === row.office && response.service === row.service && response.population === row.population && response.channel === row.channel).length;
+                const matchingResponses = responses.filter((response) => response.period === row.period && response.functionalArea === row.functionalArea && response.office === row.office && response.serviceRef === row.serviceRef && response.population === row.population && response.channel === row.channel).length;
                 const rate = calculateCsmResponseRate(row.transactions, matchingResponses);
                 return <tr key={row.id}>
                   <td>{row.functionalArea}</td>
                   <td>{row.office}</td>
-                  <td>{row.service}</td>
+                  <td>{services.find((service) => service.code === row.serviceRef)?.name ?? row.serviceRef}</td>
                   <td>{row.population}</td>
                   <td>{channelLabel(row.channel)}</td>
                   <td>{row.transactions.toLocaleString()}</td>
@@ -373,13 +375,13 @@ export default function CsmReportDemo() {
                     response.period === row.period &&
                     response.functionalArea === row.functionalArea &&
                     response.office === row.office &&
-                    response.service === row.service &&
+                    response.serviceRef === row.serviceRef &&
                     response.population === row.population &&
                     response.channel === row.channel,
                   ).length;
                   const rate = calculateCsmResponseRate(row.transactions, count);
                   return <tr key={row.id}>
-                    <td>{row.functionalArea}</td><td>{row.office}</td><td>{row.service}</td><td>{row.population}</td>
+                    <td>{row.functionalArea}</td><td>{row.office}</td><td>{services.find((service) => service.code === row.serviceRef)?.name ?? row.serviceRef}</td><td>{row.population}</td>
                     <td>{channelLabel(row.channel)}</td><td>{row.transactions}</td><td>{count}</td>
                     <td>{rate === null ? "—" : rate.toFixed(1) + "%"}</td>
                   </tr>;

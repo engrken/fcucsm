@@ -2,7 +2,7 @@ export type CsmImprovementStatus = "Open" | "In progress" | "For verification" |
 export type CsmEffectiveness = "Not assessed" | "Effective" | "Not effective";
 
 export interface CsmImprovementDraft {
-  service: string;
+  serviceRef: string;
   sqdCode: string;
   finding: string;
   rootCause: string;
@@ -19,9 +19,9 @@ export interface CsmImprovementRecord extends CsmImprovementDraft {
 
 const validSqdCodes = new Set(["SQD0","SQD1","SQD2","SQD3","SQD4","SQD5","SQD6","SQD7","SQD8"]);
 
-export function validateCsmImprovementDraft(draft: CsmImprovementDraft): string[] {
+export function validateCsmImprovementDraft(draft: CsmImprovementDraft, serviceRefs: readonly string[] = []): string[] {
   const errors: string[] = [];
-  if (draft.service.trim().length < 3) errors.push("Select a service.");
+  if (draft.serviceRef.trim().length < 3 || !serviceRefs.includes(draft.serviceRef)) errors.push("Select an existing service from the shared Service Register.");
   if (!validSqdCodes.has(draft.sqdCode)) errors.push("Select a valid SQD finding.");
   if (draft.finding.trim().length < 10) errors.push("Describe the observed finding in at least 10 characters.");
   if (draft.rootCause.trim().length < 10) errors.push("Describe the likely root cause in at least 10 characters.");

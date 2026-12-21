@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { CSM_DEMO_SERVICE_REGISTER } from "../src/lib/csm-service-register.ts";
+import { CSM_DEMO_IMPROVEMENT_RECORDS } from "../src/lib/csm-improvement-demo-data.ts";
 import {
   allowedCsmImprovementTransitions,
   canCloseCsmImprovement,
@@ -42,4 +44,12 @@ test("only an effective action with evidence can move from verification to close
   assert.equal(canTransitionCsmImprovement("For verification", "Closed", "Effective", ""), false);
   assert.equal(canTransitionCsmImprovement("For verification", "Closed", "Effective", "EVD-01"), true);
   assert.equal(canTransitionCsmImprovement("Open", "Closed", "Effective", "EVD-01"), false);
+});
+
+test("each sample improvement record links to a registered service", () => {
+  const known = new Set(CSM_DEMO_SERVICE_REGISTER.map((service) => service.code));
+  assert.equal(CSM_DEMO_IMPROVEMENT_RECORDS.length, 3);
+  for (const record of CSM_DEMO_IMPROVEMENT_RECORDS) {
+    assert.ok(known.has(record.serviceRef), "Improvement " + record.id + " has an unknown service reference");
+  }
 });

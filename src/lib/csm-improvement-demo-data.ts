@@ -3,7 +3,7 @@ import type { CsmImprovementRecord } from "./csm-improvement";
 export const CSM_DEMO_IMPROVEMENT_RECORDS: readonly CsmImprovementRecord[] = [
   {
     id: 1,
-    service: "Request for Academic Records",
+    serviceRef: "DEMO-SVC-01",
     sqdCode: "SQD4",
     finding: "Clients have difficulty locating the requirements before starting the request.",
     rootCause: "The service page uses outdated labels and does not show the current checklist.",
@@ -16,7 +16,7 @@ export const CSM_DEMO_IMPROVEMENT_RECORDS: readonly CsmImprovementRecord[] = [
   },
   {
     id: 2,
-    service: "Assessment and Payment",
+    serviceRef: "DEMO-SVC-02",
     sqdCode: "SQD1",
     finding: "Clients report longer-than-expected waiting time during peak enrollment.",
     rootCause: "Transaction volume is concentrated in a single service counter.",
@@ -29,7 +29,7 @@ export const CSM_DEMO_IMPROVEMENT_RECORDS: readonly CsmImprovementRecord[] = [
   },
   {
     id: 3,
-    service: "Library Borrowing and Assistance",
+    serviceRef: "DEMO-SVC-03",
     sqdCode: "SQD3",
     finding: "First-time users are unsure where to complete borrowing steps.",
     rootCause: "Wayfinding signs do not match the current library service layout.",
