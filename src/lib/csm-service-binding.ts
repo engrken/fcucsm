@@ -1,5 +1,5 @@
 import type { CsmChannel, CsmProfile } from "./csm-model";
-import { CSM_DEMO_SERVICE_REGISTER } from "./csm-service-register";
+import { CSM_DEMO_SERVICE_REGISTER } from "./csm-service-register.ts";
 
 export interface CsmDemoServiceBinding {
   id: string;
