@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import {
   getCsmInstrument,
   nextCsmVersion,
@@ -12,38 +13,54 @@ import {
 } from "@/lib/csm-model";
 
 export default function CsmQuestionnaireDemo() {
-  const [profile, setProfile] = useState<CsmProfile>("institutional_education");
+  const { services } = useDemoServiceRegister();
+  const [selectedServiceRef, setSelectedServiceRef] = useState("DEMO-SVC-01");
   const [channel, setChannel] = useState<CsmChannel>("on_site");
   const [wording, setWording] = useState<Partial<Record<CsmSqdId, string>>>({});
   const [status, setStatus] = useState<"Draft" | "In review" | "Published">("Draft");
   const [published, setPublished] = useState<CsmQuestionnaireVersion[]>([]);
-  const instrument = useMemo(() => getCsmInstrument(profile, channel), [profile, channel]);
-  const nextVersion = nextCsmVersion(published.at(-1)?.version ?? null);
-  const errors = validateCsmInstrument(profile, channel, wording);
-  const isEditable = status === "Draft" && profile === "institutional_education";
+  const eligibleServices = useMemo(
+    () => services.filter((service) => service.status === "Active" && service.questionnaireBinding !== null),
+    [services],
+  );
+  const selectedService = eligibleServices.find((service) => service.code === selectedServiceRef) ?? eligibleServices[0] ?? null;
+  const profile: CsmProfile = selectedService?.questionnaireBinding?.profile ?? "institutional_education";
+  const allowedChannels = selectedService?.questionnaireBinding?.channels ?? [];
+  const activeChannel = allowedChannels.includes(channel) ? channel : allowedChannels[0] ?? channel;
+  const instrument = useMemo(() => getCsmInstrument(profile, activeChannel), [profile, activeChannel]);
+  const nextVersion = nextCsmVersion(
+    published.filter((version) => version.serviceRef === selectedService?.code && version.channel === activeChannel && version.profile === profile).at(-1)?.version ?? null,
+  );
+  const errors = validateCsmInstrument(profile, activeChannel, wording);
+  const isEditable = status === "Draft" && selectedService !== null && profile === "institutional_education";
 
-  function selectProfile(next: CsmProfile) {
-    setProfile(next);
+  function selectService(nextReference: string) {
+    const next = eligibleServices.find((service) => service.code === nextReference);
+    if (!next?.questionnaireBinding) return;
+    setSelectedServiceRef(next.code);
+    setChannel(next.questionnaireBinding.channels[0] ?? "on_site");
     setWording({});
     setStatus("Draft");
   }
 
   function selectChannel(next: CsmChannel) {
+    if (!allowedChannels.includes(next)) return;
     setChannel(next);
     setWording({});
     setStatus("Draft");
   }
 
   function submitForReview() {
-    if (status === "Draft" && errors.length === 0) setStatus("In review");
+    if (status === "Draft" && selectedService && allowedChannels.includes(activeChannel) && errors.length === 0) setStatus("In review");
   }
 
   function approveVersion() {
-    if (status !== "In review" || errors.length > 0) return;
+    if (status !== "In review" || !selectedService || !allowedChannels.includes(activeChannel) || errors.length > 0) return;
     const snapshot: CsmQuestionnaireVersion = {
       version: nextVersion,
+      serviceRef: selectedService.code,
       profile,
-      channel,
+      channel: activeChannel,
       wording: Object.fromEntries(instrument.questions.map((question) => [question.id, wording[question.id] ?? question.statement])) as Record<CsmSqdId, string>,
     };
     setPublished((current) => [...current, snapshot]);
@@ -53,7 +70,7 @@ export default function CsmQuestionnaireDemo() {
   function createRevision() {
     const latest = published.at(-1);
     if (!latest || status !== "Published") return;
-    setProfile(latest.profile);
+    if (latest.serviceRef && eligibleServices.some((service) => service.code === latest.serviceRef)) setSelectedServiceRef(latest.serviceRef);
     setChannel(latest.channel);
     setWording({ ...latest.wording });
     setStatus("Draft");
@@ -78,24 +95,30 @@ export default function CsmQuestionnaireDemo() {
 
           <div className="csm-instrument-selector">
             <label>
-              <span>Questionnaire profile</span>
-              <select value={profile} disabled={status !== "Draft"} onChange={(event) => selectProfile(event.target.value as CsmProfile)}>
-                <option value="institutional_education">Institutional CSM — Education</option>
-                <option value="arta_harmonized">ARTA Harmonized CSM reference</option>
+              <span>Service catalogue entry</span>
+              <select value={selectedService?.code ?? ""} disabled={status !== "Draft" || eligibleServices.length === 0} onChange={(event) => selectService(event.target.value)}>
+                {eligibleServices.length === 0 ? <option value="">No questionnaire-enabled services</option> : null}
+                {eligibleServices.map((service) => <option key={service.code} value={service.code}>{service.code} · {service.name} — {service.unit}</option>)}
               </select>
             </label>
             <label>
+              <span>Questionnaire profile · set by service binding</span>
+              <input value={selectedService?.questionnaireBinding?.profile === "arta_harmonized" ? "ARTA Harmonized CSM reference" : "Institutional CSM — Education"} readOnly />
+            </label>
+            <label>
               <span>Collection channel</span>
-              <select value={channel} disabled={status !== "Draft"} onChange={(event) => selectChannel(event.target.value as CsmChannel)}>
-                <option value="on_site">On-site / face-to-face</option>
-                <option value="online">Online / digital</option>
+              <select value={activeChannel} disabled={status !== "Draft" || !selectedService} onChange={(event) => selectChannel(event.target.value as CsmChannel)}>
+                {allowedChannels.includes("on_site") ? <option value="on_site">On-site / face-to-face</option> : null}
+                {allowedChannels.includes("online") ? <option value="online">Online / digital</option> : null}
               </select>
             </label>
           </div>
+          {!selectedService ? <p className="csm-lock-note">No active service has an approved questionnaire binding. Configure a trusted service binding before preparing a collection instrument.</p> : null}
 
           <div className="csm-profile-notice">
             <strong>{instrument.label}</strong>
             <p>{instrument.notice}</p>
+            {selectedService?.questionnaireBinding ? <p>Service binding: <strong>{selectedService.code}</strong> · sample configuration {selectedService.questionnaireBinding.sampleVersion} · channel version {selectedService.questionnaireBinding.questionnaireVersionIds[activeChannel] ?? "not configured"}.</p> : null}
           </div>
 
           <div className="csm-core-summary">
@@ -156,7 +179,7 @@ export default function CsmQuestionnaireDemo() {
           ) : null}
 
           <div className="csm-questionnaire-actions">
-            {status === "Draft" ? <button className="demo-button demo-button-primary" type="button" onClick={submitForReview} disabled={errors.length > 0}>Submit for review</button> : null}
+            {status === "Draft" ? <button className="demo-button demo-button-primary" type="button" onClick={submitForReview} disabled={!selectedService || !allowedChannels.includes(activeChannel) || errors.length > 0}>Submit for review</button> : null}
             {status === "In review" ? (
               <>
                 <button className="demo-button" type="button" onClick={() => setStatus("Draft")}>Return to draft</button>
@@ -172,7 +195,7 @@ export default function CsmQuestionnaireDemo() {
           <article className="demo-panel">
             <div className="demo-panel-heading"><div><h2>Approval path</h2><p>Controlled instrument release</p></div></div>
             <ol className="demo-step-list">
-              <li className={status !== "Draft" ? "done" : "current"}><span>1</span><div><strong>Prepare instrument</strong><small>Choose the applicable profile and channel.</small></div></li>
+              <li className={status !== "Draft" ? "done" : "current"}><span>1</span><div><strong>Prepare instrument</strong><small>Choose a bound service and an enabled collection channel.</small></div></li>
               <li className={status === "In review" || status === "Published" ? "done" : ""}><span>2</span><div><strong>Review wording</strong><small>Check suitability and scope.</small></div></li>
               <li className={status === "Published" ? "done" : ""}><span>3</span><div><strong>Approve version</strong><small>Preserve a read-only snapshot.</small></div></li>
             </ol>
@@ -184,8 +207,8 @@ export default function CsmQuestionnaireDemo() {
             {published.length === 0 ? <p className="questionnaire-empty-history">No published versions in this session.</p> : (
               <div className="questionnaire-version-list">
                 {published.slice().reverse().map((version) => (
-                  <div className="questionnaire-version-row" key={version.version}>
-                    <div><strong>Version {version.version}</strong><small>{version.profile === "arta_harmonized" ? "ARTA reference" : "Education profile"} · {version.channel === "online" ? "Online" : "On-site"}</small></div>
+                  <div className="questionnaire-version-row" key={(version.serviceRef ?? "unlinked") + "-" + version.version + "-" + version.channel}>
+                    <div><strong>Version {version.version}</strong><small>{services.find((service) => service.code === version.serviceRef)?.name ?? version.serviceRef ?? "Unlinked sample"} · {version.profile === "arta_harmonized" ? "ARTA reference" : "Education profile"} · {version.channel === "online" ? "Online" : "On-site"}</small></div>
                     <span className="status-pill status-published">Published</span>
                   </div>
                 ))}

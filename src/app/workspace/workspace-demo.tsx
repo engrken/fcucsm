@@ -9,6 +9,8 @@ import CsmReportDemo from "./csm-report-demo";
 import CsmImprovementDemo from "./csm-improvement-demo";
 import { csmDemoResponses } from "@/lib/csm-demo-data";
 import { ORGANIZATION_FUNCTIONAL_AREAS, DEFAULT_ORGANIZATION_FUNCTIONAL_AREA } from "@/lib/organization-setup";
+import { validateCsmDemoServiceDraft } from "@/lib/csm-service-register";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import { useMemo, useState, type FormEvent } from "react";
 
 type SectionKey = "overview" | "services" | "questionnaires" | "administration" | "responses" | "reports" | "improvements" | "quality" | "settings";
@@ -27,14 +29,6 @@ const navigation: { key: SectionKey; label: string; short: string; href: Workspa
   { key: "settings", label: "Organization setup", short: "OR", href: "/workspace/settings" },
 ];
 
-const initialServices = [
-  { id: 1, code: "DEMO-SVC-01", name: "Request for Academic Records", functionalArea: "Administration", unit: "Registrar’s Office", category: "Academic records", status: "Active" as DemoStatus },
-  { id: 2, code: "DEMO-SVC-02", name: "Assessment and Payment", functionalArea: "Finance & Auxiliary Services", unit: "Cashier’s Office", category: "Financial services", status: "Active" as DemoStatus },
-  { id: 3, code: "DEMO-SVC-03", name: "Library Borrowing and Assistance", functionalArea: "Library & Learning Resources", unit: "Library", category: "Learning resources", status: "Active" as DemoStatus },
-  { id: 4, code: "DEMO-SVC-04", name: "Internal IT Service Request", functionalArea: "ICT & Digital Services", unit: "Information Technology Office", category: "Internal support", status: "Active" as DemoStatus },
-];
-
-
 
 function StatusPill({ status }: { status: DemoStatus }) {
   return <span className={`status-pill status-${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span>;
@@ -47,7 +41,7 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 export default function DemoWorkspace({ section }: { section: string }) {
   const activeSection = navigation.some((item) => item.key === section) ? section as SectionKey : "overview";
   const activeLabel = navigation.find((item) => item.key === activeSection)?.label ?? "Overview";
-  const [services, setServices] = useState(initialServices);
+  const { services, addService } = useDemoServiceRegister();
   const [serviceName, setServiceName] = useState("");
   const [serviceFunctionalArea, setServiceFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
   const [serviceUnit, setServiceUnit] = useState("");
@@ -64,19 +58,18 @@ export default function DemoWorkspace({ section }: { section: string }) {
   function addService(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = serviceName.trim();
-    if (!name || serviceUnit.trim().length < 2) {
-      setDemoNotice("Enter a service name and an accountable organizational unit.");
-      return;
-    }
-    setServices((current) => [...current, {
-      id: Math.max(0, ...current.map((service) => service.id)) + 1,
-      code: `DEMO-SVC-${String(current.length + 1).padStart(2, "0")}`,
+    const draft = {
       name,
       functionalArea: serviceFunctionalArea,
       unit: serviceUnit.trim(),
       category: "Demo entry",
-      status: "Draft",
-    }]);
+    };
+    const errors = validateCsmDemoServiceDraft(draft, services);
+    if (errors.length > 0) {
+      setDemoNotice(errors.join(" "));
+      return;
+    }
+    addService(draft);
     setServiceName("");
     setServiceUnit("");
     setShowServiceForm(false);
@@ -178,8 +171,8 @@ export default function DemoWorkspace({ section }: { section: string }) {
                 <input id="new-service-unit" value={serviceUnit} onChange={(event) => setServiceUnit(event.target.value)} placeholder="e.g. College of Engineering" maxLength={100} required />
                 <button className="demo-button demo-button-primary" type="submit">Add to demo</button>
               </form> : null}
-              <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Functional area</th><th>Accountable unit</th><th>Category</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.functionalArea}</td><td>{service.unit}</td><td>{service.category}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
-              <p className="demo-note">Sample service entries are not the organization&apos;s approved service catalogue. Newly added entries exist only in this browser session.</p>
+              <div className="demo-table-wrap"><table className="demo-table"><thead><tr><th>Service code</th><th>Service name</th><th>Functional area</th><th>Accountable unit</th><th>Category</th><th>Questionnaire binding</th><th>Status</th></tr></thead><tbody>{services.map((service) => <tr key={service.id}><td><code>{service.code}</code></td><td><strong>{service.name}</strong></td><td>{service.functionalArea}</td><td>{service.unit}</td><td>{service.category}</td><td>{service.questionnaireBinding ? <><strong>Enabled</strong><small className="qa-cell-note">{service.questionnaireBinding.channels.map((channel) => channel === "on_site" ? "On-site" : "Online").join(" · ")}</small></> : "Not configured"}</td><td><StatusPill status={service.status} /></td></tr>)}</tbody></table></div>
+              <p className="demo-note">This shared register is used by the process map and complaint records. Only services with an explicit approved demonstration binding appear in questionnaire setup. New entries are browser-session records and are not automatically added to the server-side collection allowlist.</p>
             </article>
           ) : null}
 

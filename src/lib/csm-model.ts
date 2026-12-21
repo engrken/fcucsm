@@ -53,6 +53,7 @@ export interface CsmScoreSummary {
 }
 export interface CsmQuestionnaireVersion {
   version: string;
+  serviceRef?: string;
   profile: CsmProfile;
   channel: CsmChannel;
   wording: Record<CsmSqdId, string>;

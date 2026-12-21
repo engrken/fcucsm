@@ -20,7 +20,7 @@ import {
 import { CSM_DEMO_MANAGEMENT_ACTIONS } from "@/lib/management-action-demo-data";
 import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
 import { ORGANIZATION_FUNCTIONAL_AREAS } from "@/lib/organization-setup";
-import { CSM_DEMO_SERVICE_BINDINGS } from "@/lib/csm-service-binding";
+import { useDemoServiceRegister } from "./demo-service-register-context";
 import {
   createQualityProcess,
   createQualityProvider,
@@ -98,9 +98,9 @@ const initialRisks = [
 ];
 
 const initialCases = [
-  { id: "DEMO-C-001", type: "Complaint", topic: "Delayed service response", service: "Sample records request", received: "Dec 12, 2026", due: "Dec 22, 2026", stage: "Investigation", functionalArea: "Administration", accountableUnit: "Registrar’s Office", supportingUnits: ["CSM Administration"] },
-  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", service: "Sample customer support", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged", functionalArea: "Student Affairs & Services", accountableUnit: "Student Affairs Office", supportingUnits: ["CSM Administration"] },
-  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful assistance", service: "Sample client inquiry", received: "Dec 16, 2026", due: "—", stage: "Recorded", functionalArea: "Administration", accountableUnit: "Client Services Office", supportingUnits: [] },
+  { id: "DEMO-C-001", type: "Complaint", topic: "Delayed service response", serviceRef: "DEMO-SVC-01", received: "Dec 12, 2026", due: "Dec 22, 2026", stage: "Investigation", functionalArea: "Administration", accountableUnit: "Registrar’s Office", supportingUnits: ["CSM Administration"] },
+  { id: "DEMO-A-002", type: "Appeal", topic: "Request for review of a sample decision", serviceRef: "DEMO-SVC-04", received: "Dec 14, 2026", due: "Dec 24, 2026", stage: "Acknowledged", functionalArea: "ICT & Digital Services", accountableUnit: "Information Technology Office", supportingUnits: ["CSM Administration"] },
+  { id: "DEMO-P-003", type: "Compliment", topic: "Helpful library assistance", serviceRef: "DEMO-SVC-03", received: "Dec 16, 2026", due: "—", stage: "Recorded", functionalArea: "Library & Learning Resources", accountableUnit: "Library", supportingUnits: [] },
 ];
 
 const initialAudits = [
@@ -160,6 +160,7 @@ function AccountabilityEditor({ value, onChange }: {
 }
 
 export default function QualityAssuranceDemo() {
+  const { services } = useDemoServiceRegister();
   const [activeTab, setActiveTab] = useState<QualityTab>("overview");
   const [parties, setParties] = useState(initialParties);
   const [processes, setProcesses] = useState<QualityProcess[]>(() => CSM_DEMO_QUALITY_PROCESSES.map((item) => ({ ...item, supportingUnits: [...item.supportingUnits], riskRefs: [...item.riskRefs] })));
@@ -233,10 +234,10 @@ export default function QualityAssuranceDemo() {
   }
 
   const processLinkOptions = useMemo<QualityProcessLinkOptions>(() => ({
-    serviceRefs: CSM_DEMO_SERVICE_BINDINGS.map((service) => service.id),
+    serviceRefs: services.map((service) => service.code),
     providerRefs: providers.map((provider) => provider.reference),
     riskRefs: risks.map((risk) => risk.reference),
-  }), [providers, risks]);
+  }), [services, providers, risks]);
 
   function updateProcess(id: number, updates: Partial<QualityProcessDraft>) {
     setProcesses((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
@@ -324,6 +325,16 @@ export default function QualityAssuranceDemo() {
     setCases((current) => current.map((item) => item.id === id ? { ...item, stage } : item));
     setNotice("Case stage changed in this browser session only.");
   }
+  function updateCaseService(id: string, serviceRef: string) {
+    const service = services.find((item) => item.code === serviceRef);
+    setCases((current) => current.map((item) => item.id === id ? {
+      ...item,
+      serviceRef,
+      functionalArea: service?.functionalArea ?? item.functionalArea,
+      accountableUnit: service?.unit ?? item.accountableUnit,
+    } : item));
+    setNotice("Complaint / appeal service link and default accountability updated in this browser session only.");
+  }
   function updateCaseAccountability(id: string, updates: Partial<ManagementActionAccountability>) {
     setCases((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
   }
@@ -343,18 +354,24 @@ export default function QualityAssuranceDemo() {
     { sourceType: "Management review", sourceRef: "MR-2026-DEMO", label: "CSM and quality management review", functionalArea: "Institutional Leadership & Governance", accountableUnit: "Top Management", supportingUnits: ["CSM Administration"] },
     ...objectives.map((item) => ({ sourceType: "Quality objective" as const, sourceRef: item.reference, label: item.objective, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
     ...risks.map((item) => ({ sourceType: "Risk" as const, sourceRef: item.reference, label: item.title, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
-    ...cases.filter((item) => item.type === "Complaint" || item.type === "Appeal").map((item) => ({ sourceType: "Complaint / appeal" as const, sourceRef: item.id, label: item.type + " · " + item.topic, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
+    ...cases.filter((item) => item.type === "Complaint" || item.type === "Appeal").map((item) => {
+      const service = services.find((entry) => entry.code === item.serviceRef);
+      return { sourceType: "Complaint / appeal" as const, sourceRef: item.id, label: item.type + " · " + item.topic + (service ? " · " + service.name : ""), functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits };
+    }),
     ...audits.map((item) => ({ sourceType: "Internal audit" as const, sourceRef: item.id, label: item.process, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
     ...findings.map((item) => ({ sourceType: "CAPA finding" as const, sourceRef: item.id, label: item.finding, functionalArea: item.functionalArea, accountableUnit: item.accountableUnit, supportingUnits: item.supportingUnits })),
-    ...CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => ({
-      sourceType: "CSM improvement" as const,
-      sourceRef: "CSM-IMP-" + String(item.id).padStart(3, "0"),
-      label: item.service + " · " + item.sqdCode,
-      functionalArea: item.service === "Library Borrowing and Assistance" ? "Library & Learning Resources" : item.service === "Assessment and Payment" ? "Finance & Auxiliary Services" : "Administration",
-      accountableUnit: item.owner,
-      supportingUnits: [],
-    })),
-  ], [objectives, risks, cases, audits, findings]);
+    ...CSM_DEMO_IMPROVEMENT_RECORDS.map((item) => {
+      const service = services.find((entry) => entry.name === item.service);
+      return {
+        sourceType: "CSM improvement" as const,
+        sourceRef: "CSM-IMP-" + String(item.id).padStart(3, "0"),
+        label: (service?.name ?? item.service) + " · " + item.sqdCode,
+        functionalArea: service?.functionalArea ?? "Administration",
+        accountableUnit: service?.unit ?? item.owner,
+        supportingUnits: [],
+      };
+    }),
+  ], [objectives, risks, cases, audits, findings, services]);
 
   function addManagementAction(draft: ManagementActionDraft) {
     if (validateManagementActionDraft(draft, sourceOptions).length > 0) return;
@@ -505,7 +522,7 @@ export default function QualityAssuranceDemo() {
               <form className="qa-process-form" onSubmit={addProcess}>
                 <div className="qa-process-form-heading"><strong>New process record</strong><small>References are generated from this demonstration register.</small></div>
                 <label><span>Process name</span><input value={processDraft.name} onChange={(event) => setProcessDraft((current) => ({ ...current, name: event.target.value }))} maxLength={140} required /></label>
-                <label><span>Linked service catalogue entry</span><select value={processDraft.serviceRef} onChange={(event) => setProcessDraft((current) => ({ ...current, serviceRef: event.target.value }))}><option value="">Supporting process — no direct service link</option>{CSM_DEMO_SERVICE_BINDINGS.map((service) => <option key={service.id} value={service.id}>{service.id} · {service.serviceName}</option>)}</select></label>
+                <label><span>Linked service catalogue entry</span><select value={processDraft.serviceRef} onChange={(event) => setProcessDraft((current) => ({ ...current, serviceRef: event.target.value }))}><option value="">Supporting process — no direct service link</option>{services.map((service) => <option key={service.code} value={service.code}>{service.code} · {service.name} ({service.status})</option>)}</select></label>
                 <div className="qa-process-form-wide"><AccountabilityEditor value={processDraft} onChange={(updates) => setProcessDraft((current) => ({ ...current, ...updates }))} /></div>
                 <label><span>Process input</span><textarea value={processDraft.input} onChange={(event) => setProcessDraft((current) => ({ ...current, input: event.target.value }))} rows={2} maxLength={360} required /></label>
                 <label><span>Expected output</span><textarea value={processDraft.output} onChange={(event) => setProcessDraft((current) => ({ ...current, output: event.target.value }))} rows={2} maxLength={360} required /></label>
@@ -523,13 +540,13 @@ export default function QualityAssuranceDemo() {
 
             <div className="qa-process-list">
               {processes.map((process) => {
-                const service = CSM_DEMO_SERVICE_BINDINGS.find((item) => item.id === process.serviceRef);
+                const service = services.find((item) => item.code === process.serviceRef);
                 const provider = providers.find((item) => item.reference === process.providerRef);
                 const linkedRisks = process.riskRefs.map((reference) => risks.find((risk) => risk.reference === reference)).filter((risk): risk is (typeof risks)[number] => Boolean(risk));
                 return (
                   <article className="qa-process-card" key={process.id}>
                     <header className="qa-process-card-heading">
-                      <div><code>{process.reference}</code><h3>{process.name}</h3><small>{service ? service.code + " · " + service.serviceName : "Supporting process — no direct service catalogue entry"}</small></div>
+                      <div><code>{process.reference}</code><h3>{process.name}</h3><small>{service ? service.code + " · " + service.name : "Supporting process — no direct service catalogue entry"}</small></div>
                       <QualityStatus value={process.status} />
                     </header>
                     <div className="qa-process-card-summary">
@@ -547,7 +564,7 @@ export default function QualityAssuranceDemo() {
                       <summary>Edit process mapping and accountability</summary>
                       <div className="qa-process-editor-grid">
                         <label><span>Process name</span><input value={process.name} maxLength={140} onChange={(event) => updateProcess(process.id, { name: event.target.value })} /></label>
-                        <label><span>Linked service</span><select value={process.serviceRef} onChange={(event) => updateProcess(process.id, { serviceRef: event.target.value })}><option value="">Supporting process — no direct service link</option>{CSM_DEMO_SERVICE_BINDINGS.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.serviceName}</option>)}</select></label>
+                        <label><span>Linked service</span><select value={process.serviceRef} onChange={(event) => updateProcess(process.id, { serviceRef: event.target.value })}><option value="">Supporting process — no direct service link</option>{services.map((item) => <option key={item.code} value={item.code}>{item.code} · {item.name}</option>)}</select></label>
                         <label><span>Responsible provider / delivering unit</span><select value={process.providerRef} onChange={(event) => updateProcess(process.id, { providerRef: event.target.value })}>{providers.map((item) => <option key={item.reference} value={item.reference}>{item.reference} · {item.name}</option>)}</select></label>
                         <label><span>Process status</span><select value={process.status} onChange={(event) => updateProcess(process.id, { status: event.target.value as QualityProcessDraft["status"] })}><option>Draft</option><option>On track</option><option>Needs attention</option></select></label>
                         <div className="qa-process-editor-wide"><AccountabilityEditor value={process} onChange={(updates) => updateProcess(process.id, updates)} /></div>
@@ -564,7 +581,7 @@ export default function QualityAssuranceDemo() {
                 );
               })}
             </div>
-            <p className="qa-footnote">Service, provider, and risk references point to the current synthetic registers. New service catalogue records added in another page are not synchronized into this isolated demonstration state.</p>
+            <p className="qa-footnote">Service, provider, and risk references point to the shared browser-session registers. New services added in the Service Catalogue are immediately available for process mapping and complaint / appeal linking. Questionnaire collection still requires an explicit service binding.</p>
           </article>
 
           <article className="qa-card">
@@ -644,7 +661,10 @@ export default function QualityAssuranceDemo() {
           <article className="qa-card">
             <QualityPanelHeading title="Complaints, appeals, compliments, and suggestions" description="A survey rating is not a substitute for a traceable complaint or appeal handling process." />
             <div className="qa-case-flow">{["Received","Acknowledged","Assigned","Investigated","Response issued","Closed / appealed"].map((item,index) => <div key={item}><span>{index+1}</span><strong>{item}</strong></div>)}</div>
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Demo reference</th><th>Type</th><th>Topic</th><th>Service</th><th>Accountability</th><th>Received</th><th>Target response</th><th>Stage</th></tr></thead><tbody>{cases.map((item) => <tr key={item.id}><td><code>{item.id}</code></td><td>{item.type}</td><td><strong>{item.topic}</strong></td><td>{item.service}</td><td><AccountabilityEditor value={item} onChange={(updates) => updateCaseAccountability(item.id, updates)} /></td><td>{item.received}</td><td>{item.due}</td><td><select className="qa-select" value={item.stage} onChange={(event) => updateCase(item.id,event.target.value)} aria-label={`Stage for ${item.id}`}><option>Received</option><option>Acknowledged</option><option>Investigation</option><option>Response issued</option><option>Closed</option><option>Appealed</option><option>Recorded</option></select></td></tr>)}</tbody></table></div>
+            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Demo reference</th><th>Type</th><th>Topic</th><th>Linked catalogue service</th><th>Accountability</th><th>Received</th><th>Target response</th><th>Stage</th></tr></thead><tbody>{cases.map((item) => {
+              const service = services.find((entry) => entry.code === item.serviceRef);
+              return <tr key={item.id}><td><code>{item.id}</code></td><td>{item.type}</td><td><strong>{item.topic}</strong></td><td><select className="qa-select" value={item.serviceRef} onChange={(event) => updateCaseService(item.id, event.target.value)} aria-label={`Service for ${item.id}`}><option value="">Unlinked service</option>{services.map((entry) => <option key={entry.code} value={entry.code}>{entry.code} · {entry.name}</option>)}</select><small className="qa-cell-note">{service ? service.functionalArea + " · " + service.unit : "No service reference selected"}</small></td><td><AccountabilityEditor value={item} onChange={(updates) => updateCaseAccountability(item.id, updates)} /></td><td>{item.received}</td><td>{item.due}</td><td><select className="qa-select" value={item.stage} onChange={(event) => updateCase(item.id,event.target.value)} aria-label={`Stage for ${item.id}`}><option>Received</option><option>Acknowledged</option><option>Investigation</option><option>Response issued</option><option>Closed</option><option>Appealed</option><option>Recorded</option></select></td></tr>;
+            })}</tbody></table></div>
           </article>
           <div className="qa-content-grid">
             <article className="qa-card"><QualityPanelHeading title="Required workflow design" description="Recommended operational fields to approve." /><ul className="qa-check-list"><li>Unique case reference and date received.</li><li>Complaint, appeal, compliment, or suggestion classification.</li><li>Service, responsible unit, urgency, and impact.</li><li>Acknowledgement, investigation, response, escalation, and appeal history.</li><li>Resolution, closure rationale, and effectiveness / satisfaction follow-up.</li></ul></article>

@@ -1,4 +1,5 @@
 import type { CsmChannel, CsmProfile } from "./csm-model";
+import { CSM_DEMO_SERVICE_REGISTER } from "./csm-service-register";
 
 export interface CsmDemoServiceBinding {
   id: string;
@@ -17,48 +18,22 @@ export interface CsmDemoServiceBinding {
  * Live applications must resolve this mapping server-side from approved
  * service configuration or a trusted one-time invitation, never from user input.
  */
-export const CSM_DEMO_SERVICE_BINDINGS = [
-  {
-    id: "DEMO-SVC-01",
-    code: "DEMO-SVC-01",
-    serviceName: "Request for Academic Records",
-    office: "Registrar’s Office",
-    profile: "institutional_education",
-    sampleVersion: "EDU-DEMO-1.0",
-    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0", online: "EDU-ONLINE-1.0" },
-    channels: ["on_site", "online"],
-  },
-  {
-    id: "DEMO-SVC-02",
-    code: "DEMO-SVC-02",
-    serviceName: "Assessment and Payment",
-    office: "Cashier’s Office",
-    profile: "institutional_education",
-    sampleVersion: "EDU-DEMO-1.0",
-    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0", online: "EDU-ONLINE-1.0" },
-    channels: ["on_site", "online"],
-  },
-  {
-    id: "DEMO-SVC-03",
-    code: "DEMO-SVC-03",
-    serviceName: "Library Borrowing and Assistance",
-    office: "Library",
-    profile: "institutional_education",
-    sampleVersion: "EDU-DEMO-1.0",
-    questionnaireVersionIds: { on_site: "EDU-ON-SITE-1.0" },
-    channels: ["on_site"],
-  },
-  {
-    id: "DEMO-SVC-04",
-    code: "DEMO-SVC-04",
-    serviceName: "Internal IT Service Request",
-    office: "Information Technology Office",
-    profile: "institutional_education",
-    sampleVersion: "EDU-DEMO-1.0",
-    questionnaireVersionIds: { online: "EDU-ONLINE-1.0" },
-    channels: ["online"],
-  },
-] as const satisfies readonly CsmDemoServiceBinding[];
+export const CSM_DEMO_SERVICE_BINDINGS: readonly CsmDemoServiceBinding[] =
+  CSM_DEMO_SERVICE_REGISTER.flatMap((service) => {
+    if (service.status !== "Active") return [];
+    const configuration = service.questionnaireBinding;
+    if (!configuration) return [];
+    return [{
+      id: service.code,
+      code: service.code,
+      serviceName: service.name,
+      office: service.unit,
+      profile: configuration.profile,
+      sampleVersion: configuration.sampleVersion,
+      questionnaireVersionIds: { ...configuration.questionnaireVersionIds },
+      channels: [...configuration.channels],
+    }];
+  });
 
 export function getCsmDemoServiceBinding(serviceId: string): CsmDemoServiceBinding | null {
   return CSM_DEMO_SERVICE_BINDINGS.find((service) => service.id === serviceId) ?? null;
