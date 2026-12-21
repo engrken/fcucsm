@@ -10,7 +10,7 @@ import {
 } from "../src/lib/csm-improvement.ts";
 
 const validDraft = {
-  service: "Academic Records Request",
+  serviceRef: "DEMO-SVC-01",
   sqdCode: "SQD4",
   finding: "Service requirements are difficult to locate.",
   rootCause: "The service page has outdated navigation and labels.",
@@ -20,10 +20,10 @@ const validDraft = {
 };
 
 test("validates the required finding, cause, action, owner, and due date", () => {
-  assert.deepEqual(validateCsmImprovementDraft(validDraft), []);
-  assert.ok(validateCsmImprovementDraft({ ...validDraft, rootCause: "short" }).some((error) => error.includes("root cause")));
-  assert.ok(validateCsmImprovementDraft({ ...validDraft, sqdCode: "UNKNOWN" }).some((error) => error.includes("SQD")));
-  assert.ok(validateCsmImprovementDraft({ ...validDraft, dueDate: "2027-02-31" }).some((error) => error.includes("date")));
+  assert.deepEqual(validateCsmImprovementDraft(validDraft, ["DEMO-SVC-01"]), []);
+  assert.ok(validateCsmImprovementDraft({ ...validDraft, rootCause: "short" }, ["DEMO-SVC-01"]).some((error) => error.includes("root cause")));
+  assert.ok(validateCsmImprovementDraft({ ...validDraft, sqdCode: "UNKNOWN" }, ["DEMO-SVC-01"]).some((error) => error.includes("SQD")));
+  assert.ok(validateCsmImprovementDraft({ ...validDraft, dueDate: "2027-02-31" }, ["DEMO-SVC-01"]).some((error) => error.includes("date")));
 });
 
 test("a corrective action cannot close without effectiveness and evidence", () => {
@@ -44,6 +44,11 @@ test("only an effective action with evidence can move from verification to close
   assert.equal(canTransitionCsmImprovement("For verification", "Closed", "Effective", ""), false);
   assert.equal(canTransitionCsmImprovement("For verification", "Closed", "Effective", "EVD-01"), true);
   assert.equal(canTransitionCsmImprovement("Open", "Closed", "Effective", "EVD-01"), false);
+});
+
+test("rejects an unknown or missing service reference", () => {
+  assert.ok(validateCsmImprovementDraft({ ...validDraft, serviceRef: "UNKNOWN-SVC" }, ["DEMO-SVC-01"]).some((error) => error.includes("shared Service Register")));
+  assert.ok(validateCsmImprovementDraft({ ...validDraft, serviceRef: undefined }, ["DEMO-SVC-01"]).some((error) => error.includes("shared Service Register")));
 });
 
 test("each sample improvement record links to a registered service", () => {

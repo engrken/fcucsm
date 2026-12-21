@@ -21,7 +21,8 @@ const validSqdCodes = new Set(["SQD0","SQD1","SQD2","SQD3","SQD4","SQD5","SQD6",
 
 export function validateCsmImprovementDraft(draft: CsmImprovementDraft, serviceRefs: readonly string[] = []): string[] {
   const errors: string[] = [];
-  if (draft.serviceRef.trim().length < 3 || !serviceRefs.includes(draft.serviceRef)) errors.push("Select an existing service from the shared Service Register.");
+  const serviceRef = typeof draft.serviceRef === "string" ? draft.serviceRef.trim() : "";
+  if (serviceRef.length < 3 || !serviceRefs.includes(serviceRef)) errors.push("Select an existing service from the shared Service Register.");
   if (!validSqdCodes.has(draft.sqdCode)) errors.push("Select a valid SQD finding.");
   if (draft.finding.trim().length < 10) errors.push("Describe the observed finding in at least 10 characters.");
   if (draft.rootCause.trim().length < 10) errors.push("Describe the likely root cause in at least 10 characters.");
