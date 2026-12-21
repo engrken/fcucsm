@@ -20,6 +20,25 @@ import {
 import { CSM_DEMO_MANAGEMENT_ACTIONS } from "@/lib/management-action-demo-data";
 import { CSM_DEMO_IMPROVEMENT_RECORDS } from "@/lib/csm-improvement-demo-data";
 import { ORGANIZATION_FUNCTIONAL_AREAS } from "@/lib/organization-setup";
+import { CSM_DEMO_SERVICE_BINDINGS } from "@/lib/csm-service-binding";
+import {
+  createQualityProcess,
+  createQualityProvider,
+  nextQualityProcessReference,
+  nextQualityProviderReference,
+  qualityProviderEvaluationError,
+  requiresExternalProviderEvaluation,
+  validateQualityProcessDraft,
+  validateQualityProviderDraft,
+  type QualityProcess,
+  type QualityProcessDraft,
+  type QualityProcessLinkOptions,
+  type QualityProvider,
+  type QualityProviderDraft,
+  type QualityProviderEvaluationStatus,
+  type QualityProviderKind,
+} from "@/lib/quality-process";
+import { CSM_DEMO_QUALITY_PROCESSES, CSM_DEMO_QUALITY_PROVIDERS } from "@/lib/quality-process-demo-data";
 
 type QualityTab =
   | "overview"
@@ -62,14 +81,6 @@ const initialParties = [
   { id: 5, reference: "IP-005", group: "Community / family contacts", needs: "Accessible service information, appropriate communication, and clear support pathways", channel: "Approved feedback channels", priority: "Medium" },
   { id: 6, reference: "IP-006", group: "Partners and customers", needs: "Relevant educational outcomes and responsive engagement", channel: "Follow-up surveys, consultations", priority: "Medium" },
   { id: 7, reference: "IP-007", group: "Partners and authorities", needs: "Reliable coordination, applicable requirements, timely reporting", channel: "Formal correspondence, reviews", priority: "High" },
-];
-
-const initialProcesses = [
-  { id: 1, reference: "DEMO-PROC-02", name: "Client inquiry and assistance", owner: "Sample client services team", input: "Inquiry / request", output: "Resolved inquiry / referral", measure: "First-response time", provider: "Internal" },
-  { id: 2, reference: "DEMO-PROC-03", name: "Records request", owner: "Sample administration team", input: "Verified request", output: "Released record / status update", measure: "Turnaround time", provider: "Internal" },
-  { id: 3, reference: "DEMO-PROC-04", name: "Learning platform support", owner: "Sample digital services team", input: "Support ticket", output: "Resolved issue / escalation", measure: "Resolution rate", provider: "External platform + internal owner" },
-  { id: 4, reference: "DEMO-PROC-05", name: "Facilities and accessibility support", owner: "Sample facilities team", input: "Facility request", output: "Safe and accessible service", measure: "Resolution and accessibility feedback", provider: "Internal / contracted services" },
-  { id: 5, reference: "DEMO-PROC-01", name: "Feedback and complaints handling process", owner: "Sample CSM coordination function", input: "Survey feedback / complaint / appeal", output: "Acknowledged case, response, and improvement referral", measure: "Acknowledgement and resolution time", provider: "Internal" },
 ];
 
 const initialObjectives = [
@@ -151,6 +162,21 @@ function AccountabilityEditor({ value, onChange }: {
 export default function QualityAssuranceDemo() {
   const [activeTab, setActiveTab] = useState<QualityTab>("overview");
   const [parties, setParties] = useState(initialParties);
+  const [processes, setProcesses] = useState<QualityProcess[]>(() => CSM_DEMO_QUALITY_PROCESSES.map((item) => ({ ...item, supportingUnits: [...item.supportingUnits], riskRefs: [...item.riskRefs] })));
+  const [providers, setProviders] = useState<QualityProvider[]>(() => CSM_DEMO_QUALITY_PROVIDERS.map((item) => ({ ...item })));
+  const [showProcessForm, setShowProcessForm] = useState(false);
+  const [processDraft, setProcessDraft] = useState<QualityProcessDraft>(() => ({
+    name: "", serviceRef: "", functionalArea: "Administration", accountableUnit: "", supportingUnits: [],
+    input: "", output: "", indicator: "", target: "", actual: "Not yet measured",
+    reviewFrequency: "Monthly", providerRef: CSM_DEMO_QUALITY_PROVIDERS[0]?.reference ?? "", riskRefs: [], status: "Draft",
+  }));
+  const [processErrors, setProcessErrors] = useState<string[]>([]);
+  const [showProviderForm, setShowProviderForm] = useState(false);
+  const [providerDraft, setProviderDraft] = useState<QualityProviderDraft>(() => ({
+    name: "", kind: "External provider", scope: "", accountableUnit: "", evaluationStatus: "Not assessed",
+    reviewFrequency: "Quarterly", nextReviewDate: "2027-03-31", evidenceReference: "",
+  }));
+  const [providerErrors, setProviderErrors] = useState<string[]>([]);
   const [partyName, setPartyName] = useState("");
   const [partyNeed, setPartyNeed] = useState("");
   const [showPartyForm, setShowPartyForm] = useState(false);
@@ -204,6 +230,78 @@ export default function QualityAssuranceDemo() {
     setRiskTitle("");
     setShowRiskForm(false);
     setNotice("Illustrative risk entry added in this browser session only.");
+  }
+
+  const processLinkOptions = useMemo<QualityProcessLinkOptions>(() => ({
+    serviceRefs: CSM_DEMO_SERVICE_BINDINGS.map((service) => service.id),
+    providerRefs: providers.map((provider) => provider.reference),
+    riskRefs: risks.map((risk) => risk.reference),
+  }), [providers, risks]);
+
+  function updateProcess(id: number, updates: Partial<QualityProcessDraft>) {
+    setProcesses((current) => current.map((item) => item.id === id ? { ...item, ...updates } : item));
+  }
+
+  function addProcess(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const errors = validateQualityProcessDraft(processDraft, processLinkOptions);
+    setProcessErrors(errors);
+    if (errors.length > 0) return;
+    const id = Math.max(0, ...processes.map((item) => item.id)) + 1;
+    const record = createQualityProcess(processDraft, id, nextQualityProcessReference(processes), processLinkOptions);
+    if (!record) {
+      setProcessErrors(["The process could not be added. Review its service, provider, risk, and accountability links."]);
+      return;
+    }
+    setProcesses((current) => [...current, record]);
+    setProcessDraft({
+      name: "", serviceRef: "", functionalArea: "Administration", accountableUnit: "", supportingUnits: [],
+      input: "", output: "", indicator: "", target: "", actual: "Not yet measured",
+      reviewFrequency: "Monthly", providerRef: providers[0]?.reference ?? "", riskRefs: [], status: "Draft",
+    });
+    setProcessErrors([]);
+    setShowProcessForm(false);
+    setNotice("Sample process added and linked in this browser session only.");
+  }
+
+  function updateProvider(id: number, updates: Partial<QualityProviderDraft>): boolean {
+    const provider = providers.find((item) => item.id === id);
+    if (!provider) return false;
+    const updated = { ...provider, ...updates };
+    const error = qualityProviderEvaluationError(updated, updated.evaluationStatus, updated.evidenceReference, updated.nextReviewDate);
+    if (error) {
+      setNotice(error);
+      return false;
+    }
+    setProviders((current) => current.map((item) => item.id === id ? updated : item));
+    return true;
+  }
+
+  function updateProviderEvaluation(id: number, evaluationStatus: QualityProviderEvaluationStatus) {
+    if (updateProvider(id, { evaluationStatus })) {
+      setNotice("Provider evaluation status changed in this browser session only.");
+    }
+  }
+
+  function addProvider(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const errors = validateQualityProviderDraft(providerDraft, providers);
+    setProviderErrors(errors);
+    if (errors.length > 0) return;
+    const id = Math.max(0, ...providers.map((item) => item.id)) + 1;
+    const record = createQualityProvider(providerDraft, id, nextQualityProviderReference(providers), providers);
+    if (!record) {
+      setProviderErrors(["The provider could not be added. Review the provider type, scope, ownership, and evaluation details."]);
+      return;
+    }
+    setProviders((current) => [...current, record]);
+    setProviderDraft({
+      name: "", kind: "External provider", scope: "", accountableUnit: "", evaluationStatus: "Not assessed",
+      reviewFrequency: "Quarterly", nextReviewDate: "2027-03-31", evidenceReference: "",
+    });
+    setProviderErrors([]);
+    setShowProviderForm(false);
+    setNotice("Sample provider added in this browser session only.");
   }
 
   function updateObjective(id: number, status: ItemStatus) {
@@ -389,19 +487,141 @@ export default function QualityAssuranceDemo() {
       ) : null}
 
       {activeTab === "processes" ? (
-        <>
+        <div className="qa-process-workspace">
+          <div className="qa-process-summary">
+            <article><span>Mapped processes</span><strong>{processes.length}</strong><small>Illustrative end-to-end workflows</small></article>
+            <article><span>Linked catalogue services</span><strong>{processes.filter((item) => Boolean(item.serviceRef)).length}</strong><small>Existing demonstration service references</small></article>
+            <article><span>External / shared providers</span><strong>{providers.filter(requiresExternalProviderEvaluation).length}</strong><small>Require evaluation and review records</small></article>
+            <article><span>Processes needing attention</span><strong>{processes.filter((item) => item.status === "Needs attention").length}</strong><small>Sample KPI results below target</small></article>
+          </div>
+
           <article className="qa-card">
-            <QualityPanelHeading title="Educational and service process register" description="Connect the service catalogue to process ownership, inputs, outputs, measures, and interfaces." />
-            <div className="qa-table-wrap"><table className="qa-table"><thead><tr><th>Process / service</th><th>Owner (sample)</th><th>Input</th><th>Expected output</th><th>Performance measure</th><th>Provider model</th></tr></thead><tbody>{initialProcesses.map((process) => <tr key={process.id}><td><code>{process.reference}</code><strong>{process.name}</strong></td><td>{process.owner}</td><td>{process.input}</td><td>{process.output}</td><td>{process.measure}</td><td>{process.provider}</td></tr>)}</tbody></table></div>
+            <QualityPanelHeading
+              title="Process register and service map"
+              description="Each process has an accountable owner, service link, input/output, provider, performance indicator, review cycle, and related risk references."
+              trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => { setShowProcessForm((value) => !value); setProcessErrors([]); }}>+ Add sample process</button>}
+            />
+            {showProcessForm ? (
+              <form className="qa-process-form" onSubmit={addProcess}>
+                <div className="qa-process-form-heading"><strong>New process record</strong><small>References are generated from this demonstration register.</small></div>
+                <label><span>Process name</span><input value={processDraft.name} onChange={(event) => setProcessDraft((current) => ({ ...current, name: event.target.value }))} maxLength={140} required /></label>
+                <label><span>Linked service catalogue entry</span><select value={processDraft.serviceRef} onChange={(event) => setProcessDraft((current) => ({ ...current, serviceRef: event.target.value }))}><option value="">Supporting process — no direct service link</option>{CSM_DEMO_SERVICE_BINDINGS.map((service) => <option key={service.id} value={service.id}>{service.id} · {service.serviceName}</option>)}</select></label>
+                <div className="qa-process-form-wide"><AccountabilityEditor value={processDraft} onChange={(updates) => setProcessDraft((current) => ({ ...current, ...updates }))} /></div>
+                <label><span>Process input</span><textarea value={processDraft.input} onChange={(event) => setProcessDraft((current) => ({ ...current, input: event.target.value }))} rows={2} maxLength={360} required /></label>
+                <label><span>Expected output</span><textarea value={processDraft.output} onChange={(event) => setProcessDraft((current) => ({ ...current, output: event.target.value }))} rows={2} maxLength={360} required /></label>
+                <label><span>Performance indicator</span><input value={processDraft.indicator} onChange={(event) => setProcessDraft((current) => ({ ...current, indicator: event.target.value }))} maxLength={140} required /></label>
+                <label><span>Target</span><input value={processDraft.target} onChange={(event) => setProcessDraft((current) => ({ ...current, target: event.target.value }))} maxLength={90} required placeholder="e.g. ≥ 90% within 3 working days" /></label>
+                <label><span>Latest result (sample)</span><input value={processDraft.actual} onChange={(event) => setProcessDraft((current) => ({ ...current, actual: event.target.value }))} maxLength={90} required /></label>
+                <label><span>Review frequency</span><select value={processDraft.reviewFrequency} onChange={(event) => setProcessDraft((current) => ({ ...current, reviewFrequency: event.target.value }))}><option>Monthly</option><option>Quarterly</option><option>Per semester</option><option>Annually</option></select></label>
+                <label><span>Responsible provider / delivering unit</span><select value={processDraft.providerRef} onChange={(event) => setProcessDraft((current) => ({ ...current, providerRef: event.target.value }))}>{providers.map((provider) => <option key={provider.reference} value={provider.reference}>{provider.reference} · {provider.name}</option>)}</select></label>
+                <label><span>Process status</span><select value={processDraft.status} onChange={(event) => setProcessDraft((current) => ({ ...current, status: event.target.value as QualityProcessDraft["status"] }))}><option>Draft</option><option>On track</option><option>Needs attention</option></select></label>
+                <label className="qa-process-form-wide"><span>Related risk / opportunity references · select multiple</span><select multiple size={Math.min(Math.max(risks.length, 3), 5)} value={processDraft.riskRefs} onChange={(event) => setProcessDraft((current) => ({ ...current, riskRefs: Array.from(event.target.selectedOptions, (option) => option.value) }))}>{risks.map((risk) => <option key={risk.reference} value={risk.reference}>{risk.reference} · {risk.title}</option>)}</select></label>
+                {processErrors.length > 0 ? <ul className="qa-form-errors" role="alert">{processErrors.map((error) => <li key={error}>{error}</li>)}</ul> : null}
+                <div className="qa-process-form-actions"><button type="submit" className="qa-button qa-button-primary">Add process</button><button type="button" className="qa-button" onClick={() => { setShowProcessForm(false); setProcessErrors([]); }}>Cancel</button></div>
+              </form>
+            ) : null}
+
+            <div className="qa-process-list">
+              {processes.map((process) => {
+                const service = CSM_DEMO_SERVICE_BINDINGS.find((item) => item.id === process.serviceRef);
+                const provider = providers.find((item) => item.reference === process.providerRef);
+                const linkedRisks = process.riskRefs.map((reference) => risks.find((risk) => risk.reference === reference)).filter((risk): risk is (typeof risks)[number] => Boolean(risk));
+                return (
+                  <article className="qa-process-card" key={process.id}>
+                    <header className="qa-process-card-heading">
+                      <div><code>{process.reference}</code><h3>{process.name}</h3><small>{service ? service.code + " · " + service.serviceName : "Supporting process — no direct service catalogue entry"}</small></div>
+                      <QualityStatus value={process.status} />
+                    </header>
+                    <div className="qa-process-card-summary">
+                      <div><span>Accountable unit</span><strong>{process.accountableUnit}</strong><small>{process.functionalArea}</small></div>
+                      <div><span>Provider</span><strong>{provider?.name ?? "Provider reference unavailable"}</strong><small>{provider?.kind ?? "Review the provider link"}</small></div>
+                      <div><span>Related risks / opportunities</span><strong>{linkedRisks.length ? linkedRisks.map((risk) => risk.reference).join(", ") : "No linked risk"}</strong><small>{linkedRisks.map((risk) => risk.title).join(" · ") || "No relationship recorded"}</small></div>
+                    </div>
+                    <div className="qa-process-kpi-grid">
+                      <div><span>Performance indicator</span><strong>{process.indicator}</strong></div>
+                      <div><span>Target</span><strong>{process.target}</strong></div>
+                      <div><span>Latest result · sample</span><strong>{process.actual}</strong></div>
+                      <div><span>Review frequency</span><strong>{process.reviewFrequency}</strong></div>
+                    </div>
+                    <details className="qa-process-edit">
+                      <summary>Edit process mapping and accountability</summary>
+                      <div className="qa-process-editor-grid">
+                        <label><span>Process name</span><input value={process.name} maxLength={140} onChange={(event) => updateProcess(process.id, { name: event.target.value })} /></label>
+                        <label><span>Linked service</span><select value={process.serviceRef} onChange={(event) => updateProcess(process.id, { serviceRef: event.target.value })}><option value="">Supporting process — no direct service link</option>{CSM_DEMO_SERVICE_BINDINGS.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.serviceName}</option>)}</select></label>
+                        <label><span>Responsible provider / delivering unit</span><select value={process.providerRef} onChange={(event) => updateProcess(process.id, { providerRef: event.target.value })}>{providers.map((item) => <option key={item.reference} value={item.reference}>{item.reference} · {item.name}</option>)}</select></label>
+                        <label><span>Process status</span><select value={process.status} onChange={(event) => updateProcess(process.id, { status: event.target.value as QualityProcessDraft["status"] })}><option>Draft</option><option>On track</option><option>Needs attention</option></select></label>
+                        <div className="qa-process-editor-wide"><AccountabilityEditor value={process} onChange={(updates) => updateProcess(process.id, updates)} /></div>
+                        <label><span>Process input</span><textarea value={process.input} rows={2} maxLength={360} onChange={(event) => updateProcess(process.id, { input: event.target.value })} /></label>
+                        <label><span>Expected output</span><textarea value={process.output} rows={2} maxLength={360} onChange={(event) => updateProcess(process.id, { output: event.target.value })} /></label>
+                        <label><span>Performance indicator</span><input value={process.indicator} maxLength={140} onChange={(event) => updateProcess(process.id, { indicator: event.target.value })} /></label>
+                        <label><span>Target</span><input value={process.target} maxLength={90} onChange={(event) => updateProcess(process.id, { target: event.target.value })} /></label>
+                        <label><span>Latest result · sample</span><input value={process.actual} maxLength={90} onChange={(event) => updateProcess(process.id, { actual: event.target.value })} /></label>
+                        <label><span>Review frequency</span><select value={process.reviewFrequency} onChange={(event) => updateProcess(process.id, { reviewFrequency: event.target.value })}><option>Monthly</option><option>Quarterly</option><option>Per semester</option><option>Annually</option></select></label>
+                        <label className="qa-process-editor-wide"><span>Related risks / opportunities · select multiple</span><select multiple size={Math.min(Math.max(risks.length, 3), 5)} value={process.riskRefs} onChange={(event) => updateProcess(process.id, { riskRefs: Array.from(event.target.selectedOptions, (option) => option.value) })}>{risks.map((risk) => <option key={risk.reference} value={risk.reference}>{risk.reference} · {risk.title}</option>)}</select></label>
+                      </div>
+                    </details>
+                  </article>
+                );
+              })}
+            </div>
+            <p className="qa-footnote">Service, provider, and risk references point to the current synthetic registers. New service catalogue records added in another page are not synchronized into this isolated demonstration state.</p>
           </article>
+
+          <article className="qa-card">
+            <QualityPanelHeading
+              title="Provider and externally supplied service register"
+              description="Keep the institutional process owner accountable while recording the provider, service scope, evaluation, evidence reference, and next review."
+              trailing={<button type="button" className="qa-button qa-button-primary" onClick={() => { setShowProviderForm((value) => !value); setProviderErrors([]); }}>+ Add sample provider</button>}
+            />
+            {showProviderForm ? (
+              <form className="qa-provider-form" onSubmit={addProvider}>
+                <div className="qa-process-form-heading"><strong>New provider-register entry</strong><small>Use an organizational unit for internal delivery or a generic supplier label for an external provider.</small></div>
+                <label><span>Provider / unit name</span><input value={providerDraft.name} onChange={(event) => setProviderDraft((current) => ({ ...current, name: event.target.value }))} maxLength={120} required /></label>
+                <label><span>Provider type</span><select value={providerDraft.kind} onChange={(event) => setProviderDraft((current) => ({ ...current, kind: event.target.value as QualityProviderKind, evaluationStatus: event.target.value === "Internal unit" ? "Internal control" : current.evaluationStatus === "Internal control" ? "Not assessed" : current.evaluationStatus }))}>{["Internal unit", "External provider", "Contracted service", "Shared service"].map((kind) => <option key={kind}>{kind}</option>)}</select></label>
+                <label><span>Internal accountable unit</span><input value={providerDraft.accountableUnit} onChange={(event) => setProviderDraft((current) => ({ ...current, accountableUnit: event.target.value }))} maxLength={120} required /></label>
+                <label className="qa-process-form-wide"><span>Provider scope / supplied service</span><textarea value={providerDraft.scope} onChange={(event) => setProviderDraft((current) => ({ ...current, scope: event.target.value }))} rows={2} maxLength={360} required /></label>
+                {providerDraft.kind !== "Internal unit" ? <>
+                  <label><span>Review frequency</span><select value={providerDraft.reviewFrequency} onChange={(event) => setProviderDraft((current) => ({ ...current, reviewFrequency: event.target.value }))}><option>Quarterly</option><option>Monthly</option><option>Per semester</option><option>Annually</option></select></label>
+                  <label><span>Next review date</span><input type="date" value={providerDraft.nextReviewDate} onChange={(event) => setProviderDraft((current) => ({ ...current, nextReviewDate: event.target.value }))} /></label>
+                  <label className="qa-process-form-wide"><span>Evaluation evidence reference · optional while not assessed</span><input value={providerDraft.evidenceReference} onChange={(event) => setProviderDraft((current) => ({ ...current, evidenceReference: event.target.value }))} maxLength={120} /></label>
+                </> : null}
+                {providerErrors.length > 0 ? <ul className="qa-form-errors" role="alert">{providerErrors.map((error) => <li key={error}>{error}</li>)}</ul> : null}
+                <div className="qa-process-form-actions"><button type="submit" className="qa-button qa-button-primary">Add provider</button><button type="button" className="qa-button" onClick={() => { setShowProviderForm(false); setProviderErrors([]); }}>Cancel</button></div>
+              </form>
+            ) : null}
+
+            <div className="qa-provider-list">
+              {providers.map((provider) => {
+                const external = requiresExternalProviderEvaluation(provider);
+                const linkedProcessNames = processes.filter((process) => process.providerRef === provider.reference).map((process) => process.name);
+                return (
+                  <article className="qa-provider-card" key={provider.id}>
+                    <header><div><code>{provider.reference}</code><h3>{provider.name}</h3><small>{provider.kind} · {linkedProcessNames.length} linked process(es)</small></div><QualityStatus value={provider.evaluationStatus} /></header>
+                    <div className="qa-provider-editor">
+                      <label><span>Provider classification</span><select value={provider.kind} onChange={(event) => { const kind = event.target.value as QualityProviderKind; updateProvider(provider.id, { kind, evaluationStatus: kind === "Internal unit" ? "Internal control" : provider.evaluationStatus === "Internal control" ? "Not assessed" : provider.evaluationStatus }); }}><option>Internal unit</option><option>External provider</option><option>Contracted service</option><option>Shared service</option></select></label>
+                      <label><span>Internal accountable unit</span><input value={provider.accountableUnit} maxLength={120} onChange={(event) => updateProvider(provider.id, { accountableUnit: event.target.value })} /></label>
+                      <label className="qa-provider-wide"><span>Scope / supplied service</span><textarea rows={2} maxLength={360} value={provider.scope} onChange={(event) => updateProvider(provider.id, { scope: event.target.value })} /></label>
+                      {external ? <>
+                        <label><span>Evaluation status</span><select value={provider.evaluationStatus} onChange={(event) => updateProviderEvaluation(provider.id, event.target.value as QualityProviderEvaluationStatus)}>{["Not assessed", "Acceptable", "Conditionally accepted", "Needs action"].map((status) => <option key={status}>{status}</option>)}</select></label>
+                        <label><span>Review frequency</span><select value={provider.reviewFrequency} onChange={(event) => updateProvider(provider.id, { reviewFrequency: event.target.value })}><option>Monthly</option><option>Quarterly</option><option>Per semester</option><option>Annually</option></select></label>
+                        <label><span>Next review date</span><input type="date" value={provider.nextReviewDate} onChange={(event) => updateProvider(provider.id, { nextReviewDate: event.target.value })} /></label>
+                        <label className="qa-provider-wide"><span>Evaluation evidence reference</span><input value={provider.evidenceReference} maxLength={120} placeholder="Enter an approved evidence reference" onChange={(event) => updateProvider(provider.id, { evidenceReference: event.target.value })} /></label>
+                      </> : <p className="qa-provider-internal-note">Internal service unit: monitor through the organization&apos;s process controls, KPI review, and internal audit programme. External-provider approval is not applicable.</p>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <p className="qa-footnote">A provider status is only a demonstration control. The portal has no contract repository, vendor due-diligence workflow, SLA monitoring feed, or evidence file storage. “Acceptable” and “Conditionally accepted” require an evidence reference and a scheduled next review.</p>
+          </article>
+
           <div className="qa-content-grid">
-            <article className="qa-card"><QualityPanelHeading title="External provider controls" description="Evaluate externally provided products and services that affect educational or support service conformity." /><ul className="qa-check-list"><li>Define service requirements and acceptance criteria.</li><li>Assess provider capability and performance.</li><li>Monitor service-level issues and recurring failures.</li><li>Retain evaluation and follow-up evidence.</li></ul></article>
+            <article className="qa-card"><QualityPanelHeading title="External provider controls" description="Minimum control points for externally supplied products and services." /><ul className="qa-check-list"><li>Define scope, acceptance criteria, service levels, and applicable requirements.</li><li>Evaluate provider capability and risks before approval or renewal.</li><li>Monitor incidents, service-level performance, and recurring failures.</li><li>Retain evaluation decisions and follow-up evidence under approved retention rules.</li></ul></article>
             <article className="qa-card"><QualityPanelHeading title="Educational-service lifecycle" description="Suggested areas for process owners to map." /><ul className="qa-check-list"><li>Understand learner and beneficiary requirements.</li><li>Design and review programmes or service changes.</li><li>Deliver, support, and evaluate services.</li><li>Address nonconforming outputs and improvement needs.</li></ul></article>
           </div>
-          <p className="qa-footnote">The sample processes and providers are not the organization&apos;s verified process inventory. Confirm which academic, administrative, digital, and outsourced services fall within the approved system scope.</p>
-        </>
+          <p className="qa-footnote">The sample processes and providers are not the organization&apos;s verified process inventory. Confirm applicable services, accountable units, external providers, performance targets, and approved system scope before operational use.</p>
+        </div>
       ) : null}
-
       {activeTab === "objectives" ? (
         <article className="qa-card">
           <QualityPanelHeading title="Quality objectives and performance measures" description="Each objective needs a target, measure, owner, review frequency, result, and action when performance is off target." />
