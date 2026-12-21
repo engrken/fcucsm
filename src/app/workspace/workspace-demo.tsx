@@ -41,7 +41,7 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 export default function DemoWorkspace({ section }: { section: string }) {
   const activeSection = navigation.some((item) => item.key === section) ? section as SectionKey : "overview";
   const activeLabel = navigation.find((item) => item.key === activeSection)?.label ?? "Overview";
-  const { services, addService } = useDemoServiceRegister();
+  const { services, addService: registerService } = useDemoServiceRegister();
   const [serviceName, setServiceName] = useState("");
   const [serviceFunctionalArea, setServiceFunctionalArea] = useState(DEFAULT_ORGANIZATION_FUNCTIONAL_AREA);
   const [serviceUnit, setServiceUnit] = useState("");
@@ -69,7 +69,7 @@ export default function DemoWorkspace({ section }: { section: string }) {
       setDemoNotice(errors.join(" "));
       return;
     }
-    addService(draft);
+    registerService(draft);
     setServiceName("");
     setServiceUnit("");
     setShowServiceForm(false);
